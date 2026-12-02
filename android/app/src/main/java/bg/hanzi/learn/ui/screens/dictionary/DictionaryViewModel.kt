@@ -2,6 +2,8 @@ package bg.hanzi.learn.ui.screens.dictionary
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bg.hanzi.learn.audio.AudioPlayer
+import bg.hanzi.learn.data.content.CharacterEntry
 import bg.hanzi.learn.data.content.ContentRepository
 import bg.hanzi.learn.data.content.WordEntry
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,11 +26,6 @@ data class DictionaryUiState(
     /**
      * When true, only the words whose Bulgarian gloss was written by a
      * person are shown.
-     *
-     * The machine translation covers 95 % of the vocabulary, but a
-     * machine gloss can be wrong, and the column `gloss_source` says
-     * which is which. A learner who wants only the checked words can
-     * ask for them.
      */
     val humanGlossesOnly: Boolean = false,
     /**
@@ -37,17 +34,20 @@ data class DictionaryUiState(
      */
     val browsing: Boolean = true,
     /**
-     * True when there are more words to show. The dictionary holds ten
-     * thousand entries, so a search that matches three thousand of them
-     * has to say so instead of quietly showing the first fifty.
+     * True when there are more words to show.
      */
     val hasMore: Boolean = false,
+    /** Currently opened word detail sheet, if any. */
+    val selectedWord: WordEntry? = null,
+    /** Stroke-order character data for [selectedWord]. */
+    val selectedCharacters: List<CharacterEntry> = emptyList(),
 )
 
 @OptIn(FlowPreview::class)
 @HiltViewModel
 class DictionaryViewModel @Inject constructor(
     private val content: ContentRepository,
+    private val audioPlayer: AudioPlayer,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DictionaryUiState())
@@ -55,14 +55,6 @@ class DictionaryViewModel @Inject constructor(
 
     private val queries = MutableStateFlow("")
     private var humanGlossesOnly = false
-
-    /**
-     * How many words are shown.
-     *
-     * The dictionary holds ten thousand entries, so the list is paged:
-     * the learner asks for more and the page grows. The first page is
-     * small enough to be readable and large enough to be useful.
-     */
     private var pageSize = PAGE_SIZE
 
     init {
@@ -71,8 +63,6 @@ class DictionaryViewModel @Inject constructor(
             .distinctUntilChanged()
             .onEach { q -> runSearch(q) }
             .launchIn(viewModelScope)
-        // The browse list: the commonest words, so the dictionary shows
-        // something before the learner has typed anything.
         viewModelScope.launch { runSearch("") }
     }
 
@@ -81,35 +71,58 @@ class DictionaryViewModel @Inject constructor(
         queries.value = query
     }
 
-    /**
-     * Shows or hides the words whose Bulgarian gloss came from a machine.
-     */
     fun setHumanGlossesOnly(enabled: Boolean) {
         humanGlossesOnly = enabled
         val q = queries.value
         viewModelScope.launch { runSearch(q) }
     }
 
-    /**
-     * Shows the next page of the list.
-     *
-     * The page grows instead of being replaced, so the learner keeps
-     * what they have already read.
-     */
     fun loadMore() {
         pageSize += PAGE_SIZE
         val q = queries.value
         viewModelScope.launch { runSearch(q) }
     }
 
+    fun selectWord(word: WordEntry?) {
+        if (word == null) {
+            _uiState.value = _uiState.value.copy(
+                selectedWord = null,
+                selectedCharacters = emptyList(),
+            )
+            return
+        }
+        _uiState.value = _uiState.value.copy(
+            selectedWord = word,
+            selectedCharacters = emptyList(),
+        )
+        viewModelScope.launch {
+            val chars = withContext(Dispatchers.IO) {
+                word.hanzi
+                    .map { it.toString() }
+                    .distinct()
+                    .mapNotNull { ch -> content.character(ch) }
+            }
+            if (_uiState.value.selectedWord?.hanzi == word.hanzi) {
+                _uiState.value = _uiState.value.copy(selectedCharacters = chars)
+            }
+        }
+    }
+
+    fun playAudio(audio: String?) {
+        if (audio.isNullOrBlank()) return
+        audioPlayer.play(audio)
+    }
+
     private suspend fun runSearch(query: String) {
         if (query.isBlank()) {
-            // Nothing was typed: the dictionary shows what it has.
             val words = withContext(Dispatchers.IO) {
-                content.browseWords(limit = pageSize + 1)
+                content.browseWords(
+                    limit = pageSize + 1,
+                    humanGlossesOnly = humanGlossesOnly,
+                )
             }
             val more = words.size > pageSize
-            _uiState.value = DictionaryUiState(
+            _uiState.value = _uiState.value.copy(
                 loading = false,
                 results = words.take(pageSize),
                 humanGlossesOnly = humanGlossesOnly,
@@ -119,8 +132,6 @@ class DictionaryViewModel @Inject constructor(
             return
         }
         _uiState.value = _uiState.value.copy(loading = true)
-        // One more than the page size, so the state knows whether there
-        // is a next page without a second query.
         val results = withContext(Dispatchers.IO) {
             content.search(
                 query = query,
@@ -129,7 +140,7 @@ class DictionaryViewModel @Inject constructor(
             )
         }
         val more = results.size > pageSize
-        _uiState.value = DictionaryUiState(
+        _uiState.value = _uiState.value.copy(
             loading = false,
             results = results.take(pageSize),
             humanGlossesOnly = humanGlossesOnly,
@@ -139,7 +150,6 @@ class DictionaryViewModel @Inject constructor(
     }
 
     private companion object {
-        /** How many words one page of the dictionary holds. */
         const val PAGE_SIZE = 50
     }
 }

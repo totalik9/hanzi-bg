@@ -445,16 +445,21 @@ class ContentRepository @Inject constructor(
      * commonest first: the app does not know what the learner wants,
      * but it knows what most people meet first.
      */
-    fun browseWords(limit: Int = 50, offset: Int = 0): List<WordEntry> = read { db ->
+    fun browseWords(
+        limit: Int = 50,
+        offset: Int = 0,
+        humanGlossesOnly: Boolean = false,
+    ): List<WordEntry> = read { db ->
         db.rawQuery(
             """
             SELECT hanzi, pinyin, pinyin_tones, pos, gloss_en, gloss_bg, hsk_level, is_verb, freq, audio, gloss_source
             FROM words
             WHERE gloss_bg != ''
+              AND (? = 0 OR gloss_source = 'human')
             ORDER BY (freq IS NULL), freq, hanzi
             LIMIT $limit OFFSET $offset
             """.trimIndent(),
-            null,
+            arrayOf(if (humanGlossesOnly) "1" else "0"),
         ).use { c ->
             buildList {
                 while (c.moveToNext()) {

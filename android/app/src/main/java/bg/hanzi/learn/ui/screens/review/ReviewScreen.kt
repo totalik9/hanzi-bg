@@ -1,7 +1,10 @@
 package bg.hanzi.learn.ui.screens.review
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,131 +13,193 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bg.hanzi.learn.R
 import bg.hanzi.learn.data.content.ExampleEntry
-import bg.hanzi.learn.data.content.WordEntry
 import bg.hanzi.learn.data.srs.Rating
+import bg.hanzi.learn.ui.theme.HanziDimens
+import bg.hanzi.learn.ui.theme.HanziTheme
 import bg.hanzi.learn.ui.theme.LangType
 
 @Composable
 fun ReviewScreen(
     level: String? = null,
+    onBack: () -> Unit = {},
     viewModel: ReviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val word = state.current
+    val semantic = HanziTheme.semanticColors
 
-    // The level arrives with the navigation. It is applied here rather
-    // than in the ViewModel's init block so that the session is seeded
-    // from the level the learner actually chose.
     LaunchedEffect(level) {
         viewModel.setLevel(level)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        when {
-            state.loading -> Text(
-                text = "…",
-                style = MaterialTheme.typography.bodyMedium,
-            )
+    when {
+        state.loading -> Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            CircularProgressIndicator()
+        }
 
-            word == null -> Text(
-                text = stringResource(R.string.review_empty),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
-
-            else -> {
-                // How far the learner is in the session.
-                //
-                // The session is twenty cards long and the screen said
-                // nothing about it: the learner had no idea how far they
-                // were and no idea when it would end. The bar is at the
-                // top, above the card, so it does not move when the
-                // answer is revealed.
-                if (state.total > 0) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+        word == null -> Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Surface(
+                shape = RoundedCornerShape(HanziDimens.CardCorner),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, semantic.cardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = if (state.total > 0) {
+                            stringResource(R.string.review_done)
+                        } else {
+                            stringResource(R.string.review_empty)
+                        },
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = TextAlign.Center,
+                    )
+                    if (state.total > 0) {
                         Text(
-                            text = stringResource(
-                                R.string.review_progress,
-                                state.position,
-                                state.total,
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
+                            text = stringResource(R.string.review_progress, state.position, state.total),
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                        LinearProgressIndicator(
-                            progress = {
-                                if (state.total == 0) {
-                                    0f
-                                } else {
-                                    (state.position.toFloat() / state.total)
-                                        .coerceIn(0f, 1f)
-                                }
-                            },
-                            modifier = Modifier
-                                .width(96.dp)
-                                .height(4.dp),
+                            modifier = Modifier.padding(top = 6.dp),
                         )
                     }
                 }
-                // The example sentence of a word the learner has not met
-                // yet. It sits ABOVE the word: the learner reads the
-                // context first and works the word out of it.
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+            Button(
+                onClick = onBack,
+                shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(HanziDimens.PrimaryButtonHeight),
+            ) {
+                Text(
+                    text = stringResource(R.string.review_back),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
+
+        else -> Column(modifier = Modifier.fillMaxSize()) {
+            // Scrollable card & answer region.
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (state.total > 0 || state.levelLabel.isNotBlank()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (state.total > 0) {
+                            Text(
+                                text = stringResource(
+                                    R.string.review_progress,
+                                    state.position,
+                                    state.total,
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            LinearProgressIndicator(
+                                progress = {
+                                    (state.position.toFloat() / state.total).coerceIn(0f, 1f)
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(HanziDimens.ProgressBarHeight)
+                                    .clip(RoundedCornerShape(999.dp)),
+                                strokeCap = StrokeCap.Round,
+                                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            )
+                        }
+                        if (state.levelLabel.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                            ) {
+                                Text(
+                                    text = state.levelLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+
                 val example = state.example
                 if (example != null) {
                     ExampleBlock(example = example)
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
                 }
 
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    ),
+                // Tappable flashcard — tapping reveals the answer.
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, semantic.cardBorder),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .clickable(enabled = !state.revealed) { viewModel.reveal() },
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
+                            .padding(horizontal = 20.dp, vertical = 18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
                             text = word.hanzi,
-                            style = LangType.scaled(
+                            style = LangType.target(
                                 MaterialTheme.typography.displayMedium,
-                                LangType.Kind.TARGET,
+                                word.hanzi.length,
                             ),
                             textAlign = TextAlign.Center,
                         )
@@ -142,10 +207,11 @@ fun ReviewScreen(
                             Text(
                                 text = word.pinyin,
                                 style = LangType.scaled(
-                                    MaterialTheme.typography.bodyLarge,
+                                    MaterialTheme.typography.headlineSmall,
                                     LangType.Kind.TRANSLITERATION,
                                 ),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center,
                             )
                         }
                         if (word.pos.isNotBlank()) {
@@ -153,77 +219,136 @@ fun ReviewScreen(
                                 text = word.pos,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 2.dp),
                             )
                         }
                         if (!word.audio.isNullOrBlank()) {
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
                             FilledTonalButton(
                                 onClick = { viewModel.playAudio(word.audio) },
+                                shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                ),
+                                modifier = Modifier.height(44.dp),
                             ) {
-                                Text("🔊 " + stringResource(R.string.card_play_audio))
+                                Text("🔊  " + stringResource(R.string.card_play_audio))
                             }
                         }
-                    }
-                }
 
-                AnimatedVisibility(visible = state.revealed) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        // Bulgarian gloss first (the learner's native language),
-                        // English as a secondary anchor.
-                        if (word.glossBg.isNotBlank()) {
-                            Text(
-                                text = word.displayGlossBg,
-                                style = MaterialTheme.typography.titleMedium,
-                                textAlign = TextAlign.Center,
-                            )
-                            // The machine translation can be wrong, and a
-                            // learner who does not know that will trust
-                            // it.
-                            if (word.displayHasMachineGloss) {
-                                Text(
-                                    text = stringResource(R.string.gloss_machine_note),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center,
+                        AnimatedVisibility(visible = state.revealed) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                HorizontalDivider(
+                                    color = semantic.cardBorder,
+                                    modifier = Modifier.padding(bottom = 12.dp),
                                 )
+                                if (word.glossBg.isNotBlank()) {
+                                    Text(
+                                        text = word.displayGlossBg,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    if (word.displayHasMachineGloss) {
+                                        Text(
+                                            text = stringResource(R.string.gloss_machine_note),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = semantic.warning,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.padding(top = 4.dp),
+                                        )
+                                    }
+                                }
+                                if (word.glossEn.isNotBlank()) {
+                                    Text(
+                                        text = word.displayGlossEn,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(top = 6.dp),
+                                    )
+                                }
                             }
                         }
-                        if (word.glossEn.isNotBlank()) {
+
+                        if (!state.revealed) {
                             Text(
-                                text = word.displayGlossEn,
-                                style = MaterialTheme.typography.bodyMedium,
+                                text = stringResource(R.string.review_tap_to_reveal),
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(top = 18.dp),
                             )
                         }
                     }
                 }
+            }
 
+            // Pinned bottom action / rating bar.
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+            ) {
                 if (!state.revealed) {
                     Button(
                         onClick = { viewModel.reveal() },
+                        shape = RoundedCornerShape(HanziDimens.ButtonCorner),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 24.dp),
+                            .height(HanziDimens.PrimaryButtonHeight),
                     ) {
-                        Text("Покажи отговор")
+                        Text(
+                            text = "Покажи отговор",
+                            style = MaterialTheme.typography.labelLarge,
+                        )
                     }
                 } else {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 24.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        RatingButton("Отново", Rating.AGAIN, Modifier.weight(1f), viewModel)
-                        RatingButton("Трудно", Rating.HARD, Modifier.weight(1f), viewModel)
-                        RatingButton("Добре", Rating.GOOD, Modifier.weight(1f), viewModel)
-                        RatingButton("Лесно", Rating.EASY, Modifier.weight(1f), viewModel)
+                    // Spacious 2x2 color-coded SRS rating buttons (no cramped 1-row truncation).
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            RatingButton(
+                                label = "Отново",
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                onClick = { viewModel.grade(Rating.AGAIN) },
+                                modifier = Modifier.weight(1f),
+                            )
+                            RatingButton(
+                                label = "Трудно",
+                                containerColor = semantic.warningContainer,
+                                contentColor = semantic.onWarningContainer,
+                                onClick = { viewModel.grade(Rating.HARD) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            RatingButton(
+                                label = "Добре",
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                onClick = { viewModel.grade(Rating.GOOD) },
+                                modifier = Modifier.weight(1f),
+                            )
+                            RatingButton(
+                                label = "Лесно",
+                                containerColor = semantic.infoContainer,
+                                contentColor = semantic.onInfoContainer,
+                                onClick = { viewModel.grade(Rating.EASY) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
             }
@@ -234,71 +359,65 @@ fun ReviewScreen(
 @Composable
 private fun RatingButton(
     label: String,
-    rating: Rating,
+    containerColor: Color,
+    contentColor: Color,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ReviewViewModel,
 ) {
-    when (rating) {
-        Rating.AGAIN -> OutlinedButton(
-            onClick = { viewModel.grade(rating) },
-            modifier = modifier,
-        ) { Text(label, style = MaterialTheme.typography.labelSmall) }
-
-        Rating.HARD -> FilledTonalButton(
-            onClick = { viewModel.grade(rating) },
-            modifier = modifier,
-        ) { Text(label, style = MaterialTheme.typography.labelSmall) }
-
-        Rating.GOOD -> FilledTonalButton(
-            onClick = { viewModel.grade(rating) },
-            modifier = modifier,
-        ) { Text(label, style = MaterialTheme.typography.labelSmall) }
-
-        Rating.EASY -> Button(
-            onClick = { viewModel.grade(rating) },
-            modifier = modifier,
-        ) { Text(label, style = MaterialTheme.typography.labelSmall) }
+    Button(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+        ),
+        modifier = modifier.height(48.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
-/**
- * The example sentence of a word the learner has not met yet.
- *
- * The sentence is the context the learner works the word out of: it is
- * built of words they already know. It sits above the word and it is
- * quieter than the word -- the word is what the card is about.
- */
 @Composable
 private fun ExampleBlock(example: ExampleEntry) {
-    Column(
+    val semantic = HanziTheme.semanticColors
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, semantic.cardBorder),
         modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = stringResource(R.string.batch_example_label),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = example.sentence,
-            style = LangType.scaled(
-                MaterialTheme.typography.headlineSmall,
-                LangType.Kind.TARGET,
-            ),
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (example.translationBg.isNotBlank()) {
-            Spacer(modifier = Modifier.height(4.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
-                text = example.translationBg,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
+                text = stringResource(R.string.batch_example_label),
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = example.sentence,
+                style = LangType.target(
+                    MaterialTheme.typography.headlineSmall,
+                    example.sentence.length,
+                ),
+                textAlign = TextAlign.Center,
+            )
+            if (example.translationBg.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = example.translationBg,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-        Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }

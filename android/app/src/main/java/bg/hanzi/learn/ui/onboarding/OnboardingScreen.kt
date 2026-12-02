@@ -1,5 +1,7 @@
 package bg.hanzi.learn.ui.onboarding
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,15 +9,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,11 +32,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import bg.hanzi.learn.R
+import bg.hanzi.learn.ui.theme.HanziDimens
+import bg.hanzi.learn.ui.theme.HanziTheme
 
 /** What the learner wants Chinese for. */
 enum class LearningGoal(val key: String, val titleRes: Int, val hintRes: Int) {
@@ -46,16 +58,6 @@ enum class DailyTime(val minutes: Int, val titleRes: Int) {
     SIXTY(60, R.string.onboarding_time_60),
 }
 
-/**
- * The first-run questions.
- *
- * Two questions and then the first lesson. The questions are there
- * because they change what the app does -- the goal decides what the
- * learner is told they are working towards, and the time decides the
- * size of the daily goal -- but they are deliberately few: a first-run
- * flow that asks for a name, a birthday and a favourite colour is a
- * first-run flow people quit on.
- */
 @Composable
 fun OnboardingScreen(
     onDone: (goal: String, dailyMinutes: Int) -> Unit,
@@ -64,93 +66,142 @@ fun OnboardingScreen(
     var time by remember { mutableStateOf<DailyTime?>(null) }
     var step by remember { mutableStateOf(0) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-    ) {
-        Spacer(modifier = Modifier.height(24.dp))
-        Text(
-            text = stringResource(R.string.onboarding_welcome),
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            text = stringResource(R.string.onboarding_intro),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+    BackHandler(enabled = step > 0) {
+        step = 0
+    }
 
-        Spacer(modifier = Modifier.height(32.dp))
-
-        if (step == 0) {
-            Text(
-                text = stringResource(R.string.onboarding_goal_question),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            LearningGoal.entries.forEach { option ->
-                ChoiceCard(
-                    title = stringResource(option.titleRes),
-                    hint = stringResource(option.hintRes),
-                    selected = goal == option,
-                    onClick = { goal = option },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(
-                onClick = { step = 1 },
-                enabled = goal != null,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.onboarding_next))
-            }
-        } else {
-            Text(
-                text = stringResource(R.string.onboarding_time_question),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            DailyTime.entries.forEach { option ->
-                ChoiceCard(
-                    title = stringResource(option.titleRes),
-                    hint = null,
-                    selected = time == option,
-                    onClick = { time = option },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-            Spacer(modifier = Modifier.height(24.dp))
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 20.dp),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                androidx.compose.material3.OutlinedButton(
-                    onClick = { step = 0 },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(stringResource(R.string.onboarding_back))
+                LinearProgressIndicator(
+                    progress = { if (step == 0) 0.5f else 1f },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(HanziDimens.ProgressBarHeight)
+                        .clip(RoundedCornerShape(999.dp)),
+                    strokeCap = StrokeCap.Round,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                )
+                Text(
+                    text = "${step + 1} / 2",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = stringResource(R.string.onboarding_welcome),
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = stringResource(R.string.onboarding_intro),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            if (step == 0) {
+                Text(
+                    text = stringResource(R.string.onboarding_goal_question),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                LearningGoal.entries.forEach { option ->
+                    ChoiceCard(
+                        title = stringResource(option.titleRes),
+                        hint = stringResource(option.hintRes),
+                        selected = goal == option,
+                        onClick = { goal = option },
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
                 }
+                Spacer(modifier = Modifier.height(20.dp))
                 Button(
-                    onClick = { onDone(goal!!.key, time!!.minutes) },
-                    enabled = time != null,
-                    modifier = Modifier.weight(1f),
+                    onClick = { step = 1 },
+                    enabled = goal != null,
+                    shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(HanziDimens.PrimaryButtonHeight),
                 ) {
-                    Text(stringResource(R.string.onboarding_start))
+                    Text(
+                        text = stringResource(R.string.onboarding_next),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.onboarding_time_question),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                DailyTime.entries.forEach { option ->
+                    ChoiceCard(
+                        title = stringResource(option.titleRes),
+                        hint = null,
+                        selected = time == option,
+                        onClick = { time = option },
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+                Spacer(modifier = Modifier.height(20.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = { step = 0 },
+                        shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(HanziDimens.PrimaryButtonHeight),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.onboarding_back),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                    Button(
+                        onClick = { onDone(goal!!.key, time!!.minutes) },
+                        enabled = time != null,
+                        shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(HanziDimens.PrimaryButtonHeight),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.onboarding_start),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(24.dp))
-        Text(
-            text = stringResource(R.string.onboarding_skip_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
+            Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = stringResource(R.string.onboarding_skip_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -161,16 +212,25 @@ private fun ChoiceCard(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected) {
-                MaterialTheme.colorScheme.secondaryContainer
+    Surface(
+        shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        border = BorderStroke(
+            width = if (selected) 2.dp else 1.dp,
+            color = if (selected) {
+                MaterialTheme.colorScheme.primary
             } else {
-                MaterialTheme.colorScheme.surfaceVariant
+                HanziTheme.semanticColors.cardBorder
             },
         ),
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(RoundedCornerShape(HanziDimens.ButtonCorner))
             .selectable(
                 selected = selected,
                 onClick = onClick,
@@ -178,18 +238,33 @@ private fun ChoiceCard(
             ),
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RadioButton(selected = selected, onClick = null)
-            Spacer(modifier = Modifier.padding(horizontal = 8.dp))
+            RadioButton(
+                selected = selected,
+                onClick = null,
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = MaterialTheme.colorScheme.primary,
+                ),
+            )
+            Spacer(modifier = Modifier.width(12.dp))
             Column {
-                Text(text = title, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                )
                 if (!hint.isNullOrBlank()) {
                     Text(
                         text = hint,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
                     )
                 }
             }

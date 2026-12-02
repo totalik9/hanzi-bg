@@ -92,6 +92,7 @@ data class ListeningExercise(
     val options: List<WordEntry>,
     val answered: Boolean = false,
     val correct: Boolean = false,
+    val pickedHanzi: String? = null,
 )
 
 /** One example that came with a grammar point. */
@@ -135,6 +136,7 @@ data class GrammarQuizExercise(
     val correctAnswer: String,
     val answered: Boolean = false,
     val correct: Boolean = false,
+    val pickedOption: String? = null,
 )
 
 /** A word-order exercise: the tokens to arrange and the right answer. */
@@ -466,9 +468,10 @@ class PracticeViewModel @Inject constructor(
     /** The learner picked an answer in the grammar quiz. */
     fun onGrammarAnswer(picked: String) {
         val current = _uiState.value.grammarQuiz ?: return
+        if (current.answered) return
         val correct = picked == current.correctAnswer
         _uiState.value = _uiState.value.copy(
-            grammarQuiz = current.copy(answered = true, correct = correct),
+            grammarQuiz = current.copy(answered = true, correct = correct, pickedOption = picked),
             correctCount = _uiState.value.correctCount + if (correct) 1 else 0,
             totalCount = _uiState.value.totalCount + 1,
         )
@@ -522,9 +525,10 @@ class PracticeViewModel @Inject constructor(
     /** The learner picked an option in the listening exercise. */
     fun onListeningAnswer(picked: WordEntry) {
         val current = _uiState.value.listening ?: return
+        if (current.answered) return
         val correct = picked.hanzi == current.word.hanzi
         _uiState.value = _uiState.value.copy(
-            listening = current.copy(answered = true, correct = correct),
+            listening = current.copy(answered = true, correct = correct, pickedHanzi = picked.hanzi),
             correctCount = _uiState.value.correctCount + if (correct) 1 else 0,
             totalCount = _uiState.value.totalCount + 1,
         )
@@ -645,6 +649,15 @@ class PracticeViewModel @Inject constructor(
         if (current.answered) return
         _uiState.value = _uiState.value.copy(
             wordOrder = current.copy(picked = current.picked.filterIndexed { i, _ -> i != index }),
+        )
+    }
+
+    /** Clears all tokens placed so far in the word-order answer. */
+    fun onWordOrderClear() {
+        val current = _uiState.value.wordOrder ?: return
+        if (current.answered) return
+        _uiState.value = _uiState.value.copy(
+            wordOrder = current.copy(picked = emptyList()),
         )
     }
 

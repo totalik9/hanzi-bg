@@ -5,6 +5,8 @@
     <!-- Navigation -->
     <string name="nav_learn">Път</string>
     <string name="nav_dict">Речник</string>
+    <string name="nav_back">Назад</string>
+    <string name="close">Затвори</string>
     <string name="more_menu">Още</string>
 
     <!-- More menu -->
@@ -116,6 +118,8 @@
     <string name="lesson_listen">Изслушай</string>
     <string name="lesson_next_word">Следваща дума</string>
     <string name="lesson_next_card">Следваща карта</string>
+    <string name="lesson_previous_card">Предишна карта</string>
+    <string name="lesson_translation_toggle">Превод</string>
     <string name="lesson_finish_reading">Завърши урока</string>
     <string name="lesson_what_means">Какво означава?</string>
     <!-- The label of the example sentence on a card. -->
@@ -199,11 +203,14 @@
     <!-- Review -->
     <string name="review_empty">Няма карти за преглед.</string>
     <string name="review_done">Прегледът приключи.</string>
+    <string name="review_back">Обратно</string>
+    <string name="review_tap_to_reveal">Докосни картата или бутона, за да видиш отговора</string>
     <!-- How far the learner is in the review session: "3 от 20". -->
     <string name="review_progress">%1$d от %2$d</string>
 
     <!-- Dictionary -->
     <string name="dict_search_hint">Търси китайски или латински</string>
+    <string name="dict_clear_search">Изчисти търсенето</string>
     <string name="dict_empty">Няма резултати.</string>
     <!-- Shows only the words whose Bulgarian gloss was written by a person. -->
     <string name="dict_human_only">Само човешки сверени глоси</string>
@@ -211,8 +218,13 @@
     <string name="dict_browse_title">Честите думи</string>
     <!-- Loads the next page of the dictionary. -->
     <string name="dict_load_more">Покажи още</string>
+    <string name="dict_full_gloss_label">Всички значения</string>
+    <string name="dict_stroke_order_label">Ред на щрихите</string>
+    <string name="stroke_replay">Повтори анимацията</string>
 
     <!-- Grammar -->
+    <string name="grammar_all_levels">Всички</string>
+    <string name="grammar_back_to_list">Обратно към граматиката</string>
     <string name="grammar_empty">Все още няма граматични теми.</string>
     <!-- The attribution the Chinese Grammar Wiki's licence requires:
          a link to the wiki on every view where its content appears. -->

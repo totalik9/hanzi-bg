@@ -1,23 +1,29 @@
 package bg.hanzi.learn.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -44,16 +51,8 @@ import bg.hanzi.learn.ui.screens.grammar.GrammarScreen
 import bg.hanzi.learn.ui.screens.levels.LevelPickerScreen
 import bg.hanzi.learn.ui.screens.practice.PracticeScreen
 import bg.hanzi.learn.ui.screens.review.ReviewScreen
+import bg.hanzi.learn.ui.theme.HanziTheme
 
-/**
- * The tabs of the app.
- *
- * The path is the course and the dictionary is the tool. Everything
- * else -- the review session, the five practice modes, the grammar
- * reference -- is reachable from the "More" menu, because a learner
- * who is on the path does not need five icons at the bottom of the
- * screen to find the next word.
- */
 private sealed class Tab(
     val route: String,
     val icon: ImageVector,
@@ -68,13 +67,6 @@ private val tabs = listOf(
     Tab.Dictionary,
 )
 
-/**
- * The routes that take a level argument.
- *
- * The level travels through the navigation as an argument, so a screen
- * knows which HSK levels it is working with. It matters for the review
- * and the practice modes; the learning path carries its own order.
- */
 private const val LEVEL_ARG = LevelSelection.ARGUMENT
 
 private fun levelArgument() = navArgument(LEVEL_ARG) {
@@ -101,12 +93,18 @@ fun HanziNavHost() {
     var moreOpen by remember { mutableStateOf(false) }
 
     val route = currentDestination?.route?.substringBefore("?")
-    val onPath = route == Tab.Path.route
-    // The route of the lesson is "lesson/{lessonKey}", so it is
-    // matched by its prefix. The bottom bar is hidden inside a
-    // lesson: the learner is doing one thing and the tabs would only
-    // offer a way out of it.
+    val isRootTab = route == Tab.Path.route || route == Tab.Dictionary.route
     val inLesson = route?.startsWith(LESSON_ROUTE) == true
+
+    val topBarTitle = when (route) {
+        Tab.Path.route -> stringResource(R.string.app_name)
+        Tab.Dictionary.route -> stringResource(R.string.nav_dict)
+        "review" -> stringResource(R.string.more_review)
+        "practice" -> stringResource(R.string.more_practice)
+        "grammar" -> stringResource(R.string.more_grammar)
+        "levels" -> stringResource(R.string.levels_title)
+        else -> stringResource(R.string.app_name)
+    }
 
     val moreItems = listOf(
         MoreItem(
@@ -125,18 +123,14 @@ fun HanziNavHost() {
         },
         MoreItem(
             R.string.more_grammar,
-            Icons.Filled.List,
+            Icons.AutoMirrored.Filled.List,
             "more_grammar",
         ) {
             navController.navigate("grammar")
         },
-        // The level picker. It used to be on the Home screen, and when
-        // the Path screen replaced it the picker went with it -- so the
-        // review and the practice screens were locked to the default
-        // level and 95 % of the vocabulary was unreachable.
         MoreItem(
             R.string.more_levels,
-            Icons.Filled.List,
+            Icons.AutoMirrored.Filled.List,
             "more_levels",
         ) {
             navController.navigate("levels")
@@ -144,64 +138,121 @@ fun HanziNavHost() {
     )
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            if (onPath) {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.app_name)) },
-                    actions = {
-                        IconButton(
-                            onClick = { moreOpen = true },
-                            modifier = Modifier.testTag("more_menu"),
-                        ) {
-                            Icon(
-                                Icons.Filled.MoreVert,
-                                contentDescription = stringResource(R.string.more_menu),
+            if (!inLesson) {
+                Column {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                text = topBarTitle,
+                                style = MaterialTheme.typography.titleLarge,
                             )
-                        }
-                        DropdownMenu(
-                            expanded = moreOpen,
-                            onDismissRequest = { moreOpen = false },
-                        ) {
-                            moreItems.forEach { item ->
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(item.labelRes)) },
-                                    onClick = {
-                                        moreOpen = false
-                                        item.onClick()
-                                    },
-                                    leadingIcon = {
-                                        Icon(item.icon, contentDescription = null)
-                                    },
-                                    modifier = Modifier.testTag(item.tag),
-                                )
+                        },
+                        navigationIcon = {
+                            if (!isRootTab) {
+                                IconButton(
+                                    onClick = { navController.navigateUp() },
+                                    modifier = Modifier.testTag("nav_back"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = stringResource(R.string.nav_back),
+                                    )
+                                }
                             }
-                        }
-                    },
-                )
+                        },
+                        actions = {
+                            if (isRootTab) {
+                                IconButton(
+                                    onClick = { moreOpen = true },
+                                    modifier = Modifier.testTag("more_menu"),
+                                ) {
+                                    Icon(
+                                        Icons.Filled.MoreVert,
+                                        contentDescription = stringResource(R.string.more_menu),
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = moreOpen,
+                                    onDismissRequest = { moreOpen = false },
+                                ) {
+                                    moreItems.forEach { item ->
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    text = stringResource(item.labelRes),
+                                                    style = MaterialTheme.typography.bodyLarge,
+                                                )
+                                            },
+                                            onClick = {
+                                                moreOpen = false
+                                                item.onClick()
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    item.icon,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                )
+                                            },
+                                            modifier = Modifier.testTag(item.tag),
+                                        )
+                                    }
+                                }
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            titleContentColor = MaterialTheme.colorScheme.onSurface,
+                            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                            actionIconContentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                    )
+                    HorizontalDivider(color = HanziTheme.semanticColors.cardBorder, thickness = 1.dp)
+                }
             }
         },
         bottomBar = {
             if (!inLesson) {
-                NavigationBar {
-                    tabs.forEach { tab ->
-                        val selected = currentDestination?.hierarchy?.any {
-                            it.route?.substringBefore("?") == tab.route
-                        } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+                Column {
+                    HorizontalDivider(color = HanziTheme.semanticColors.cardBorder, thickness = 1.dp)
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp,
+                    ) {
+                        tabs.forEach { tab ->
+                            val selected = currentDestination?.hierarchy?.any {
+                                it.route?.substringBefore("?") == tab.route
+                            } == true
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.labelRes)) },
-                            modifier = Modifier.testTag("nav_${tab.route}"),
-                        )
+                                },
+                                icon = { Icon(tab.icon, contentDescription = null) },
+                                label = {
+                                    Text(
+                                        text = stringResource(tab.labelRes),
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                ),
+                                modifier = Modifier.testTag("nav_${tab.route}"),
+                            )
+                        }
                     }
                 }
             }
@@ -218,6 +269,7 @@ fun HanziNavHost() {
                     onOpenReview = {
                         navController.navigate("review?level=${LevelSelection.DEFAULT}")
                     },
+                    onOpenLevels = { navController.navigate("levels") },
                 )
             }
 
@@ -229,13 +281,12 @@ fun HanziNavHost() {
                 LessonScreen(
                     lessonKey = key,
                     onFinished = { navController.popBackStack() },
+                    onBack = { navController.navigateUp() },
                 )
             }
 
             composable(Tab.Dictionary.route) { DictionaryScreen() }
 
-            // The level picker: it sends the learner on to the review
-            // or the practice exercises with the level they chose.
             composable("levels") {
                 LevelPickerScreen(
                     onOpenReview = { level ->
@@ -251,7 +302,10 @@ fun HanziNavHost() {
                 route = "review?$LEVEL_ARG={$LEVEL_ARG}",
                 arguments = listOf(levelArgument()),
             ) { entry ->
-                ReviewScreen(level = entry.arguments?.getString(LEVEL_ARG))
+                ReviewScreen(
+                    level = entry.arguments?.getString(LEVEL_ARG),
+                    onBack = { navController.navigateUp() },
+                )
             }
 
             composable(

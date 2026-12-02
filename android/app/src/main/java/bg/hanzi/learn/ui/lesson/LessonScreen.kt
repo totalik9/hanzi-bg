@@ -1,33 +1,44 @@
 package bg.hanzi.learn.ui.lesson
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +47,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -44,21 +58,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bg.hanzi.learn.R
 import bg.hanzi.learn.data.content.ExampleEntry
+import bg.hanzi.learn.ui.theme.HanziDimens
+import bg.hanzi.learn.ui.theme.HanziTheme
 import bg.hanzi.learn.ui.theme.LangType
 
-/**
- * One lesson of the learning path.
- *
- * The screen shows one thing at a time and asks for one thing at a
- * time. A beginner who is shown the word, its pinyin, its meaning, its
- * audio and a question at the same time is looking at five things; a
- * beginner who is shown the word and asked "what does it mean" is
- * looking at one.
- */
 @Composable
 fun LessonScreen(
     lessonKey: String,
     onFinished: (Boolean) -> Unit,
+    onBack: () -> Unit = { onFinished(false) },
     viewModel: LessonViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -68,8 +76,26 @@ fun LessonScreen(
     }
 
     if (state.loading) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.testTag("lesson_back"),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.nav_back),
+                    )
+                }
+            }
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
         }
         return
     }
@@ -89,35 +115,21 @@ fun LessonScreen(
             position = state.position,
             cardCount = state.cardCount,
             progress = state.progress,
+            onBack = onBack,
         )
 
         val card = state.card
         if (card == null) {
-            // A reading lesson: it has cards of its own.
             ReadingLesson(
                 cards = viewModel.teachCards,
                 audio = state.teachAudio,
                 onPlay = viewModel::playTeachAudio,
-                onProgress = { index ->
-                    // The header counter follows the card, so the
-                    // learner sees how far into the lesson they are.
-                    viewModel.setReadingPosition(index + 1)
-                },
+                onProgress = { index -> viewModel.setReadingPosition(index + 1) },
                 onFinish = viewModel::finishReading,
             )
             return
         }
 
-        // The meaning of the word, in the language the learner reads.
-        // Every card of the lesson shows it: a learner who is shown a
-        // symbol and a sound without the word behind them does not know
-        // what they are learning.
-        //
-        // It is the DISPLAYED meaning -- the one sense of the gloss
-        // rather than the whole dictionary row -- and it is the same
-        // string the RECOGNISE card offers as its answer, so the
-        // answer the learner reads and the answer they pick are the
-        // same text.
         val gloss = card.word.displayMeaning
 
         when (card.step) {
@@ -179,29 +191,86 @@ private fun LessonHeader(
     position: Int,
     cardCount: Int,
     progress: Float,
+    onBack: () -> Unit,
 ) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-        if (unitTitle.isNotBlank()) {
-            Text(
-                text = unitTitle,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    val semantic = HanziTheme.semanticColors
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.testTag("lesson_back"),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.nav_back),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    if (unitTitle.isNotBlank()) {
+                        Text(
+                            text = unitTitle,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                    )
+                }
+                if (cardCount > 0) {
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    ) {
+                        Text(
+                            text = "$position / $cardCount",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+            LinearProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 10.dp)
+                    .height(HanziDimens.ProgressBarHeight)
+                    .clip(RoundedCornerShape(999.dp)),
+                strokeCap = StrokeCap.Round,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             )
+            HorizontalDivider(color = semantic.cardBorder, thickness = 1.dp)
         }
-        Text(text = title, style = MaterialTheme.typography.titleLarge)
-        Spacer(modifier = Modifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = { progress.coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth(),
+    }
+}
+
+@Composable
+private fun StepBadge(text: String) {
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
         )
-        if (cardCount > 0) {
-            Text(
-                text = "$position от $cardCount",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
     }
 }
 
@@ -214,85 +283,95 @@ private fun ListenStep(
     onPlay: () -> Unit,
     onNext: () -> Unit,
 ) {
+    val semantic = HanziTheme.semanticColors
     Column(modifier = Modifier.fillMaxSize()) {
-        // The content scrolls; the button does not.
-        //
-        // The character was drawn at the full target size, so a word
-        // of three characters was 308 sp wide on a 320 dp screen: it
-        // wrapped to two lines, and the button that ends the card
-        // fell below the bottom of the screen. The learner could not
-        // leave the card -- the lesson stopped on the word -- and
-        // nothing in the code said so.
-        //
-        // The character now gets a size that fits the word on one
-        // line, and the button is outside the scrolling area, so it is
-        // on the screen whatever the word is.
         Box(
             modifier = Modifier
                 .weight(1f)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
         ) {
             Column(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .fillMaxWidth()
-                    .padding(24.dp),
+                    .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = "1. Чуй",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = hanzi,
-                    style = LangType.target(
-                        MaterialTheme.typography.displayLarge,
-                        hanzi.length,
-                    ),
-                    textAlign = TextAlign.Center,
-                )
-                if (pinyin.isNotBlank()) {
-                    Text(
-                        text = pinyin,
-                        style = LangType.scaled(
-                            MaterialTheme.typography.headlineSmall,
-                            LangType.Kind.TRANSLITERATION,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                StepBadge("1. Чуй")
+                Spacer(modifier = Modifier.height(20.dp))
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, semantic.cardBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = hanzi,
+                            style = LangType.target(
+                                MaterialTheme.typography.displayLarge,
+                                hanzi.length,
+                            ),
+                            textAlign = TextAlign.Center,
+                        )
+                        if (pinyin.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = pinyin,
+                                style = LangType.scaled(
+                                    MaterialTheme.typography.headlineSmall,
+                                    LangType.Kind.TRANSLITERATION,
+                                ),
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        if (gloss.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = gloss,
+                                style = MaterialTheme.typography.titleLarge,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(24.dp))
+                        FilledTonalButton(
+                            onClick = onPlay,
+                            enabled = hasAudio,
+                            shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
+                            modifier = Modifier.height(HanziDimens.SecondaryButtonHeight),
+                        ) {
+                            Text(
+                                text = "🔊  " + stringResource(R.string.lesson_listen),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
                 }
-                // The word behind the character. The first card of a
-                // lesson is where the learner finds out what the symbol
-                // means; without it the card is a symbol and a sound
-                // with nothing to remember.
-                if (gloss.isNotBlank()) {
-                    Text(
-                        text = gloss,
-                        style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
-                Spacer(modifier = Modifier.height(32.dp))
-                FilledTonalButton(onClick = onPlay, enabled = hasAudio) {
-                    Text("🔊 " + stringResource(R.string.lesson_listen))
-                }
-                Spacer(modifier = Modifier.height(16.dp))
             }
         }
         Button(
             onClick = onNext,
+            shape = RoundedCornerShape(HanziDimens.ButtonCorner),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+                .height(HanziDimens.PrimaryButtonHeight),
         ) {
-            // The button goes to the next STEP of the same word -- the
-            // question about it -- so it does not move to the next
-            // word. The label used to say "Следваща дума".
-            Text(stringResource(R.string.lesson_continue))
+            Text(
+                text = stringResource(R.string.lesson_continue),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
     }
 }
@@ -311,59 +390,61 @@ private fun RecogniseStep(
     onAnswer: (Int) -> Unit,
     onNext: () -> Unit,
 ) {
+    val semantic = HanziTheme.semanticColors
     Column(modifier = Modifier.fillMaxSize()) {
-        // The question scrolls; the answer and the button do not.
-        //
-        // The card holds a character, a title and four options, and the
-        // answer block adds two lines and a button on top of that. On a
-        // 320x640 screen that does not fit, and a button that is pushed
-        // off the bottom of the screen is a card the learner cannot
-        // leave -- the lesson would stop on its first question.
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = hanzi,
-                style = LangType.target(
-                    MaterialTheme.typography.displayMedium,
-                    hanzi.length,
-                ),
-                textAlign = TextAlign.Center,
-            )
-            if (pinyin.isNotBlank()) {
-                Text(
-                    text = pinyin,
-                    style = LangType.scaled(
-                        MaterialTheme.typography.headlineSmall,
-                        LangType.Kind.TRANSLITERATION,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, semantic.cardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = hanzi,
+                        style = LangType.target(
+                            MaterialTheme.typography.displayMedium,
+                            hanzi.length,
+                        ),
+                        textAlign = TextAlign.Center,
+                    )
+                    if (pinyin.isNotBlank()) {
+                        Text(
+                            text = pinyin,
+                            style = LangType.scaled(
+                                MaterialTheme.typography.headlineSmall,
+                                LangType.Kind.TRANSLITERATION,
+                            ),
+                            color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.lesson_what_means),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.lesson_what_means),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+
+            Spacer(modifier = Modifier.height(14.dp))
 
             options.forEachIndexed { index, option ->
-                // The right answer is the one the card says it is, not
-                // the first option that happens to have the same text:
-                // two words can share a meaning.
                 val isRight = index == correctIndex
                 AnswerOption(
                     text = option,
-                    // The state of the option is decided by the plain
-                    // function in OptionState.kt, because the version
-                    // that lived here painted EVERY option red when
-                    // the learner was wrong -- the right answer
-                    // included. Four red buttons teach nothing.
                     state = optionState(
                         answered = answered,
                         isRight = isRight,
@@ -372,131 +453,131 @@ private fun RecogniseStep(
                     enabled = !answered,
                     onClick = { onAnswer(index) },
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
             }
 
-            // The example sentence, under the question.
-            //
-            // The sentence is made of words the learner knows, and the
-            // word they are being asked about sits in the middle of it.
-            // That is the point of it: the learner works the word out of
-            // the sentence, the way a person does.
-            //
-            // The TRANSLATION is held back until the learner has
-            // answered. The sentence contains the word, so its
-            // translation contains the meaning, and a card that shows
-            // its own answer is not a question.
             if (example != null) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 ExampleSentence(example = example, showTranslation = answered)
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
         }
 
         if (answered) {
-            Column(
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+            Surface(
+                color = if (correct) semantic.successContainer else MaterialTheme.colorScheme.errorContainer,
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(
-                    text = if (correct) {
-                        stringResource(R.string.lesson_right)
-                    } else {
-                        stringResource(R.string.lesson_wrong)
-                    },
-                    style = MaterialTheme.typography.titleLarge,
-                    color = if (correct) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    },
-                )
-                // The meaning is shown once the learner has answered, and
-                // not before: the card is a question, and a question that
-                // carries its own answer is not a question. After the
-                // answer it is the thing the learner was looking for.
-                if (gloss.isNotBlank()) {
-                    Text(
-                        text = gloss,
-                        style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.lesson_continue))
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (correct) Icons.Filled.Check else Icons.Filled.Close,
+                            contentDescription = null,
+                            tint = if (correct) semantic.success else MaterialTheme.colorScheme.error,
+                        )
+                        Text(
+                            text = if (correct) {
+                                stringResource(R.string.lesson_right)
+                            } else {
+                                stringResource(R.string.lesson_wrong)
+                            },
+                            style = MaterialTheme.typography.titleLarge,
+                            color = if (correct) semantic.onSuccessContainer else MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                    }
+                    if (gloss.isNotBlank()) {
+                        Text(
+                            text = gloss,
+                            style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center,
+                            color = if (correct) semantic.onSuccessContainer else MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = onNext,
+                        shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (correct) semantic.success else MaterialTheme.colorScheme.error,
+                            contentColor = if (correct) semantic.onSuccess else MaterialTheme.colorScheme.onError,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(HanziDimens.PrimaryButtonHeight),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.lesson_continue),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-/**
- * An example sentence, with its Bulgarian translation below it.
- *
- * The sentence is the context: the learner reads it and finds the word
- * they know the meaning of. The translation is under it, so the eye
- * goes from the Chinese to the Bulgarian without the two being mixed
- * up.
- *
- * @param example the sentence and its translation
- * @param showTranslation whether the translation is shown yet. It is
- *   not, while the card is still a question.
- */
 @Composable
 private fun ExampleSentence(
     example: ExampleEntry,
     showTranslation: Boolean,
 ) {
-    Column(
+    val semantic = HanziTheme.semanticColors
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, semantic.cardBorder),
         modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = stringResource(R.string.lesson_example_label),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = example.sentence,
-            style = LangType.target(
-                MaterialTheme.typography.headlineMedium,
-                example.sentence.length,
-            ),
-            textAlign = TextAlign.Center,
-        )
-        if (example.pinyin.isNotBlank()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
-                text = example.pinyin,
-                style = LangType.scaled(
-                    MaterialTheme.typography.bodyMedium,
-                    LangType.Kind.TRANSLITERATION,
+                text = stringResource(R.string.lesson_example_label),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = example.sentence,
+                style = LangType.target(
+                    MaterialTheme.typography.headlineSmall,
+                    example.sentence.length,
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-        }
-        if (showTranslation && example.translationBg.isNotBlank()) {
-            Text(
-                text = example.translationBg,
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
-            )
+            if (example.pinyin.isNotBlank()) {
+                Text(
+                    text = example.pinyin,
+                    style = LangType.scaled(
+                        MaterialTheme.typography.bodyMedium,
+                        LangType.Kind.TRANSLITERATION,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            if (showTranslation && example.translationBg.isNotBlank()) {
+                Text(
+                    text = example.translationBg,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
         }
     }
 }
 
-/**
- * How an answer option is drawn after the learner has answered.
- *
- * The states live in OptionState.kt, with the plain function that
- * decides them, so they can be unit tested without a device.
- */
 @Composable
 private fun AnswerOption(
     text: String,
@@ -504,27 +585,59 @@ private fun AnswerOption(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val colors = when (state) {
-        OptionState.RIGHT -> CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-        )
-        OptionState.WRONG -> CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-        )
-        OptionState.NONE -> CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        )
+    val semantic = HanziTheme.semanticColors
+    val containerColor = when (state) {
+        OptionState.RIGHT -> semantic.successContainer
+        OptionState.WRONG -> MaterialTheme.colorScheme.errorContainer
+        OptionState.NONE -> MaterialTheme.colorScheme.surface
     }
-    Card(
-        colors = colors,
-        modifier = Modifier.fillMaxWidth(),
+    val borderColor = when (state) {
+        OptionState.RIGHT -> semantic.success
+        OptionState.WRONG -> MaterialTheme.colorScheme.error
+        OptionState.NONE -> semantic.cardBorder
+    }
+    val textColor = when (state) {
+        OptionState.RIGHT -> semantic.onSuccessContainer
+        OptionState.WRONG -> MaterialTheme.colorScheme.onErrorContainer
+        OptionState.NONE -> MaterialTheme.colorScheme.onSurface
+    }
+
+    Surface(
+        shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+        color = containerColor,
+        border = BorderStroke(if (state == OptionState.NONE) 1.5.dp else 2.dp, borderColor),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = HanziDimens.OptionMinHeight)
+            .clip(RoundedCornerShape(HanziDimens.ButtonCorner))
+            .clickable(enabled = enabled, onClick = onClick),
     ) {
-        OutlinedButton(
-            onClick = onClick,
-            enabled = enabled,
-            modifier = Modifier.fillMaxWidth(),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(text = text, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleMedium,
+                color = textColor,
+                modifier = Modifier.weight(1f),
+            )
+            when (state) {
+                OptionState.RIGHT -> Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = semantic.success,
+                )
+                OptionState.WRONG -> Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                )
+                OptionState.NONE -> Unit
+            }
         }
     }
 }
@@ -539,89 +652,110 @@ private fun SayStep(
     onPlay: () -> Unit,
     onNext: () -> Unit,
 ) {
+    val semantic = HanziTheme.semanticColors
     Column(modifier = Modifier.fillMaxSize()) {
-        // As on the LISTEN card: the content scrolls, the button does
-        // not, and the character gets a size that fits the word on
-        // one line. A three-character word at the full target size
-        // pushed this button off the bottom of a 320 dp screen.
         Box(
             modifier = Modifier
                 .weight(1f)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
         ) {
             Column(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .fillMaxWidth()
-                    .padding(24.dp),
+                    .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = "3. Произнеси",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = hanzi,
-                    style = LangType.target(
-                        MaterialTheme.typography.displayLarge,
-                        hanzi.length,
-                    ),
-                    textAlign = TextAlign.Center,
-                )
-                if (pinyin.isNotBlank()) {
-                    Text(
-                        text = pinyin,
-                        style = LangType.scaled(
-                            MaterialTheme.typography.headlineSmall,
-                            LangType.Kind.TRANSLITERATION,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (gloss.isNotBlank()) {
-                    Text(
-                        text = gloss,
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    // The machine translation can be wrong, and a learner
-                    // who does not know that will trust it. The note was
-                    // shown in the dictionary and in the review, but not
-                    // in the lesson.
-                    if (hasMachineGloss) {
+                StepBadge("3. Произнеси")
+                Spacer(modifier = Modifier.height(20.dp))
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, semantic.cardBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
                         Text(
-                            text = stringResource(R.string.gloss_machine_note),
-                            style = MaterialTheme.typography.labelSmall,
+                            text = hanzi,
+                            style = LangType.target(
+                                MaterialTheme.typography.displayLarge,
+                                hanzi.length,
+                            ),
+                            textAlign = TextAlign.Center,
+                        )
+                        if (pinyin.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = pinyin,
+                                style = LangType.scaled(
+                                    MaterialTheme.typography.headlineSmall,
+                                    LangType.Kind.TRANSLITERATION,
+                                ),
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        if (gloss.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = gloss,
+                                style = MaterialTheme.typography.titleLarge,
+                                textAlign = TextAlign.Center,
+                            )
+                            if (hasMachineGloss) {
+                                Text(
+                                    text = stringResource(R.string.gloss_machine_note),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = semantic.warning,
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(24.dp))
+                        FilledTonalButton(
+                            onClick = onPlay,
+                            enabled = hasAudio,
+                            shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
+                            modifier = Modifier.height(HanziDimens.SecondaryButtonHeight),
+                        ) {
+                            Text(
+                                text = "🔊  " + stringResource(R.string.lesson_listen),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.lesson_say_hint),
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 12.dp),
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(32.dp))
-                FilledTonalButton(onClick = onPlay, enabled = hasAudio) {
-                    Text("🔊 " + stringResource(R.string.lesson_listen))
-                }
-                Text(
-                    text = stringResource(R.string.lesson_say_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-                Spacer(modifier = Modifier.height(16.dp))
             }
         }
         Button(
             onClick = onNext,
+            shape = RoundedCornerShape(HanziDimens.ButtonCorner),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+                .height(HanziDimens.PrimaryButtonHeight),
         ) {
-            // The same as on the LISTEN card: the next step of the
-            // same word, not the next word.
-            Text(stringResource(R.string.lesson_continue))
+            Text(
+                text = stringResource(R.string.lesson_continue),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
     }
 }
@@ -636,9 +770,6 @@ private fun WriteStep(
     onDone: (writtenCorrectly: Int) -> Unit,
     onNext: () -> Unit,
 ) {
-    // The writing step is a full-screen exercise with its own canvas;
-    // it is rendered by the practice package, which already owns the
-    // stroke-order drawing and the finger tracing.
     bg.hanzi.learn.ui.screens.practice.WritingStepContent(
         hanzi = hanzi,
         pinyin = pinyin,
@@ -669,13 +800,32 @@ private fun LessonResult(
     state: LessonUiState,
     onContinue: () -> Unit,
 ) {
+    val semantic = HanziTheme.semanticColors
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .clip(CircleShape)
+                .background(
+                    if (state.passed) semantic.successContainer else MaterialTheme.colorScheme.errorContainer,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = if (state.passed) Icons.Filled.Check else Icons.Filled.Close,
+                contentDescription = null,
+                tint = if (state.passed) semantic.success else MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(38.dp),
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = if (state.passed) {
                 stringResource(R.string.lesson_result_passed)
@@ -686,114 +836,117 @@ private fun LessonResult(
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(16.dp))
-        if (state.taughtOnly && state.answeredCount == 0 && !state.isReadingLesson) {
-            // A vocabulary lesson that only TAUGHT. It has no question
-            // in it, so there is no score to show -- but it is not a
-            // reading lesson either, and "Прочетено до края" (read to
-            // the end) is wrong for it: the learner was taught ten new
-            // words, not a text.
-            //
-            // The learner is told what happens next, because a lesson
-            // that ends without a question feels like a lesson that
-            // did not happen.
-            Text(
-                text = stringResource(R.string.batch_lesson_taught_only),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.batch_lesson_taught_only_hint),
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-            )
-        } else if (state.answeredCount == 0) {
-            // A reading lesson has no questions: it was read to the end
-            // and it is done. It used to show "100%" and "0 от 0
-            // верни", which reads like a broken score.
-            Text(
-                text = stringResource(R.string.lesson_result_read),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-            )
-        } else {
-            // The TWO numbers of the lesson, not one.
-            //
-            // They used to be one number, and it was the number of the
-            // handwriting mixed into the recognition: a learner who
-            // answered eight of eight questions right and traced
-            // nothing read "44 %" and was told the lesson was not
-            // passed -- and the next lesson stayed locked. The
-            // handwriting is worth points and the learner can see
-            // them, but the recognition is what the lesson tests and
-            // what the pass mark is on.
-            Text(
-                text = "${state.score}%",
-                style = MaterialTheme.typography.displayMedium,
-                color = if (state.passed) {
-                    MaterialTheme.colorScheme.primary
+
+        Surface(
+            shape = RoundedCornerShape(HanziDimens.CardCorner),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, semantic.cardBorder),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (state.taughtOnly && state.answeredCount == 0 && !state.isReadingLesson) {
+                    Text(
+                        text = stringResource(R.string.batch_lesson_taught_only),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.batch_lesson_taught_only_hint),
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                    )
+                } else if (state.answeredCount == 0) {
+                    Text(
+                        text = stringResource(R.string.lesson_result_read),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
+                    )
                 } else {
-                    MaterialTheme.colorScheme.error
-                },
-            )
-            Text(
-                text = stringResource(R.string.lesson_result_recognition, state.score),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = "${state.correctCount} от ${state.answeredCount} верни",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            // The handwriting, when the lesson had a writing step.
-            if (state.writableTotal > 0) {
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.lesson_result_writing,
-                        state.writableTotal,
-                        state.writtenCorrect,
-                        state.writableTotal,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                    Text(
+                        text = "${state.score}%",
+                        style = MaterialTheme.typography.displayLarge,
+                        color = if (state.passed) semantic.success else MaterialTheme.colorScheme.error,
+                    )
+                    Text(
+                        text = stringResource(R.string.lesson_result_recognition, state.score),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "${state.correctCount} от ${state.answeredCount} верни",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    if (state.writableTotal > 0) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.lesson_result_writing,
+                                    state.writableTotal,
+                                    state.writtenCorrect,
+                                    state.writableTotal,
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+                }
             }
         }
+
         if (state.productionUnlocked) {
-            Spacer(modifier = Modifier.height(24.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                ),
+            Spacer(modifier = Modifier.height(16.dp))
+            Surface(
+                shape = RoundedCornerShape(HanziDimens.CardCorner),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = stringResource(R.string.lesson_production_unlocked),
                         style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.lesson_production_hint),
                         style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
         }
-        Spacer(modifier = Modifier.height(32.dp))
-        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.lesson_back_to_path))
+
+        Spacer(modifier = Modifier.height(28.dp))
+        Button(
+            onClick = onContinue,
+            shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(HanziDimens.PrimaryButtonHeight),
+        ) {
+            Text(
+                text = stringResource(R.string.lesson_back_to_path),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
     }
 }
 
-/**
- * A reading lesson: the cards that teach the sound system.
- *
- * The card is shown one at a time, and the learner moves on when they
- * are ready. There is no right answer to give, so there is nothing to
- * score.
- */
 @Composable
 private fun ReadingLesson(
     cards: List<String>,
@@ -808,59 +961,61 @@ private fun ReadingLesson(
     LaunchedEffect(index) { onProgress(index) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // The card scrolls; the button does not.
-        //
-        // They were one list, so the button was the LAST thing in it:
-        // on a card with a table of tones the button was below the
-        // fold, and a learner who had to hunt for "Следваща карта"
-        // looked as if the lesson had stopped. The button is pinned
-        // at the bottom of the screen now -- it is always there.
         LazyColumn(
             modifier = Modifier.weight(1f),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // The counter of the lesson is in the header of the screen
-            // ("3 от 7"). The card used to carry a second one ("Урок 3 от
-            // 7"), and a learner saw two counters for the same thing.
             item {
                 ReadingCard(payload = payload, audio = audio, onPlay = onPlay)
             }
         }
-        Button(
-            onClick = {
-                if (index < cards.size - 1) index++ else onFinish()
-            },
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                stringResource(
-                    if (index < cards.size - 1) {
-                        R.string.lesson_next_card
-                    } else {
-                        R.string.lesson_finish_reading
-                    },
-                ),
-            )
+            if (index > 0) {
+                OutlinedButton(
+                    onClick = { index-- },
+                    shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                    modifier = Modifier.height(HanziDimens.PrimaryButtonHeight),
+                ) {
+                    Text(stringResource(R.string.lesson_previous_card))
+                }
+            }
+            Button(
+                onClick = {
+                    if (index < cards.size - 1) index++ else onFinish()
+                },
+                shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(HanziDimens.PrimaryButtonHeight),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (index < cards.size - 1) {
+                            R.string.lesson_next_card
+                        } else {
+                            R.string.lesson_finish_reading
+                        },
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
     }
 }
 
-/**
- * One card of a reading lesson.
- *
- * The card is JSON: its kind says how it is drawn -- a text, a list of
- * examples, a table of sounds, or a passage.
- */
 @Composable
 private fun ReadingCard(
     payload: String?,
     audio: Map<String, String>,
     onPlay: (String) -> Unit,
 ) {
+    val semantic = HanziTheme.semanticColors
     if (payload == null) {
         Text(
             text = stringResource(R.string.content_missing),
@@ -881,7 +1036,7 @@ private fun ReadingCard(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (card.title.isNotBlank()) {
-            Text(text = card.title, style = MaterialTheme.typography.titleLarge)
+            Text(text = card.title, style = MaterialTheme.typography.headlineSmall)
         }
         if (card.body.isNotBlank()) {
             Text(
@@ -891,7 +1046,16 @@ private fun ReadingCard(
             )
         }
         card.items.forEach { item ->
-            Card {
+            val hasClip = audio.containsKey(item.hanzi)
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, semantic.cardBorder),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(enabled = hasClip) { onPlay(item.hanzi) },
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -905,7 +1069,7 @@ private fun ReadingCard(
                             LangType.Kind.TARGET,
                         ),
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = item.pinyin,
@@ -913,18 +1077,21 @@ private fun ReadingCard(
                                 MaterialTheme.typography.bodyMedium,
                                 LangType.Kind.TRANSLITERATION,
                             ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.primary,
                         )
-                        Text(text = item.text, style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = item.text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
                     }
-                    // Every example can be heard -- but only when there
-                    // IS a clip. A button that plays nothing is worse
-                    // than no button, so it is not drawn at all.
-                    if (audio.containsKey(item.hanzi)) {
-                        androidx.compose.material3.TextButton(
-                            onClick = { onPlay(item.hanzi) },
-                        ) {
-                            Text("🔊")
+                    if (hasClip) {
+                        IconButton(onClick = { onPlay(item.hanzi) }) {
+                            Icon(
+                                imageVector = Icons.Filled.PlayArrow,
+                                contentDescription = stringResource(R.string.lesson_listen),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
                         }
                     }
                 }
@@ -936,14 +1103,20 @@ private fun ReadingCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 row.forEach { cell ->
-                    Card {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, semantic.cardBorder),
+                        modifier = Modifier.weight(1f),
+                    ) {
                         Text(
                             text = cell,
                             style = LangType.scaled(
                                 MaterialTheme.typography.titleMedium,
                                 LangType.Kind.TRANSLITERATION,
                             ),
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
                         )
                     }
                 }
@@ -952,24 +1125,12 @@ private fun ReadingCard(
     }
 }
 
-/**
- * A passage to read, listen to and understand.
- *
- * The passage is the test: the learner reads the Chinese and answers
- * the question about it. The Bulgarian translation of a line is the
- * joker -- it opens only when the learner asks for it, and it stays
- * open afterwards, because a learner who has opened it once is allowed
- * to look at it again.
- *
- * The question is answered here and not by the lesson, because a
- * passage is a card of a reading lesson and the lesson has no score for
- * it: the reading lesson is read to the end and it is done.
- */
 @Composable
 private fun ReadingPassage(
     card: TeachingCard,
     onPlay: (String) -> Unit,
 ) {
+    val semantic = HanziTheme.semanticColors
     var opened by remember(card) { mutableStateOf(setOf<Int>()) }
     var answered by remember(card) { mutableStateOf(false) }
     var correct by remember(card) { mutableStateOf(false) }
@@ -977,7 +1138,7 @@ private fun ReadingPassage(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (card.title.isNotBlank()) {
-            Text(text = card.title, style = MaterialTheme.typography.titleLarge)
+            Text(text = card.title, style = MaterialTheme.typography.headlineSmall)
         }
         if (card.body.isNotBlank()) {
             Text(
@@ -988,16 +1149,18 @@ private fun ReadingPassage(
         }
 
         card.lines.forEachIndexed { index, line ->
-            Card {
+            val isTranslationOpen = index in opened
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, semantic.cardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
                 ) {
-                    // The text takes the whole width and the buttons sit
-                    // under it: a line of Chinese next to two buttons
-                    // leaves the text a column so narrow that a
-                    // sentence wraps one character per line.
                     Text(
                         text = line.hanzi,
                         style = LangType.scaled(
@@ -1012,31 +1175,44 @@ private fun ReadingPassage(
                                 MaterialTheme.typography.bodyMedium,
                                 LangType.Kind.TRANSLITERATION,
                             ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 2.dp),
                         )
                     }
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     ) {
                         if (line.audio.isNotBlank()) {
-                            androidx.compose.material3.TextButton(
+                            FilledTonalButton(
                                 onClick = { onPlay(line.audio) },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.height(40.dp),
                             ) {
-                                Text("🔊")
+                                Text("🔊 " + stringResource(R.string.lesson_listen))
                             }
                         }
-                        // The joker: the meaning of the line, on demand.
-                        androidx.compose.material3.TextButton(
-                            onClick = { opened = opened + index },
-                        ) {
-                            Text("?")
+                        if (line.bg.isNotBlank()) {
+                            TextButton(
+                                onClick = {
+                                    opened = if (isTranslationOpen) opened - index else opened + index
+                                },
+                            ) {
+                                Text(stringResource(R.string.lesson_translation_toggle))
+                            }
                         }
                     }
-                    if (index in opened && line.bg.isNotBlank()) {
+                    if (isTranslationOpen && line.bg.isNotBlank()) {
+                        HorizontalDivider(
+                            color = semantic.cardBorder,
+                            modifier = Modifier.padding(vertical = 8.dp),
+                        )
                         Text(
                             text = line.bg,
                             style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -1045,10 +1221,10 @@ private fun ReadingPassage(
 
         val question = card.question
         if (question != null) {
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = question.text,
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 4.dp),
             )
             question.options.forEachIndexed { index, option ->
                 val isRight = index == question.answer
@@ -1066,7 +1242,6 @@ private fun ReadingPassage(
                         answered = true
                     },
                 )
-                Spacer(modifier = Modifier.height(8.dp))
             }
             if (answered) {
                 Text(
@@ -1076,11 +1251,7 @@ private fun ReadingPassage(
                         stringResource(R.string.lesson_wrong)
                     },
                     style = MaterialTheme.typography.titleLarge,
-                    color = if (correct) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    },
+                    color = if (correct) semantic.success else MaterialTheme.colorScheme.error,
                 )
             }
         }

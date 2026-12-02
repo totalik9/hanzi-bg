@@ -1,5 +1,7 @@
 package bg.hanzi.learn.ui.path
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,36 +13,45 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -49,45 +60,32 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bg.hanzi.learn.R
+import bg.hanzi.learn.ui.theme.HanziDimens
+import bg.hanzi.learn.ui.theme.HanziTheme
+import kotlinx.coroutines.launch
 
 /**
  * The Path screen: where the learner is, and what comes next.
- *
- * The screen is built around ONE action. The old Home screen offered a
- * list of seven HSK levels and two buttons on each of them, and a
- * beginner who arrives there has to decide what to do before they can
- * do anything. Here the next lesson is the first thing on the screen
- * and the only thing that is highlighted; the path is below it, for
- * when the learner wants to see where they are.
  */
 @Composable
 fun PathScreen(
     onOpenLesson: (String) -> Unit,
     onOpenReview: () -> Unit,
+    onOpenLevels: () -> Unit = {},
     viewModel: PathViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val lockedMessage = stringResource(R.string.path_lesson_locked)
 
-    // The units the learner has opened.
-    //
-    // The path is seventy units and a hundred and seventy-five
-    // lessons, and every one of them was drawn expanded: the learner
-    // opened the app and got a wall of somebody else's curriculum
-    // before they got to their own place in it.
-    //
-    // So a unit is a header until it is opened, and the unit the
-    // learner is on is open by default. The set is remembered across
-    // the recompositions, and the unit that is current is always in
-    // it -- so the learner cannot close the unit they are in and
-    // lose their place.
-    var openedUnits by rememberSaveable { mutableStateOf(setOf<String>()) }
+    // Explicit per-unit override so every unit header (including the
+    // current unit!) responds reliably when tapped to expand/collapse.
+    val expandedOverrides = remember { mutableStateMapOf<String, Boolean>() }
 
-    // The path is re-read every time it comes back into view: a lesson
-    // that was just finished has to unlock the next one, and without
-    // this the learner is sent back to a path that still shows the
-    // lesson as unfinished.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -118,69 +116,86 @@ fun PathScreen(
         return
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag("path_list"),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item {
-            Column {
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("path_list"),
+            contentPadding = PaddingValues(
+                start = HanziDimens.ScreenPadding,
+                end = HanziDimens.ScreenPadding,
+                top = 12.dp,
+                bottom = 28.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            item {
                 Text(
                     text = stringResource(R.string.path_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+
+            item {
+                NextLessonCard(
+                    state = state,
+                    onOpenLesson = onOpenLesson,
+                )
+            }
+
+            item {
+                ProgressCard(
+                    state = state,
+                    onClick = onOpenLevels,
+                )
+            }
+
+            item {
+                TodayCard(
+                    state = state,
+                    onOpenReview = onOpenReview,
+                    onOpenNextLesson = {
+                        state.next?.lesson?.key?.let(onOpenLesson)
+                    },
+                )
+            }
+
+            item {
+                BadgesCard(state = state)
+            }
+
+            item {
+                Text(
+                    text = stringResource(R.string.path_the_path),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+
+            items(state.units, key = { it.unit.key }) { unit ->
+                val isExpanded = expandedOverrides[unit.unit.key] ?: unit.isCurrent
+                UnitCard(
+                    unit = unit,
+                    expanded = isExpanded,
+                    onToggle = { key ->
+                        expandedOverrides[key] = !isExpanded
+                    },
+                    onOpenLesson = onOpenLesson,
+                    onLockedLesson = {
+                        scope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(lockedMessage)
+                        }
+                    },
+                )
+            }
         }
 
-        // The one action: the next lesson.
-        item {
-            NextLessonCard(
-                state = state,
-                onOpenLesson = onOpenLesson,
-                onOpenReview = onOpenReview,
-            )
-        }
-
-        item {
-            ProgressCard(state = state)
-        }
-
-        item {
-            TodayCard(state = state, onOpenReview = onOpenReview)
-        }
-
-        item {
-            BadgesCard(state = state)
-        }
-
-        item {
-            Text(
-                text = stringResource(R.string.path_the_path),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-
-        items(state.units, key = { it.unit.key }) { unit ->
-            UnitCard(
-                unit = unit,
-                // The unit the learner is on is open whether they
-                // opened it or not, so the place they are is always
-                // on the screen.
-                expanded = unit.isCurrent || unit.unit.key in openedUnits,
-                onToggle = { key ->
-                    openedUnits = if (key in openedUnits) {
-                        openedUnits - key
-                    } else {
-                        openedUnits + key
-                    }
-                },
-                onOpenLesson = onOpenLesson,
-            )
-        }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 
@@ -188,40 +203,51 @@ fun PathScreen(
 private fun NextLessonCard(
     state: PathUiState,
     onOpenLesson: (String) -> Unit,
-    onOpenReview: () -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-        ),
+    val next = state.next
+    Surface(
+        shape = RoundedCornerShape(HanziDimens.CardCorner),
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(HanziDimens.CardCorner))
+            .clickable(enabled = next != null) {
+                next?.let { onOpenLesson(it.lesson.key) }
+            },
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
-            val next = state.next
             if (next == null) {
                 Text(
                     text = stringResource(R.string.path_all_done),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = stringResource(R.string.path_all_done_hint),
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
                 )
             } else {
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f),
+                ) {
+                    Text(
+                        text = stringResource(R.string.path_next_lesson),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = stringResource(R.string.path_next_lesson),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    text = next.lesson.title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = next.lesson.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                Text(
-                    // A reading lesson has no words; it has cards. Saying
-                    // "0 думи" under a title reads as a bug, and it is
-                    // one: the learner is being told the lesson is
-                    // empty.
                     text = if (next.lesson.isTeach) {
                         pluralStringResource(
                             R.plurals.path_cards_count,
@@ -235,17 +261,27 @@ private fun NextLessonCard(
                             next.wordCount,
                         )
                     },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(18.dp))
                 Button(
                     onClick = { onOpenLesson(next.lesson.key) },
-                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(HanziDimens.PrimaryButtonHeight),
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.path_start_lesson))
+                    Text(
+                        text = stringResource(R.string.path_start_lesson),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                 }
             }
         }
@@ -253,57 +289,88 @@ private fun NextLessonCard(
 }
 
 @Composable
-private fun ProgressCard(state: PathUiState) {
-    Card {
-        Column(modifier = Modifier.padding(16.dp)) {
+private fun ProgressCard(
+    state: PathUiState,
+    onClick: () -> Unit,
+) {
+    val semantic = HanziTheme.semanticColors
+    Surface(
+        shape = RoundedCornerShape(HanziDimens.CardCorner),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, semantic.cardBorder),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(HanziDimens.CardCorner))
+            .clickable(onClick = onClick),
+    ) {
+        Column(modifier = Modifier.padding(HanziDimens.CardPadding)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
                     text = stringResource(R.string.path_progress),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                Text(
-                    text = "${state.percent}%",
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "${state.percent}%",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
             LinearProgressIndicator(
                 progress = { (state.percent / 100f).coerceIn(0f, 1f) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp),
+                    .padding(top = 10.dp)
+                    .height(HanziDimens.ProgressBarHeight)
+                    .clip(RoundedCornerShape(999.dp)),
+                strokeCap = StrokeCap.Round,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Stat(
+                StatTile(
                     value = state.wordsLearned.toString(),
                     label = stringResource(R.string.path_words),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                    valueColor = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
                 )
-                Stat(
+                StatTile(
                     value = state.streakDays.toString(),
-                    // "1 ден поред" and "2 дни поред": one string for
-                    // both read "1 дни поред".
-                    label = pluralStringResource(
-                        R.plurals.path_streak_days,
-                        state.streakDays,
-                    ),
+                    label = pluralStringResource(R.plurals.path_streak_days, state.streakDays),
+                    containerColor = semantic.warningContainer.copy(alpha = 0.65f),
+                    valueColor = semantic.warning,
+                    modifier = Modifier.weight(1f),
                 )
-                Stat(
-                    // The counter never goes past the goal: a learner
-                    // who did 37 cards against a goal of 20 read
-                    // "37/20", which looks broken. The goal is shown
-                    // as met and the surplus is not shown at all.
-                    value = if (state.todayReviewed >= state.dailyGoal) {
+                val goalMet = state.todayReviewed >= state.dailyGoal
+                StatTile(
+                    value = if (goalMet) {
                         "${state.dailyGoal}/${state.dailyGoal} ✓"
                     } else {
                         "${state.todayReviewed}/${state.dailyGoal}"
                     },
                     label = stringResource(R.string.path_today),
+                    containerColor = if (goalMet) {
+                        semantic.successContainer.copy(alpha = 0.7f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerLow
+                    },
+                    valueColor = if (goalMet) semantic.success else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -311,100 +378,131 @@ private fun ProgressCard(state: PathUiState) {
 }
 
 @Composable
-private fun Stat(value: String, label: String) {
-    Column {
-        Text(text = value, style = MaterialTheme.typography.titleLarge)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+private fun StatTile(
+    value: String,
+    label: String,
+    containerColor: androidx.compose.ui.graphics.Color,
+    valueColor: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = containerColor,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleLarge,
+                color = valueColor,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
     }
 }
 
-/**
- * What the learner is going to do today, in two parts.
- *
- * The screen used to show the next lesson and -- when something was
- * due -- a button to review. On the first day nothing is due, so the
- * button was not on the screen at all, and the learner found out
- * about the review system on the SECOND day: which is exactly when
- * they have already decided whether to carry on.
- *
- * So the card is always there, and it says what is waiting:
- *
- *   Повторение   N карти за днес, or "няма за повторение днес" and
- *                what will come back tomorrow
- *   Нови думи    the words of the next lesson
- */
 @Composable
 private fun TodayCard(
     state: PathUiState,
     onOpenReview: () -> Unit,
+    onOpenNextLesson: () -> Unit,
 ) {
-    Card {
-        Column(modifier = Modifier.padding(16.dp)) {
+    val semantic = HanziTheme.semanticColors
+    Surface(
+        shape = RoundedCornerShape(HanziDimens.CardCorner),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, semantic.cardBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(HanziDimens.CardPadding)) {
             Text(
                 text = stringResource(R.string.path_today_title),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // The reviews.
+            // Reviews row — entire row clickable to jump into Review.
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = HanziDimens.MinTouchTarget)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClick = onOpenReview)
+                    .testTag("today_review")
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.path_today_reviews),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.path_today_reviews),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    if (state.dueCount == 0 && state.tomorrowDueCount > 0) {
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.path_today_tomorrow,
+                                state.tomorrowDueCount,
+                                state.tomorrowDueCount,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 if (state.dueCount > 0) {
-                    androidx.compose.material3.TextButton(
-                        onClick = onOpenReview,
-                        modifier = Modifier.testTag("today_review"),
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                     ) {
                         Text(
-                            pluralStringResource(
+                            text = pluralStringResource(
                                 R.plurals.path_due_reviews,
                                 state.dueCount,
                                 state.dueCount,
                             ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         )
                     }
                 } else {
                     Text(
                         text = stringResource(R.string.path_today_no_reviews),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            }
-
-            // What comes back tomorrow. The card of a word that was
-            // taught today is due at the start of tomorrow, so this
-            // is the number of words the learner met today and will
-            // be asked about tomorrow -- and it is what tells the
-            // learner on the first day that the review system is
-            // there.
-            if (state.dueCount == 0 && state.tomorrowDueCount > 0) {
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.path_today_tomorrow,
-                        state.tomorrowDueCount,
-                        state.tomorrowDueCount,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            HorizontalDivider(
+                color = semantic.cardBorder,
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
 
-            // The new words.
+            // New words row — clickable to start the next lesson.
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = HanziDimens.MinTouchTarget)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(enabled = state.next != null, onClick = onOpenNextLesson)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -419,8 +517,17 @@ private fun TodayCard(
                             state.nextWordCount,
                             state.nextWordCount,
                         ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                if (state.next != null) {
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
@@ -431,42 +538,60 @@ private fun TodayCard(
 @Composable
 private fun BadgesCard(state: PathUiState) {
     if (state.badges.isEmpty()) return
-    Card {
-        Column(modifier = Modifier.padding(16.dp)) {
+    val semantic = HanziTheme.semanticColors
+    var expandedBadgeId by remember { mutableStateOf<String?>(null) }
+
+    Surface(
+        shape = RoundedCornerShape(HanziDimens.CardCorner),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, semantic.cardBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(HanziDimens.CardPadding)) {
             Text(
                 text = stringResource(R.string.path_badges),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             state.badges.forEach { badge ->
-                Row(
+                val expanded = expandedBadgeId == badge.id
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable {
+                            expandedBadgeId = if (expanded) null else badge.id
+                        }
+                        .padding(horizontal = 6.dp, vertical = 8.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.secondaryContainer),
-                        contentAlignment = Alignment.Center,
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            Icons.Filled.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(text = badge.title, style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            text = badge.description,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(semantic.warningContainer),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Filled.Star,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = semantic.warning,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = badge.title, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                text = badge.description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = if (expanded) Int.MAX_VALUE else 1,
+                            )
+                        }
                     }
                 }
             }
@@ -480,31 +605,38 @@ private fun UnitCard(
     expanded: Boolean,
     onToggle: (String) -> Unit,
     onOpenLesson: (String) -> Unit,
+    onLockedLesson: () -> Unit,
 ) {
-    Card {
-        Column(modifier = Modifier.padding(16.dp)) {
-            // The header of the unit is the button that opens it.
-            //
-            // The path is seventy units long, and every one of them
-            // was drawn with all of its lessons under the title: the
-            // learner opened the app and got the whole curriculum
-            // before they got to their own place in it.
-            //
-            // So the header carries the title, how far the unit is,
-            // and a chevron, and tapping it opens the unit. The unit
-            // the learner is on is open by default, so the place they
-            // are is always on the screen.
+    val semantic = HanziTheme.semanticColors
+    Surface(
+        shape = RoundedCornerShape(HanziDimens.CardCorner),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            width = if (unit.isCurrent) 1.5.dp else 1.dp,
+            color = if (unit.isCurrent) MaterialTheme.colorScheme.primary else semantic.cardBorder,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = HanziDimens.MinTouchTarget)
+                    .clip(RoundedCornerShape(12.dp))
                     .clickable { onToggle(unit.unit.key) }
-                    .testTag("unit_${unit.unit.key}"),
+                    .testTag("unit_${unit.unit.key}")
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = unit.unit.title,
                         style = MaterialTheme.typography.titleMedium,
+                        color = if (unit.isCurrent) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
                     )
                     Text(
                         text = stringResource(
@@ -514,7 +646,25 @@ private fun UnitCard(
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
                     )
+                }
+                if (unit.isDone) {
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(semantic.successContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = stringResource(R.string.path_done),
+                            tint = semantic.success,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
                 }
                 Icon(
                     imageVector = if (expanded) {
@@ -527,11 +677,18 @@ private fun UnitCard(
                 )
             }
 
-            if (!expanded) return@Column
-
-            Spacer(modifier = Modifier.height(8.dp))
-            unit.lessons.forEach { lesson ->
-                LessonRow(lesson = lesson, onOpenLesson = onOpenLesson)
+            AnimatedVisibility(visible = expanded) {
+                Column(modifier = Modifier.padding(top = 8.dp)) {
+                    HorizontalDivider(color = semantic.cardBorder)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    unit.lessons.forEach { lesson ->
+                        LessonRow(
+                            lesson = lesson,
+                            onOpenLesson = onOpenLesson,
+                            onLockedLesson = onLockedLesson,
+                        )
+                    }
+                }
             }
         }
     }
@@ -541,23 +698,30 @@ private fun UnitCard(
 private fun LessonRow(
     lesson: LessonView,
     onOpenLesson: (String) -> Unit,
+    onLockedLesson: () -> Unit,
 ) {
+    val semantic = HanziTheme.semanticColors
     val enabled = lesson.state != PathRules.LessonState.LOCKED
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable {
+                if (enabled) onOpenLesson(lesson.lesson.key) else onLockedLesson()
+            }
+            .padding(horizontal = 6.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(32.dp)
+                .size(38.dp)
                 .clip(CircleShape)
                 .background(
                     when (lesson.state) {
-                        PathRules.LessonState.DONE -> MaterialTheme.colorScheme.primaryContainer
-                        PathRules.LessonState.CURRENT -> MaterialTheme.colorScheme.secondaryContainer
-                        PathRules.LessonState.LOCKED -> MaterialTheme.colorScheme.surfaceVariant
+                        PathRules.LessonState.DONE -> semantic.successContainer
+                        PathRules.LessonState.CURRENT -> MaterialTheme.colorScheme.primaryContainer
+                        PathRules.LessonState.LOCKED -> MaterialTheme.colorScheme.surfaceContainerHigh
                     },
                 ),
             contentAlignment = Alignment.Center,
@@ -566,16 +730,19 @@ private fun LessonRow(
                 PathRules.LessonState.DONE -> Icon(
                     Icons.Filled.Check,
                     contentDescription = stringResource(R.string.path_done),
-                    modifier = Modifier.size(18.dp),
+                    tint = semantic.success,
+                    modifier = Modifier.size(20.dp),
                 )
                 PathRules.LessonState.CURRENT -> Icon(
                     Icons.Filled.PlayArrow,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
                 )
                 PathRules.LessonState.LOCKED -> Icon(
                     Icons.Filled.Lock,
                     contentDescription = stringResource(R.string.path_locked),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -584,7 +751,7 @@ private fun LessonRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = lesson.lesson.title,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.titleSmall,
                 color = if (enabled) {
                     MaterialTheme.colorScheme.onSurface
                 } else {
@@ -612,14 +779,23 @@ private fun LessonRow(
                     PathRules.LessonState.LOCKED ->
                         stringResource(R.string.path_lesson_locked)
                 },
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (enabled) {
-            androidx.compose.material3.TextButton(
-                onClick = { onOpenLesson(lesson.lesson.key) },
-                modifier = Modifier.testTag("lesson_${lesson.lesson.key}"),
+            Spacer(modifier = Modifier.width(8.dp))
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = if (lesson.state == PathRules.LessonState.CURRENT) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.primaryContainer
+                },
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onOpenLesson(lesson.lesson.key) }
+                    .testTag("lesson_${lesson.lesson.key}"),
             ) {
                 Text(
                     text = if (lesson.state == PathRules.LessonState.DONE) {
@@ -627,6 +803,13 @@ private fun LessonRow(
                     } else {
                         stringResource(R.string.path_start)
                     },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (lesson.state == PathRules.LessonState.CURRENT) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    },
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                 )
             }
         }

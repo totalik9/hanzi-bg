@@ -1,11 +1,15 @@
 package bg.hanzi.learn.ui.screens.practice
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -13,15 +17,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import bg.hanzi.learn.data.content.CharacterEntry
+import bg.hanzi.learn.ui.theme.HanziTheme
 
 /**
  * The name the trace canvas is known by.
@@ -33,46 +38,22 @@ import bg.hanzi.learn.data.content.CharacterEntry
 const val TRACE_CANVAS_DESCRIPTION = "канавка за писане"
 
 /**
- * The learner traces a character stroke by stroke.
- *
- * The animation shows the correct stroke order; this asks the learner to
- * reproduce it. The simulation named "stroke-order writing must be
- * traced by the learner" as a gap, and it is the difference between
- * watching a character being written and learning to write it.
- *
- * A stroke counts as drawn when the finger passes near enough to the
- * expected centre-line. The tolerance is generous: the goal is the
- * ORDER and the general direction, not pixel-perfect calligraphy.
+ * Interactive Chinese calligraphy trace canvas with 田字格 / 米字格 guidelines,
+ * proportional calligraphic brush strokes, and an active next-stroke guide dot.
  */
 @Composable
 fun StrokeTraceView(
     character: CharacterEntry,
     modifier: Modifier = Modifier,
-    /**
-     * Bumped by the caller to throw the drawn strokes away.
-     *
-     * There was no way to erase a stroke before, and the scoring
-     * matches the strokes BY POSITION: one stroke drawn in the wrong
-     * place shifts every later stroke by one, and the character can
-     * never be scored right again. The learner had no way out.
-     */
     clearToken: Int = 0,
     onProgress: (drawn: Int, total: Int) -> Unit = { _, _ -> },
 ) {
     val medians = remember(character.medians) { parseMedians(character.medians) }
-    // The points the learner has drawn so far, as a list of strokes.
-    // The list is remembered by the clear token as well: when the
-    // token changes, the list is new and empty, and the strokes are
-    // gone.
     val drawnPaths = remember(character.medians, clearToken) {
         mutableStateListOf<List<Offset>>()
     }
     var currentStroke by remember(clearToken) { mutableStateOf<List<Offset>>(emptyList()) }
 
-    // The strokes the learner has completed correctly. The medians live
-    // in the 1024x1024 space and the learner's points are in canvas
-    // pixels, so the two are compared through a factor that is only
-    // known inside the Canvas.
     var traceScale by remember { mutableStateOf(1f) }
     val completed = remember(drawnPaths.toList(), traceScale) {
         countMatchingStrokes(
@@ -82,19 +63,26 @@ fun StrokeTraceView(
         )
     }
     val total = medians.size
+    val allDone = total > 0 && completed == total
 
-    Box(
+    val semantic = HanziTheme.semanticColors
+    val nextStrokeIndex = drawnPaths.size
+
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = semantic.canvasPaper,
+        border = BorderStroke(
+            width = if (allDone) 2.5.dp else 1.5.dp,
+            color = if (allDone) semantic.success else semantic.cardBorder,
+        ),
         modifier = modifier.aspectRatio(1f),
     ) {
         Canvas(
             modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                // The canvas is found by this name: it is the one
-                // thing on the card that has no text, and a learner
-                // (or a test) needs a way to point at it.
+                .fillMaxSize()
+                .padding(16.dp)
                 .semantics { contentDescription = TRACE_CANVAS_DESCRIPTION }
-                .pointerInput(character.medians) {
+                .pointerInput(character.medians, clearToken) {
                     detectDragGestures(
                         onDragStart = { start ->
                             currentStroke = listOf(start)
@@ -112,27 +100,48 @@ fun StrokeTraceView(
                     )
                 },
         ) {
+            drawTianzigeGrid(semantic.canvasGrid)
+
             val scale = size.width / 1024f
-            // The scoring compares the learner's points with the medians,
-            // so it needs the same factor the drawing uses.
             traceScale = scale
             fun project(p: List<Float>) = Offset(p[0] * scale, p[1] * scale)
 
-            // The expected strokes, faintly.
-            medians.forEach { median ->
-                if (median.size < 2) return@forEach
+            val guideWidth = (size.width * 0.036f).coerceIn(8f, 26f)
+            val tracedWidth = (size.width * 0.052f).coerceIn(12f, 36f)
+
+            // Expected strokes: highlight the next stroke with a gentle guide & start dot.
+            medians.forEachIndexed { index, median ->
+                if (median.size < 2) return@forEachIndexed
                 val path = Path().apply {
                     moveTo(project(median[0]).x, project(median[0]).y)
                     median.drop(1).forEach { p -> lineTo(project(p).x, project(p).y) }
                 }
+                val isNext = index == nextStrokeIndex && !allDone
                 drawPath(
                     path = path,
-                    color = Color.Gray.copy(alpha = 0.35f),
-                    style = Stroke(width = 10f, cap = StrokeCap.Round),
+                    color = if (isNext) {
+                        semantic.canvasNextGuide.copy(alpha = 0.42f)
+                    } else {
+                        semantic.canvasGuide.copy(alpha = 0.40f)
+                    },
+                    style = Stroke(
+                        width = if (isNext) guideWidth * 1.15f else guideWidth,
+                        cap = StrokeCap.Round,
+                        join = StrokeJoin.Round,
+                    ),
                 )
+                if (isNext) {
+                    val start = project(median[0])
+                    drawCircle(
+                        color = semantic.canvasNextGuide.copy(alpha = 0.85f),
+                        radius = guideWidth * 0.65f,
+                        center = start,
+                    )
+                }
             }
 
             // What the learner has drawn.
+            val inkColor = if (allDone) semantic.success else semantic.canvasTraced
             (drawnPaths + listOf(currentStroke)).forEach { stroke ->
                 if (stroke.size < 2) return@forEach
                 val path = Path().apply {
@@ -141,16 +150,18 @@ fun StrokeTraceView(
                 }
                 drawPath(
                     path = path,
-                    color = Color(0xFF2E7D32),
-                    style = Stroke(width = 16f, cap = StrokeCap.Round),
+                    color = inkColor,
+                    style = Stroke(
+                        width = tracedWidth,
+                        cap = StrokeCap.Round,
+                        join = StrokeJoin.Round,
+                    ),
                 )
             }
         }
     }
 
-    // Report progress upwards so the parent can show it.
-    androidx.compose.runtime.SideEffect {
+    SideEffect {
         onProgress(completed, total)
     }
 }
-
