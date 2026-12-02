@@ -15,11 +15,11 @@ android {
         applicationId = "bg.hanzi.learn"
         minSdk = 26
         targetSdk = 36
-        // v0.4.0: the path reaches HSK 4 (1678 new words over 45 new
-        // themed units), six crossroads teach the words and rules that
-        // appear in every second sentence, the intro gives the learner
-        // three usable words before any theory, and a lesson may hold
-        // 8 to 15 words instead of 8 to 10.
+        // v0.4.1: trims displayed glosses to their first sense,
+        // decouples handwriting from the lesson pass mark, collapses
+        // non-current units on the path and adds a "Днес" card, adds a
+        // review progress bar, and checks typed pinyin in production
+        // practice.
         //
         // versionCode goes UP, never down: a release that does not
         // install over the previous one is a release nobody can
@@ -30,8 +30,8 @@ android {
         // The code is major*100 + minor*10 + patch, so a patch release
         // can still go up (0.4.1 is 41, and 0.5.0 is 50). The first
         // three builds used the short code (1, 2, 3).
-        versionCode = 40
-        versionName = "0.4.0"
+        versionCode = 41
+        versionName = "0.4.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
