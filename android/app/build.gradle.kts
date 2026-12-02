@@ -15,11 +15,11 @@ android {
         applicationId = "bg.hanzi.learn"
         minSdk = 26
         targetSdk = 36
-        // v0.4.1: trims displayed glosses to their first sense,
-        // decouples handwriting from the lesson pass mark, collapses
-        // non-current units on the path and adds a "Днес" card, adds a
-        // review progress bar, and checks typed pinyin in production
-        // practice.
+        // v0.5.0: full UI design overhaul (Modern Jade & Vermilion Seal
+        // theme, 54dp buttons, 48dp+ touch targets, Tianzige calligraphy
+        // grids with replayable stroke preview and next-stroke guide,
+        // Word & Grammar detail views, and explicit Back navigation on
+        // every screen).
         //
         // versionCode goes UP, never down: a release that does not
         // install over the previous one is a release nobody can
@@ -30,8 +30,8 @@ android {
         // The code is major*100 + minor*10 + patch, so a patch release
         // can still go up (0.4.1 is 41, and 0.5.0 is 50). The first
         // three builds used the short code (1, 2, 3).
-        versionCode = 41
-        versionName = "0.4.1"
+        versionCode = 50
+        versionName = "0.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
