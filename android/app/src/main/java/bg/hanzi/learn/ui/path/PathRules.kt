@@ -196,10 +196,10 @@ enum class Badge(val id: String, val title: String, val description: String) {
 }
 
 /**
- * A unit of the path with its lessons and their states.
+ * The units of the path with the state of every lesson.
  *
- * It is what the Path screen renders, so it carries the state of every
- * lesson instead of leaving the screen to work it out.
+ * It is what the Path screen renders, so it carries the state of
+ * every lesson instead of leaving the screen to work it out.
  */
 data class UnitView(
     val unit: CurriculumUnit,
@@ -209,6 +209,16 @@ data class UnitView(
     val isDone: Boolean get() = lessons.isNotEmpty() && doneCount == lessons.size
     val isUnlocked: Boolean
         get() = lessons.any { it.state != PathRules.LessonState.LOCKED }
+
+    /**
+     * Whether the unit holds the lesson the learner is on.
+     *
+     * It is the unit that is open by default: the learner opens the
+     * path and wants to see where they are, not to scroll through
+     * seventy units of somebody else's curriculum.
+     */
+    val isCurrent: Boolean
+        get() = lessons.any { it.state == PathRules.LessonState.CURRENT }
 }
 
 data class LessonView(

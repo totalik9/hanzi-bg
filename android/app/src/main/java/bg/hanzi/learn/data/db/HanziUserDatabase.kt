@@ -48,6 +48,23 @@ interface SrsCardDao {
     @Query("SELECT COUNT(*) FROM srs_card WHERE dueAt <= :now")
     fun dueCount(now: Long): Flow<Int>
 
+    /**
+     * The cards that come due in a window of time.
+     *
+     * The card of a taught word is due at the START of tomorrow, so
+     * the cards of tomorrow are the words the learner met today. The
+     * path screen shows that number on a day when there is nothing to
+     * review, so the learner can see that the review system exists
+     * before it has anything for them -- without it, the review
+     * button simply is not on the screen on day one and the learner
+     * finds out about it on day two.
+     *
+     * @param from the start of the window
+     * @param until the end of the window
+     */
+    @Query("SELECT COUNT(*) FROM srs_card WHERE dueAt >= :from AND dueAt < :until")
+    fun dueCountBetween(from: Long, until: Long): Flow<Int>
+
     @Query("SELECT * FROM srs_card WHERE itemId = :itemId LIMIT 1")
     suspend fun findById(itemId: String): SrsCardEntity?
 

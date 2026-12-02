@@ -53,6 +53,23 @@
     <string name="path_all_done">Пътят е минат</string>
     <string name="path_all_done_hint">Всички уроци са завършени. Продължи с упражненията или преглеждай речника.</string>
     <string name="path_progress">Напредък</string>
+    <!-- The "today" card: what the learner is going to do today, in
+         two parts. On the first day there is nothing to review, and
+         the review button is not on the screen at all, so the learner
+         finds out about the review system on the second day, which is
+         exactly when they have already decided whether to carry on. -->
+    <string name="path_today_title">Днес</string>
+    <string name="path_today_reviews">Повторение</string>
+    <string name="path_today_new">Нови думи</string>
+    <string name="path_today_no_reviews">Няма за повторение днес</string>
+    <plurals name="path_today_tomorrow">
+        <item quantity="one">Утре ще бъдеш запитан за %1$d дума</item>
+        <item quantity="other">Утре ще бъдеш запитан за %1$d думи</item>
+    </plurals>
+    <plurals name="path_today_new_count">
+        <item quantity="one">%1$d нова дума</item>
+        <item quantity="other">%1$d нови думи</item>
+    </plurals>
     <string name="path_words">думи</string>
     <!-- The streak: "1 ден поред" and "2 дни поред". It was one
          string for both, so a learner with a one-day streak read
@@ -119,6 +136,15 @@
     <string name="lesson_review_progress">Преглед: %1$d от %2$d</string>
     <string name="lesson_result_passed">Урокът е минат</string>
     <string name="lesson_result_failed">Още не е минат</string>
+    <!-- The two numbers of the lesson result: the recognition and the
+         handwriting. They used to be ONE number, and a learner who
+         answered every question right and traced nothing read "44 %"
+         and was told the lesson was not passed. -->
+    <string name="lesson_result_recognition">%1$d%% от въпросите</string>
+    <plurals name="lesson_result_writing">
+        <item quantity="one">%1$d от %2$d знак</item>
+        <item quantity="other">%1$d от %2$d знака</item>
+    </plurals>
     <string name="lesson_result_read">Прочетено до края</string>
     <string name="lesson_back_to_path">Обратно към пътя</string>
     <string name="lesson_production_unlocked">Отключено е произвеждането</string>
@@ -150,6 +176,11 @@
          different: one is a content gap (this level has no audio), the
          other is the end of the session. -->
     <string name="practice_listening_no_audio">За това ниво няма записани аудио клипове. Избери по-ниско ниво или изчакай да бъдат добавени.</string>
+    <!-- The score of a practice session. It used to read "Правилни: 0
+         / 0" at the start, and a learner who had not answered anything
+         yet read it as a broken counter. -->
+    <string name="practice_score">Правилни: %1$d / %2$d</string>
+    <string name="practice_score_empty">Отговори на въпросите, за да видиш резултата.</string>
     <string name="practice_listening_exhausted">Изслуша всички думи с аудио от това ниво. Избери друго ниво или започни нова сесия.</string>
 
     <!-- Flashcard -->
@@ -168,6 +199,8 @@
     <!-- Review -->
     <string name="review_empty">Няма карти за преглед.</string>
     <string name="review_done">Прегледът приключи.</string>
+    <!-- How far the learner is in the review session: "3 от 20". -->
+    <string name="review_progress">%1$d от %2$d</string>
 
     <!-- Dictionary -->
     <string name="dict_search_hint">Търси китайски или латински</string>

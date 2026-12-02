@@ -94,6 +94,45 @@ object PinyinIme {
     }
 
     /**
+     * Whether what the learner typed is the pinyin of the word.
+     *
+     * The production exercise asks the learner to WRITE the pinyin of
+     * a word, so the answer is what they typed -- not which chip they
+     * pressed. The chips filled the field with the CHARACTER and the
+     * answer was judged on it, so the field labelled "Пиньин" held
+     * Chinese and the exercise never asked the learner to write
+     * anything.
+     *
+     * The comparison is on the TONELESS form: the learner types
+     * letters, not tone marks, and a phone keyboard cannot produce a
+     * tone mark at all. So "ni hao", "nihao" and "NI HAO" are the same
+     * answer, and "nǐ hǎo" is the word's own pinyin.
+     *
+     * @param typed what the learner typed
+     * @param tones the pinyin of the word, in the numbered form the
+     *   database holds ("ni3 hao3")
+     */
+    fun matchesTyped(typed: String, tones: String): Boolean {
+        val given = plain(typed)
+        if (given.isEmpty()) return false
+        return given == plain(tones)
+    }
+
+    /**
+     * The toneless, spaceless, folded form of a pinyin.
+     *
+     * The tone numbers go, the spaces go, and the marks go: a phone
+     * keyboard cannot type a tone mark, so the learner types "ni hao"
+     * for "nǐ hǎo" and the two have to be the same answer.
+     *
+     * @param text the pinyin
+     */
+    fun plain(text: String): String =
+        java.text.Normalizer
+            .normalize(normalise(text), java.text.Normalizer.Form.NFD)
+            .filter { it.isLetter() }
+
+    /**
      * The candidates for a typed pinyin string.
      *
      * [syllableToWords] maps a syllable to the words that contain it -- a

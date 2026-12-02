@@ -136,7 +136,7 @@ object LessonPlan {
         if (words.isEmpty()) return emptyList()
 
         val pool = (words + testWords + knownWords)
-            .map { it.glossBg.ifBlank { it.glossEn } }
+            .map { it.displayMeaning }
             .filter { it.isNotBlank() }
             .distinct()
 
@@ -168,7 +168,7 @@ object LessonPlan {
         // order is the order the learner met the words, because the
         // batch is a story and not a shuffle.
         for (word in testWords) {
-            val gloss = word.glossBg.ifBlank { word.glossEn }
+            val gloss = word.displayMeaning
             val options = chooseOptions(gloss, pool, random)
             cards += LessonCard(
                 word = word,
@@ -306,23 +306,40 @@ object LessonPlan {
     }
 
     /**
+     * The score of a lesson: the percentage of the QUESTIONS that were
+     * answered right.
+     *
+     * The recognition is what the lesson tests, so it is what the
+     * score is. The handwriting is reported apart from it -- "12 от 20
+     * знака" -- and it does NOT decide whether the lesson is passed.
+     *
+     * It used to be the other way round: the writing was half a point
+     * per character in the NUMERATOR and in the DENOMINATOR, so a
+     * learner who answered eight of eight questions right and traced
+     * nothing scored 44 % and the lesson FAILED -- and the next lesson
+     * stayed locked. That was measured in the session of 2026-11-23:
+     * the learner knew the words and the handwriting took the path
+     * away from them.
+     *
+     * So the two are apart now: the recognition is the score and the
+     * pass mark, and the writing is a number of its own that the
+     * learner can see and improve.
+     *
+     * @param correct the right answers among the questions
+     * @param total the questions
+     */
+    fun recognitionScore(correct: Int, total: Int): Int {
+        if (total <= 0) return 0
+        return ((correct * 100) / total).coerceIn(0, 100)
+    }
+
+    /**
      * The score of a lesson that has writing in it.
      *
-     * The writing is worth half a point per character, and only the
-     * characters whose strokes were traced correctly earn it. The
-     * writing is part of what the lesson is WORTH, so it is in the
-     * denominator as well as in the numerator: a learner who answers
-     * every question right and traces nothing scores less than one who
-     * traces everything, which is the whole point of scoring the
-     * writing at all.
-     *
-     * A lesson WITHOUT writing is not punished for it: when there are
-     * no characters to write, [writable] is zero and the score is the
-     * recognition score, unchanged.
-     *
-     * The arithmetic is in half points, so it is done in integers: the
-     * recognition is worth two per question and the writing one per
-     * character.
+     * It is the OLD score -- the writing counted -- and it is kept
+     * only so the two can be compared: the learner sees how much of
+     * the lesson the handwriting is worth, and the app can tell that
+     * the recognition alone decides the pass.
      *
      * @param correct the right answers among the questions
      * @param total the questions
@@ -341,6 +358,15 @@ object LessonPlan {
 
     /**
      * Whether the lesson is passed.
+     *
+     * The mark is on the RECOGNITION: the questions the learner was
+     * asked. The handwriting is worth points and is reported on its
+     * own, but it does not lock the path -- a beginner who knows the
+     * words has learnt them, whatever their handwriting is like.
+     *
+     * @param correct the right answers among the questions
+     * @param total the questions
      */
-    fun passed(score: Int): Boolean = score >= bg.hanzi.learn.ui.path.PathRules.PASS_SCORE
+    fun passed(correct: Int, total: Int): Boolean =
+        total > 0 && recognitionScore(correct, total) >= bg.hanzi.learn.ui.path.PathRules.PASS_SCORE
 }

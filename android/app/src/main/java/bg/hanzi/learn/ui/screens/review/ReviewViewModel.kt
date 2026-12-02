@@ -28,6 +28,17 @@ data class ReviewUiState(
     /** The levels this session is drawn from, for the screen's title. */
     val levelLabel: String = "",
     /**
+     * How many cards the learner has been through, and how many the
+     * session holds.
+     *
+     * The session is twenty cards long and the screen said nothing
+     * about it: the learner had no idea how far they were, and no
+     * idea when the session would end. The number is the card the
+     * learner is on, and the total is the size of the deck.
+     */
+    val position: Int = 0,
+    val total: Int = 0,
+    /**
      * The example sentence of the word being reviewed.
      *
      * It is set only when the word is one the learner has NOT met
@@ -50,6 +61,15 @@ class ReviewViewModel @Inject constructor(
 
     private var queue: List<WordEntry> = emptyList()
     private var index = 0
+
+    /**
+     * How many cards the session holds.
+     *
+     * The queue is emptied when the session ends, so the size is kept
+     * apart from it: the screen shows "3 от 20" while the session
+     * runs and "20 от 20" when it is over.
+     */
+    private var sessionSize = 0
 
     /**
      * The words the learner has already met, in every level.
@@ -160,6 +180,11 @@ class ReviewViewModel @Inject constructor(
                 revealed = false,
                 current = null,
                 levelLabel = LevelSelection.labelOf(levelSelection),
+                // The session is over: the counter shows the whole
+                // deck, so the learner sees that the session ended
+                // rather than that it never started.
+                position = sessionSize,
+                total = sessionSize,
             )
         } else {
             _uiState.value = ReviewUiState(
@@ -167,6 +192,8 @@ class ReviewViewModel @Inject constructor(
                 revealed = false,
                 current = queue[index],
                 levelLabel = LevelSelection.labelOf(levelSelection),
+                position = index + 1,
+                total = sessionSize,
             )
             loadExample(queue[index])
         }
@@ -245,11 +272,14 @@ class ReviewViewModel @Inject constructor(
             )
             queue = words
             index = 0
+            sessionSize = words.size
             _uiState.value = ReviewUiState(
                 loading = false,
                 revealed = false,
                 current = words.firstOrNull(),
                 levelLabel = LevelSelection.labelOf(levelSelection),
+                position = if (words.isEmpty()) 0 else 1,
+                total = sessionSize,
             )
             words.firstOrNull()?.let { loadExample(it) }
         }

@@ -1,6 +1,7 @@
 package bg.hanzi.learn.ui.path
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
@@ -31,6 +34,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +69,20 @@ fun PathScreen(
     viewModel: PathViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // The units the learner has opened.
+    //
+    // The path is seventy units and a hundred and seventy-five
+    // lessons, and every one of them was drawn expanded: the learner
+    // opened the app and got a wall of somebody else's curriculum
+    // before they got to their own place in it.
+    //
+    // So a unit is a header until it is opened, and the unit the
+    // learner is on is open by default. The set is remembered across
+    // the recompositions, and the unit that is current is always in
+    // it -- so the learner cannot close the unit they are in and
+    // lose their place.
+    var openedUnits by rememberSaveable { mutableStateOf(setOf<String>()) }
 
     // The path is re-read every time it comes back into view: a lesson
     // that was just finished has to unlock the next one, and without
@@ -129,6 +149,10 @@ fun PathScreen(
         }
 
         item {
+            TodayCard(state = state, onOpenReview = onOpenReview)
+        }
+
+        item {
             BadgesCard(state = state)
         }
 
@@ -141,7 +165,21 @@ fun PathScreen(
         }
 
         items(state.units, key = { it.unit.key }) { unit ->
-            UnitCard(unit = unit, onOpenLesson = onOpenLesson)
+            UnitCard(
+                unit = unit,
+                // The unit the learner is on is open whether they
+                // opened it or not, so the place they are is always
+                // on the screen.
+                expanded = unit.isCurrent || unit.unit.key in openedUnits,
+                onToggle = { key ->
+                    openedUnits = if (key in openedUnits) {
+                        openedUnits - key
+                    } else {
+                        openedUnits + key
+                    }
+                },
+                onOpenLesson = onOpenLesson,
+            )
         }
     }
 }
@@ -208,24 +246,6 @@ private fun NextLessonCard(
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.path_start_lesson))
-                }
-            }
-
-            // The reviews that are due come before the new words: they
-            // are what the learner is supposed to do today.
-            if (state.dueCount > 0) {
-                Spacer(modifier = Modifier.height(12.dp))
-                androidx.compose.material3.TextButton(
-                    onClick = onOpenReview,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        pluralStringResource(
-                            R.plurals.path_due_reviews,
-                            state.dueCount,
-                            state.dueCount,
-                        ),
-                    )
                 }
             }
         }
@@ -302,6 +322,112 @@ private fun Stat(value: String, label: String) {
     }
 }
 
+/**
+ * What the learner is going to do today, in two parts.
+ *
+ * The screen used to show the next lesson and -- when something was
+ * due -- a button to review. On the first day nothing is due, so the
+ * button was not on the screen at all, and the learner found out
+ * about the review system on the SECOND day: which is exactly when
+ * they have already decided whether to carry on.
+ *
+ * So the card is always there, and it says what is waiting:
+ *
+ *   Повторение   N карти за днес, or "няма за повторение днес" and
+ *                what will come back tomorrow
+ *   Нови думи    the words of the next lesson
+ */
+@Composable
+private fun TodayCard(
+    state: PathUiState,
+    onOpenReview: () -> Unit,
+) {
+    Card {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.path_today_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // The reviews.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.path_today_reviews),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                if (state.dueCount > 0) {
+                    androidx.compose.material3.TextButton(
+                        onClick = onOpenReview,
+                        modifier = Modifier.testTag("today_review"),
+                    ) {
+                        Text(
+                            pluralStringResource(
+                                R.plurals.path_due_reviews,
+                                state.dueCount,
+                                state.dueCount,
+                            ),
+                        )
+                    }
+                } else {
+                    Text(
+                        text = stringResource(R.string.path_today_no_reviews),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            // What comes back tomorrow. The card of a word that was
+            // taught today is due at the start of tomorrow, so this
+            // is the number of words the learner met today and will
+            // be asked about tomorrow -- and it is what tells the
+            // learner on the first day that the review system is
+            // there.
+            if (state.dueCount == 0 && state.tomorrowDueCount > 0) {
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.path_today_tomorrow,
+                        state.tomorrowDueCount,
+                        state.tomorrowDueCount,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // The new words.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.path_today_new),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                if (state.nextWordCount > 0) {
+                    Text(
+                        text = pluralStringResource(
+                            R.plurals.path_today_new_count,
+                            state.nextWordCount,
+                            state.nextWordCount,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun BadgesCard(state: PathUiState) {
     if (state.badges.isEmpty()) return
@@ -351,16 +477,58 @@ private fun BadgesCard(state: PathUiState) {
 @Composable
 private fun UnitCard(
     unit: UnitView,
+    expanded: Boolean,
+    onToggle: (String) -> Unit,
     onOpenLesson: (String) -> Unit,
 ) {
     Card {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = unit.unit.title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = stringResource(R.string.path_unit_progress, unit.doneCount, unit.lessons.size),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            // The header of the unit is the button that opens it.
+            //
+            // The path is seventy units long, and every one of them
+            // was drawn with all of its lessons under the title: the
+            // learner opened the app and got the whole curriculum
+            // before they got to their own place in it.
+            //
+            // So the header carries the title, how far the unit is,
+            // and a chevron, and tapping it opens the unit. The unit
+            // the learner is on is open by default, so the place they
+            // are is always on the screen.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onToggle(unit.unit.key) }
+                    .testTag("unit_${unit.unit.key}"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = unit.unit.title,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.path_unit_progress,
+                            unit.doneCount,
+                            unit.lessons.size,
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Icon(
+                    imageVector = if (expanded) {
+                        Icons.Filled.KeyboardArrowUp
+                    } else {
+                        Icons.Filled.KeyboardArrowDown
+                    },
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            if (!expanded) return@Column
+
             Spacer(modifier = Modifier.height(8.dp))
             unit.lessons.forEach { lesson ->
                 LessonRow(lesson = lesson, onOpenLesson = onOpenLesson)

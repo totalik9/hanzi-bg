@@ -323,7 +323,10 @@ class PracticeViewModel @Inject constructor(
         // picks from the ones that have a gloss. The listening
         // exercise picks from the ones that have a clip.
         wordPool = loaded.first.second
-        produciblePool = loaded.first.second.filter { it.glossBg.isNotBlank() }
+        // The test is the DISPLAYED gloss: a word whose gloss the app
+        // shows as empty cannot be produced either -- the exercise
+        // would ask for a meaning that is not on the screen.
+        produciblePool = loaded.first.second.filter { it.displayMeaning.isNotBlank() }
         sentencePool = loaded.first.third
         grammarExamples = loaded.second
         usedWords = mutableSetOf()
@@ -542,19 +545,60 @@ class PracticeViewModel @Inject constructor(
         )
     }
 
-    /** The learner picked a candidate. */
-    fun onCandidatePicked(candidate: PinyinIme.Candidate) {
+    /**
+     * The learner pressed "Провери": judge what they TYPED.
+     *
+     * The exercise used to be answered by pressing a chip: the chips
+     * filled the field labelled "Пиньин" with Chinese characters and
+     * the answer was judged on the chip that was pressed. So the
+     * learner was asked for the character and never for the pinyin,
+     * and the field held something that was not pinyin at all.
+     *
+     * Now the field holds the pinyin the learner typed, and the
+     * answer is judged on it: it is compared with the pinyin of the
+     * word, without the tones and without the spaces, because a
+     * phone keyboard cannot type a tone mark.
+     *
+     * The chips are still there -- they are how the learner finds the
+     * word at all -- but pressing one FILLS THE FIELD with the pinyin
+     * of that word instead of answering, so the learner always
+     * answers by typing and the check is always the same.
+     */
+    fun onProductionSubmit() {
         val current = _uiState.value.production ?: return
-        val correct = candidate.hanzi == current.word.hanzi
+        if (current.answered) return
+        if (current.typed.isBlank()) return
+        val correct = PinyinIme.matchesTyped(current.typed, current.word.pinyinTones)
         _uiState.value = _uiState.value.copy(
             production = current.copy(
-                typed = candidate.hanzi,
+                // The right answer is shown with its tones: the
+                // learner typed the letters, and the tone is what
+                // the field cannot hold.
+                typed = current.word.pinyin,
                 candidates = emptyList(),
                 answered = true,
                 correct = correct,
             ),
             correctCount = _uiState.value.correctCount + if (correct) 1 else 0,
             totalCount = _uiState.value.totalCount + 1,
+        )
+    }
+
+    /**
+     * The learner picked a candidate.
+     *
+     * It fills the field with the PINYIN of that candidate, the way an
+     * input method does, and it does not answer: the answer is what
+     * the learner typed, and the check is [onProductionSubmit].
+     */
+    fun onCandidatePicked(candidate: PinyinIme.Candidate) {
+        val current = _uiState.value.production ?: return
+        if (current.answered) return
+        _uiState.value = _uiState.value.copy(
+            production = current.copy(
+                typed = candidate.pinyin,
+                candidates = emptyList(),
+            ),
         )
     }
 

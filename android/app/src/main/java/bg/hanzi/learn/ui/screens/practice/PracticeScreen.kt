@@ -246,7 +246,7 @@ private fun ProductionPanel(state: PracticeUiState, viewModel: PracticeViewModel
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = exercise.word.glossBg.ifBlank { exercise.word.glossEn },
+                    text = exercise.word.displayMeaning,
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -255,7 +255,7 @@ private fun ProductionPanel(state: PracticeUiState, viewModel: PracticeViewModel
                 // shown in the dictionary and in the review, but not
                 // here -- and this is the screen where the learner
                 // writes the meaning down.
-                if (exercise.word.hasMachineGloss) {
+                if (exercise.word.displayHasMachineGloss) {
                     Text(
                         text = stringResource(R.string.gloss_machine_note),
                         style = MaterialTheme.typography.labelSmall,
@@ -289,9 +289,9 @@ private fun ProductionPanel(state: PracticeUiState, viewModel: PracticeViewModel
                 text = "Правилен отговор: ${exercise.word.hanzi} (${exercise.word.pinyin})",
                 style = MaterialTheme.typography.bodyMedium,
             )
-        }
-        TextButton(onClick = viewModel::nextProduction) {
-            Text("Следваща дума")
+            TextButton(onClick = viewModel::nextProduction) {
+                Text("Следваща дума")
+            }
         }
 
         OutlinedTextField(
@@ -299,6 +299,7 @@ private fun ProductionPanel(state: PracticeUiState, viewModel: PracticeViewModel
             onValueChange = viewModel::onTyped,
             label = { Text("Пиньин") },
             singleLine = true,
+            enabled = !exercise.answered,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             modifier = Modifier.fillMaxWidth(),
         )
@@ -318,9 +319,21 @@ private fun ProductionPanel(state: PracticeUiState, viewModel: PracticeViewModel
                                         LangType.Kind.TARGET,
                                     ),
                                 )
+                                // The PINYIN is not shown.
+                                //
+                                // The exercise asks the learner to
+                                // write the pinyin of the word, and
+                                // the chip showed the pinyin of every
+                                // candidate next to the character: the
+                                // answer was written on the screen.
+                                //
+                                // The character alone is the answer
+                                // to "which word is this", so the chip
+                                // is a choice and not a giveaway.
                                 Text(
-                                    text = candidate.pinyin,
+                                    text = candidate.gloss,
                                     style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
                                 )
                             }
                         },
@@ -329,8 +342,38 @@ private fun ProductionPanel(state: PracticeUiState, viewModel: PracticeViewModel
             }
         }
 
+        // The check.
+        //
+        // The answer used to be given by pressing a chip, and the chip
+        // filled the field labelled "Пиньин" with Chinese characters:
+        // the learner was never asked for the pinyin at all. Now the
+        // learner types the pinyin and presses "Провери", and the
+        // answer is what they typed.
+        if (!exercise.answered) {
+            FilledTonalButton(
+                onClick = viewModel::onProductionSubmit,
+                enabled = exercise.typed.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Провери")
+            }
+        }
+
+        // The score of the session.
+        //
+        // It used to read "Правилни: 0 / 0" at the start, and a
+        // learner who had not answered anything yet read it as a
+        // broken counter. It says what the session is FOR now.
         Text(
-            text = "Правилни: ${state.correctCount} / ${state.totalCount}",
+            text = if (state.totalCount > 0) {
+                stringResource(
+                    R.string.practice_score,
+                    state.correctCount,
+                    state.totalCount,
+                )
+            } else {
+                stringResource(R.string.practice_score_empty)
+            },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -709,7 +752,7 @@ private fun WritingPanel(state: PracticeUiState, viewModel: PracticeViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = exercise.word.glossBg.ifBlank { exercise.word.glossEn },
+                    text = exercise.word.displayMeaning,
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(top = 4.dp),
                 )

@@ -276,21 +276,22 @@ class LessonPlanTest {
 
     @Test
     fun theScoreIsThePercentageOfRightAnswers() {
-        // A lesson without writing: the score is the recognition alone.
-        assertEquals(100, LessonPlan.scoreWithWriting(8, 8, 0, 0))
-        assertEquals(50, LessonPlan.scoreWithWriting(4, 8, 0, 0))
-        assertEquals(0, LessonPlan.scoreWithWriting(0, 8, 0, 0))
-        assertEquals(0, LessonPlan.scoreWithWriting(3, 0, 0, 0))
+        // The score is the RECOGNITION: the questions the learner was
+        // asked, and nothing else.
+        assertEquals(100, LessonPlan.recognitionScore(8, 8))
+        assertEquals(50, LessonPlan.recognitionScore(4, 8))
+        assertEquals(0, LessonPlan.recognitionScore(0, 8))
+        assertEquals(0, LessonPlan.recognitionScore(3, 0))
     }
 
     @Test
     fun theScoreOfALessonWithQuestionsIsUnchangedByTheReshuffle() {
         // The score is computed from the same numbers as before: the
-        // questions that were answered and the characters that were
-        // written. Moving the questions from the middle of the lesson
-        // to the end of it does not move the score.
-        assertEquals(100, LessonPlan.scoreWithWriting(8, 8, 0, 0))
-        assertEquals(50, LessonPlan.scoreWithWriting(4, 8, 0, 0))
+        // questions that were answered. Moving the questions from the
+        // middle of the lesson to the end of it does not move the
+        // score.
+        assertEquals(100, LessonPlan.recognitionScore(8, 8))
+        assertEquals(50, LessonPlan.recognitionScore(4, 8))
     }
 
     // -- the writing is scored separately ------------------------------
@@ -299,6 +300,11 @@ class LessonPlanTest {
     // lose: pressing "Готово" awarded it whether a single stroke had
     // been traced or not. A learner who skipped every write step still
     // scored 100 % on those cards.
+    //
+    // And it used to be HALF of the lesson's score, so a learner who
+    // knew every word and traced nothing was told the lesson was not
+    // passed. That was measured in the session of 2026-11-23, and it
+    // is what the two numbers of the result screen are for.
 
     @Test
     fun writingIsWorthHalfAPointEach() {
@@ -312,16 +318,16 @@ class LessonPlanTest {
     }
 
     @Test
-    fun writingCanOnlyLowerTheScore() {
-        // The writing is part of what the lesson is worth, so tracing
-        // nothing is worth less than tracing everything -- and the
-        // score never goes above 100.
+    fun writingCanOnlyLowerTheCombinedScore() {
+        // The COMBINED score -- the old one -- still counts the
+        // writing. It is kept so the two can be compared; it is not
+        // what the app shows and not what the pass mark is on.
         assertEquals(33, LessonPlan.scoreWithWriting(4, 8, 0, 8))
         assertEquals(66, LessonPlan.scoreWithWriting(4, 8, 8, 8))
     }
 
     @Test
-    fun theScoreIsNeverAboveOneHundred() {
+    fun theCombinedScoreIsNeverAboveOneHundred() {
         // The bug: the writing points were added to the numerator but
         // not to the denominator, so a learner who answered everything
         // right AND traced everything scored 150 %.
@@ -336,9 +342,41 @@ class LessonPlanTest {
     }
 
     @Test
+    fun theHandwritingDoesNotFailALessonTheLearnerPassed() {
+        // THE MEASURED DEFECT.
+        //
+        // The session of 2026-11-23: the learner answered eight of
+        // eight questions right and traced nothing of the twenty
+        // characters. The old score was
+        //
+        //     (8 x 2 + 0) / (8 x 2 + 20) = 16/36 = 44 %
+        //
+        // and the lesson was FAILED -- so the next lesson stayed
+        // locked for a learner who knew every word.
+        //
+        // The recognition is the score and the pass mark now, so the
+        // handwriting cannot take the path away.
+        assertEquals(100, LessonPlan.recognitionScore(8, 8))
+        assertTrue(LessonPlan.passed(8, 8))
+    }
+
+    @Test
+    fun theHandwritingIsStillReported() {
+        // It is worth points and the learner sees them: the writing
+        // did not stop counting, it stopped GATING.
+        assertTrue(LessonPlan.scoreWithWriting(8, 8, 0, 20) < 100)
+        assertEquals(100, LessonPlan.scoreWithWriting(8, 8, 20, 20))
+    }
+
+    @Test
     fun aLessonIsPassedAtEightyPercent() {
-        assertTrue(LessonPlan.passed(80))
-        assertFalse(LessonPlan.passed(79))
+        // Eight of ten is 80 %: the lesson is passed.
+        assertTrue(LessonPlan.passed(8, 10))
+        // Seven of ten is 70 %: it is not.
+        assertFalse(LessonPlan.passed(7, 10))
+        // A lesson with no questions is not passed on the recognition:
+        // there was nothing to recognise.
+        assertFalse(LessonPlan.passed(0, 0))
     }
 
     // -- the clone of the answer ----------------------------------------

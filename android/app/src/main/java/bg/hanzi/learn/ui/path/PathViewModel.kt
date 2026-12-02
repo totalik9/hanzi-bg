@@ -35,6 +35,28 @@ data class PathUiState(
     val wordsLearned: Int = 0,
     /** The cards that are due today. */
     val dueCount: Int = 0,
+    /**
+     * The cards that come due tomorrow.
+     *
+     * The card of a word that was taught today is due at the start of
+     * tomorrow, so this is the number of words the learner met today
+     * and will be asked about tomorrow.
+     *
+     * The path screen shows it on a day when there is nothing to
+     * review yet: without it the review button is simply not on the
+     * screen on the first day, and the learner finds out about the
+     * review system on the second day -- which is exactly when they
+     * have already decided whether to continue.
+     */
+    val tomorrowDueCount: Int = 0,
+    /**
+     * The words the next lesson teaches.
+     *
+     * They are the words of today: the lesson teaches a batch and
+     * the next lesson tests it, so what the learner meets today is
+     * what they will be asked about tomorrow.
+     */
+    val nextWordCount: Int = 0,
     /** How many reviews the learner has done today. */
     val todayReviewed: Int = 0,
     /** The daily goal in reviews. */
@@ -91,6 +113,14 @@ class PathViewModel @Inject constructor(
             val wordsLearned = srsDao.totalCards().first()
 
             val due = srsDao.dueCount(startOfToday()).first()
+            // The cards that come due tomorrow. The card of a taught
+            // word is due at the start of tomorrow, so this is what
+            // the learner will be asked about tomorrow -- the words
+            // they met today.
+            val tomorrowDue = srsDao.dueCountBetween(
+                startOfTomorrow(),
+                startOfTomorrow() + DAY_MILLIS,
+            ).first()
             val today = DailyStats.todayKey()
             val todayStats = dailyStatsDao.forDay(today).first()
             val activeDays = dailyStatsDao.activeDays().first()
@@ -132,6 +162,8 @@ class PathViewModel @Inject constructor(
                 percent = PathRules.percentComplete(lessons, scores),
                 wordsLearned = wordsLearned,
                 dueCount = due,
+                tomorrowDueCount = tomorrowDue,
+                nextWordCount = next?.wordCount ?: 0,
                 todayReviewed = todayStats?.reviews ?: 0,
                 dailyGoal = settingsDao.get(SettingKey.DAILY_GOAL)?.toIntOrNull() ?: 20,
                 streakDays = streak,
@@ -186,4 +218,24 @@ class PathViewModel @Inject constructor(
         set(Calendar.SECOND, 0)
         set(Calendar.MILLISECOND, 0)
     }.timeInMillis
+
+    /**
+     * The start of tomorrow, in the time zone of the device.
+     *
+     * It is the learner's tomorrow and not the server's: the card of
+     * a word taught today is due at the start of the learner's
+     * tomorrow, and the path screen counts the cards of that day.
+     */
+    private fun startOfTomorrow(): Long = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+        add(Calendar.DAY_OF_YEAR, 1)
+    }.timeInMillis
+
+    private companion object {
+        /** The length of a day, in milliseconds. */
+        const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+    }
 }

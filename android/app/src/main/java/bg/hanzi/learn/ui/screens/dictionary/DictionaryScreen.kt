@@ -138,10 +138,10 @@ private fun WordRow(word: WordEntry) {
             }
             if (word.glossBg.isNotBlank()) {
                 Text(
-                    text = word.glossBg,
+                    text = word.displayGlossBg,
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                if (word.hasMachineGloss) {
+                if (word.displayHasMachineGloss) {
                     Text(
                         text = stringResource(R.string.gloss_machine_note),
                         style = MaterialTheme.typography.labelSmall,
@@ -151,7 +151,7 @@ private fun WordRow(word: WordEntry) {
             }
             if (word.glossEn.isNotBlank()) {
                 Text(
-                    text = word.glossEn,
+                    text = word.displayGlossEn,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

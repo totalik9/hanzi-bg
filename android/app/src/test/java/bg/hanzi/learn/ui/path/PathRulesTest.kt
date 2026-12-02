@@ -68,9 +68,10 @@ class PathRulesTest {
 
     @Test
     fun thePassMarkIsEightyPercent() {
-        assertTrue(LessonPlan.passed(80))
-        assertTrue(LessonPlan.passed(100))
-        assertFalse(LessonPlan.passed(79))
+        // The pass mark is on the RECOGNITION: eight of ten is 80 %.
+        assertTrue(LessonPlan.passed(8, 10))
+        assertTrue(LessonPlan.passed(10, 10))
+        assertFalse(LessonPlan.passed(7, 10))
         assertEquals(80, PathRules.PASS_SCORE)
     }
 

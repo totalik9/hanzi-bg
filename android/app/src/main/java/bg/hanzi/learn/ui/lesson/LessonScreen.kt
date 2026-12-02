@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -111,7 +112,13 @@ fun LessonScreen(
         // Every card of the lesson shows it: a learner who is shown a
         // symbol and a sound without the word behind them does not know
         // what they are learning.
-        val gloss = card.word.glossBg.ifBlank { card.word.glossEn }
+        //
+        // It is the DISPLAYED meaning -- the one sense of the gloss
+        // rather than the whole dictionary row -- and it is the same
+        // string the RECOGNISE card offers as its answer, so the
+        // answer the learner reads and the answer they pick are the
+        // same text.
+        val gloss = card.word.displayMeaning
 
         when (card.step) {
             LessonStep.LISTEN -> ListenStep(
@@ -142,7 +149,7 @@ fun LessonScreen(
                 pinyin = card.word.pinyin,
                 gloss = gloss,
                 hasAudio = !card.word.audio.isNullOrBlank(),
-                hasMachineGloss = card.word.hasMachineGloss,
+                hasMachineGloss = card.word.displayHasMachineGloss,
                 onPlay = { viewModel.playAudio(card.word) },
                 onNext = viewModel::next,
             )
@@ -712,6 +719,16 @@ private fun LessonResult(
                 textAlign = TextAlign.Center,
             )
         } else {
+            // The TWO numbers of the lesson, not one.
+            //
+            // They used to be one number, and it was the number of the
+            // handwriting mixed into the recognition: a learner who
+            // answered eight of eight questions right and traced
+            // nothing read "44 %" and was told the lesson was not
+            // passed -- and the next lesson stayed locked. The
+            // handwriting is worth points and the learner can see
+            // them, but the recognition is what the lesson tests and
+            // what the pass mark is on.
             Text(
                 text = "${state.score}%",
                 style = MaterialTheme.typography.displayMedium,
@@ -722,9 +739,27 @@ private fun LessonResult(
                 },
             )
             Text(
+                text = stringResource(R.string.lesson_result_recognition, state.score),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
                 text = "${state.correctCount} от ${state.answeredCount} верни",
                 style = MaterialTheme.typography.bodyLarge,
             )
+            // The handwriting, when the lesson had a writing step.
+            if (state.writableTotal > 0) {
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.lesson_result_writing,
+                        state.writableTotal,
+                        state.writtenCorrect,
+                        state.writableTotal,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         if (state.productionUnlocked) {
             Spacer(modifier = Modifier.height(24.dp))

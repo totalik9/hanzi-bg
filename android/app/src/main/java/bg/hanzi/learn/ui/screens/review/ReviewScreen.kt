@@ -15,6 +15,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -63,12 +64,51 @@ fun ReviewScreen(
             )
 
             word == null -> Text(
-                text = "Няма карти за преглед.",
+                text = stringResource(R.string.review_empty),
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
             )
 
             else -> {
+                // How far the learner is in the session.
+                //
+                // The session is twenty cards long and the screen said
+                // nothing about it: the learner had no idea how far they
+                // were and no idea when it would end. The bar is at the
+                // top, above the card, so it does not move when the
+                // answer is revealed.
+                if (state.total > 0) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.review_progress,
+                                state.position,
+                                state.total,
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        LinearProgressIndicator(
+                            progress = {
+                                if (state.total == 0) {
+                                    0f
+                                } else {
+                                    (state.position.toFloat() / state.total)
+                                        .coerceIn(0f, 1f)
+                                }
+                            },
+                            modifier = Modifier
+                                .width(96.dp)
+                                .height(4.dp),
+                        )
+                    }
+                }
                 // The example sentence of a word the learner has not met
                 // yet. It sits ABOVE the word: the learner reads the
                 // context first and works the word out of it.
@@ -137,13 +177,14 @@ fun ReviewScreen(
                         // English as a secondary anchor.
                         if (word.glossBg.isNotBlank()) {
                             Text(
-                                text = word.glossBg,
+                                text = word.displayGlossBg,
                                 style = MaterialTheme.typography.titleMedium,
                                 textAlign = TextAlign.Center,
                             )
                             // The machine translation can be wrong, and a
-                            // learner who does not know that will trust it.
-                            if (word.hasMachineGloss) {
+                            // learner who does not know that will trust
+                            // it.
+                            if (word.displayHasMachineGloss) {
                                 Text(
                                     text = stringResource(R.string.gloss_machine_note),
                                     style = MaterialTheme.typography.labelSmall,
@@ -154,7 +195,7 @@ fun ReviewScreen(
                         }
                         if (word.glossEn.isNotBlank()) {
                             Text(
-                                text = word.glossEn,
+                                text = word.displayGlossEn,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,

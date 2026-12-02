@@ -37,6 +37,46 @@ data class WordEntry(
      * should treat with care.
      */
     val hasMachineGloss: Boolean get() = glossSource.contains("machine")
+
+    /**
+     * True when the gloss the learner is shown came from the machine.
+     *
+     * The note "машинен превод — може да е неточен" belongs next to a
+     * gloss that the machine wrote. A "human+machine" gloss LEADS with
+     * the human one, and only the human part is shown, so the note
+     * would sit next to a text a person wrote.
+     */
+    val displayHasMachineGloss: Boolean get() = glossSource == "machine"
+
+    /**
+     * The Bulgarian gloss as the app shows it.
+     *
+     * The gloss in the database is a dictionary row, and a beginner
+     * cannot read a row: the senses are separated by ";" and "/" and
+     * there are five of them where one is wanted. The rule that trims
+     * it lives in [GlossText], so every screen that shows a gloss
+     * trims it the same way.
+     */
+    val displayGlossBg: String
+        get() = GlossText.bulgarian(glossBg, glossSource)
+
+    /**
+     * The English gloss as the app shows it.
+     *
+     * The English gloss is the SECONDARY anchor -- the Bulgarian one
+     * is the learner's language -- and it is a raw CC-CEDICT row, so
+     * it is trimmed to its first sense.
+     */
+    val displayGlossEn: String
+        get() = GlossText.english(glossEn)
+
+    /**
+     * The meaning of the word, in the language the learner reads.
+     *
+     * The Bulgarian gloss when there is one, the English one otherwise.
+     */
+    val displayMeaning: String
+        get() = displayGlossBg.ifBlank { displayGlossEn }
 }
 
 data class GrammarEntry(

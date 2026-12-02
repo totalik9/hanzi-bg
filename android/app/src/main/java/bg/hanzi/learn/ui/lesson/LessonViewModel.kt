@@ -52,6 +52,22 @@ data class LessonUiState(
     val correctCount: Int = 0,
     /** The questions so far. */
     val answeredCount: Int = 0,
+    /**
+     * The characters whose strokes were traced correctly.
+     *
+     * The writing is worth points, and the learner can see how many
+     * of them they got -- but it does not decide whether the lesson is
+     * passed. A beginner who knows the words has learnt them, however
+     * their handwriting is like.
+     */
+    val writtenCorrect: Int = 0,
+    /**
+     * The characters the lesson offered to write.
+     *
+     * Zero when the lesson had no writing step -- the step only joins
+     * after twenty words.
+     */
+    val writableTotal: Int = 0,
     /** The lesson is over and the result is shown. */
     val finished: Boolean = false,
     /** The score of the lesson, 0..100. */
@@ -454,10 +470,9 @@ class LessonViewModel @Inject constructor(
 
     private fun finish() {
         viewModelScope.launch {
-            // The writing is worth half a point per character, and the
-            // characters the lesson offered are part of what the lesson
-            // is worth: the score cannot be above 100, and a lesson
-            // without writing is not punished for it.
+            // The characters the lesson offered to write. It is the
+            // count the learner is shown next to the number they got,
+            // so they can see how much is left to trace.
             val writable = cards
                 .filter { it.step == LessonStep.WRITE }
                 .sumOf { it.characters.size }
@@ -467,12 +482,19 @@ class LessonViewModel @Inject constructor(
             // the learner did what the lesson asked of them, and the
             // test of these words comes in the next lesson.
             val taughtOnly = !LessonPlan.hasTestCards(cards)
+
+            // The score is the RECOGNITION: the questions the learner
+            // was asked. The handwriting is worth points and is shown
+            // next to it, but it does not decide the pass -- the
+            // session of 2026-11-23 measured a learner who answered
+            // eight of eight right, traced nothing, scored 44 % and
+            // lost the next lesson.
             val score = if (taughtOnly) {
                 100
             } else {
-                LessonPlan.scoreWithWriting(correct, answered, written, writable)
+                LessonPlan.recognitionScore(correct, answered)
             }
-            val passed = if (taughtOnly) true else LessonPlan.passed(score)
+            val passed = if (taughtOnly) true else LessonPlan.passed(correct, answered)
             val key = _uiState.value.lessonKey
 
             val previous = progressDao.find(key)
@@ -490,6 +512,8 @@ class LessonViewModel @Inject constructor(
                 score = score,
                 passed = passed,
                 taughtOnly = taughtOnly,
+                writtenCorrect = written,
+                writableTotal = writable,
             )
         }
     }
