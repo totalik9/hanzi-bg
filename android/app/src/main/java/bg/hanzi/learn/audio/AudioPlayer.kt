@@ -1,6 +1,7 @@
 package bg.hanzi.learn.audio
 
 import android.content.Context
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -62,27 +63,31 @@ class AudioPlayer @Inject constructor(
                     }
 
                     override fun onPlayerError(error: PlaybackException) {
+                        Log.w(TAG, "Failed to play ${_playing.value}", error)
                         _playing.value = null
                     }
                 })
             }
     }
 
-    /** Plays an asset-relative audio file, e.g. "audio/abc123.mp3". */
+    /** Plays a pronunciation clip by filename or asset path under `audio/`. */
     @OptIn(UnstableApi::class)
     fun play(assetPath: String) {
-        if (_playing.value == assetPath && player.isPlaying) {
+        val resolved = resolveAssetPath(assetPath)
+        if (resolved.isEmpty()) return
+        if (_playing.value == resolved && player.isPlaying) {
             player.pause()
             _playing.value = null
             return
         }
         try {
             // DefaultDataSource resolves asset:// URIs from the APK.
-            player.setMediaItem(MediaItem.fromUri("asset:///$assetPath"))
+            player.setMediaItem(MediaItem.fromUri("asset:///$resolved"))
             player.prepare()
             player.play()
-            _playing.value = assetPath
+            _playing.value = resolved
         } catch (e: Exception) {
+            Log.w(TAG, "Failed to start playback for $resolved", e)
             _playing.value = null
         }
     }
@@ -90,5 +95,21 @@ class AudioPlayer @Inject constructor(
     fun stop() {
         player.stop()
         _playing.value = null
+    }
+
+    companion object {
+        private const val TAG = "AudioPlayer"
+        private const val AUDIO_DIR = "audio/"
+
+        /**
+         * Resolves a clip filename (e.g. `"ba_01afc04c9ad6.ogg"`) or
+         * asset-relative path (`"audio/ba_01afc04c9ad6.ogg"`) to the APK
+         * asset path under `audio/`.
+         */
+        fun resolveAssetPath(path: String): String {
+            val trimmed = path.trim().trimStart('/')
+            if (trimmed.isEmpty()) return ""
+            return if (trimmed.startsWith(AUDIO_DIR)) trimmed else "$AUDIO_DIR$trimmed"
+        }
     }
 }

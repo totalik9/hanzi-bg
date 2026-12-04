@@ -110,7 +110,7 @@ class DictionaryViewModel @Inject constructor(
 
     fun playAudio(audio: String?) {
         if (audio.isNullOrBlank()) return
-        audioPlayer.play(audio)
+        audioPlayer.play("audio/$audio")
     }
 
     private suspend fun runSearch(query: String) {

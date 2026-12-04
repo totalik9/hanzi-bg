@@ -94,7 +94,11 @@
 
     <!-- Onboarding -->
     <string name="onboarding_welcome">Ханзи BG</string>
-    <string name="onboarding_intro">Ще научиш китайски стъпка по стъпка. Първо два въпроса, после първия урок.</string>
+    <string name="onboarding_intro">Ще научиш китайски стъпка по стъпка — на български и със звук. Първо два кратки въпроса, после първият урок.</string>
+    <string name="onboarding_facts_title">Три неща за китайския, преди да започнеш</string>
+    <string name="onboarding_fact_grammar">Няма спрежения, род или падежи — глаголът стои еднакъв за всички лица.</string>
+    <string name="onboarding_fact_words">Думите се сглобяват логично: „огън“ + „планина“ = вулкан (火山), „ток“ + „мозък“ = компютър (电脑).</string>
+    <string name="onboarding_fact_sound">Пиньинът и аудиото са до всяка дума — учиш първо по звук и смисъл, а знаците идват естествено.</string>
     <string name="onboarding_goal_question">Защо учиш китайски?</string>
     <string name="onboarding_goal_hsk">За изпит HSK</string>
     <string name="onboarding_goal_hsk_hint">Целта е да минеш нивата 1 до 3</string>

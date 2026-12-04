@@ -114,9 +114,11 @@ fun OnboardingScreen(
                 modifier = Modifier.padding(top = 8.dp),
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             if (step == 0) {
+                IntroFactsCard()
+                Spacer(modifier = Modifier.height(22.dp))
                 Text(
                     text = stringResource(R.string.onboarding_goal_question),
                     style = MaterialTheme.typography.titleLarge,
@@ -201,6 +203,46 @@ fun OnboardingScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+    }
+}
+
+@Composable
+private fun IntroFactsCard() {
+    val facts = listOf(
+        R.string.onboarding_fact_grammar,
+        R.string.onboarding_fact_words,
+        R.string.onboarding_fact_sound,
+    )
+    Surface(
+        shape = RoundedCornerShape(HanziDimens.CardCorner),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, HanziTheme.semanticColors.cardBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.onboarding_facts_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            facts.forEach { factRes ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "•",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = stringResource(factRes),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }
