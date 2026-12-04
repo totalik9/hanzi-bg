@@ -1,0 +1,2 @@
+--------- beginning of crash
+12-04 20:09:09.942  1859  2074 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2074 (bt_stack_manage), pid 1859 (droid.bluetooth)
