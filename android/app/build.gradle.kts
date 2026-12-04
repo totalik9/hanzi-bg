@@ -15,11 +15,10 @@ android {
         applicationId = "bg.hanzi.learn"
         minSdk = 26
         targetSdk = 36
-        // v0.5.0: full UI design overhaul (Modern Jade & Vermilion Seal
-        // theme, 54dp buttons, 48dp+ touch targets, Tianzige calligraphy
-        // grids with replayable stroke preview and next-stroke guide,
-        // Word & Grammar detail views, and explicit Back navigation on
-        // every screen).
+        // v0.5.1: fixes dictionary audio playback (missing audio/ asset
+        // prefix + path normalization in AudioPlayer) and expands the
+        // Chinese language introduction on the onboarding screen and in
+        // the "Първи стъпки" intro unit.
         //
         // versionCode goes UP, never down: a release that does not
         // install over the previous one is a release nobody can
@@ -30,8 +29,8 @@ android {
         // The code is major*100 + minor*10 + patch, so a patch release
         // can still go up (0.4.1 is 41, and 0.5.0 is 50). The first
         // three builds used the short code (1, 2, 3).
-        versionCode = 50
-        versionName = "0.5.0"
+        versionCode = 51
+        versionName = "0.5.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
