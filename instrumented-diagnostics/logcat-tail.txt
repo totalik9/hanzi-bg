@@ -1,0 +1,408 @@
+--------- beginning of main
+12-09 19:56:07.850  4417  4509 I bt_btif_sock_rfcomm: packages/modules/Bluetooth/system/btif/src/btif_sock_rfc.cc:320 btsock_rfc_listen: Adding listening socket service_name: (null) - channel: -2
+12-09 19:56:07.859  4417  4417 V MediaPlayerList: Initializing MediaPlayerList
+--------- beginning of system
+12-09 19:56:07.920   545   570 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-09 19:56:07.939   545   570 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-09 19:56:07.944  4417  4449 I bt_stack: [INFO:port_api.cc(220)] RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=5, is_server=1, mtu=990, uuid=000000, dlci=10, signal_state=0x0b, p_port=0x772ed53e2070
+12-09 19:56:07.944  4417  4449 I bt_btif_sock: packages/modules/Bluetooth/system/btif/src/btif_sock.cc:161 btif_sock_connection_logger: address=00:00:00:00:00:00, role=1, state=1
+12-09 19:56:07.971   545  1820 I MediaSessionStack: addSession to bottom of stack | record: com.android.music/MediaPlaybackService (userId=0)
+12-09 19:56:08.040   545   545 W system_server: Long monitor contention with owner binder:545_6 (1013) at void android.app.PropertyInvalidatedCache$AutoCorker.autoCork()(PropertyInvalidatedCache.java:1289) waiters=0 in void android.app.PropertyInvalidatedCache$AutoCorker.handleMessage(android.os.Message) for 137ms
+12-09 19:56:08.082  4417  4509 I bt_btif_sock: packages/modules/Bluetooth/system/btif/src/btif_sock.cc:161 btif_sock_connection_logger: address=00:00:00:00:00:00, role=1, state=1
+12-09 19:56:08.098   155  4444 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-09 19:56:08.099  4417  4417 I BrowsedPlayerWrapper: Wrapping Media Browser com.android.bluetooth
+12-09 19:56:08.220  4417  4509 I bluetooth: packages/modules/Bluetooth/system/btif/src/btif_sock_l2cap.cc:332 btsock_l2cap_alloc_l: Allocated l2cap socket structure socket_id:2
+12-09 19:56:08.223  4417  4449 I bt_l2cap: packages/modules/Bluetooth/system/stack/l2cap/l2c_api.cc:172 L2CA_Register: L2CAP Registered service classic PSM: 0x1003
+12-09 19:56:08.224  4417  4449 I bt_btif_sock: packages/modules/Bluetooth/system/btif/src/btif_sock.cc:161 btif_sock_connection_logger: address=00:00:00:00:00:00, role=1, state=1
+12-09 19:56:08.224  4417  4449 I bluetooth: packages/modules/Bluetooth/system/btif/src/btif_sock_l2cap.cc:357 send_app_psm_or_chan_l: Sending l2cap socket socket_id:2 channel:4099
+12-09 19:56:08.227  4417  4509 D BluetoothAdapter: listenUsingL2capOn: set assigned channel to 4099
+12-09 19:56:08.227  4417  4509 D ObexServerSockets: Succeed to create listening sockets 
+12-09 19:56:08.044   545   570 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-09 19:56:08.245   545   545 W Looper  : Slow dispatch took 157ms main h=android.app.PropertyInvalidatedCache$AutoCorker$1 c=null m=0
+12-09 19:56:08.254   545   545 W Looper  : Slow delivery took 249ms main h=com.android.server.media.MediaSessionService$MessageHandler c=null m=1
+12-09 19:56:08.263   545  1019 D ActivityManager: sync unfroze 2070 android.process.acore for 7
+12-09 19:56:08.271  4417  4509 D ObexServerSockets1: startAccept()
+12-09 19:56:08.294  4417  4417 I BrowsedPlayerWrapper: Wrapping Media Browser com.android.music
+12-09 19:56:08.298   545   568 W Looper  : Slow dispatch took 819ms android.fg h=android.os.Handler c=<recycled PooledLambda@74fec9c> m=0
+12-09 19:56:08.313   545   570 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-09 19:56:08.323   545   570 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-09 19:56:08.367   545  1019 W ContentProviderHelper: Slow operation: 578ms so far, now at getContentProviderImpl: after updateOomAdj
+12-09 19:56:08.375   545   864 W system_server: Long monitor contention with owner binder:545_A (1019) at boolean com.android.server.am.OomAdjuster.updateOomAdjLocked(com.android.server.am.ProcessRecord, int)(OomAdjuster.java:609) waiters=0 in void com.android.server.am.ActivityManagerService$LocalService.notifyNetworkPolicyRulesUpdated(int, long) for 532ms
+12-09 19:56:08.393   545  1019 W ContentProviderHelper: Slow operation: 637ms so far, now at getContentProviderImpl: done!
+12-09 19:56:08.454   545   545 W Looper  : Drained
+12-09 19:56:08.457   545   606 I ActivityManager: Force stopping bg.hanzi.learn.debug appid=10141 user=0: pkg removed
+12-09 19:56:08.484   545   606 D ActivityManager: sync unfroze 1233 com.android.settings for 12
+12-09 19:56:08.499  4417  4509 D BluetoothSdpJni: sdpCreatePbapPseRecordNative
+12-09 19:56:08.517   545   606 D ActivityManager: sync unfroze 2211 com.android.keychain for 12
+12-09 19:56:08.530   545   570 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-09 19:56:08.546  4417  4417 W LeAudioService: getLeAudioService(): service is NULL
+12-09 19:56:08.560  4417  4516 D ObexServerSockets1: Accepting socket connection...
+12-09 19:56:08.560  4417  4516 D BluetoothSocket: accept(), timeout (ms):-1
+12-09 19:56:08.585  4417  4517 D ObexServerSockets1: Accepting socket connection...
+12-09 19:56:08.586  4417  4517 D BluetoothSocket: accept(), timeout (ms):-1
+12-09 19:56:08.589  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3454 bta_dm_eir_update_uuid: EIR Adding UUID=0x112F into extended inquiry response
+12-09 19:56:08.589  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:08.589  4417  4449 I bt_btif_storage: packages/modules/Bluetooth/system/btif/src/btif_storage.cc:653 btif_storage_get_adapter_property: btif_storage_get_adapter_property service_mask:0x62500048
+12-09 19:56:08.594  4417  4509 D BluetoothSdpJni: SDP Create record success - handle: 1
+12-09 19:56:08.594  4417  4509 D BluetoothPbapService: created Sdp record, mSdpHandle=1
+12-09 19:56:08.638   545   570 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-09 19:56:08.663   545   570 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-09 19:56:08.683   545   570 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-09 19:56:08.701   545  2198 W system_server: Long monitor contention with owner android.bg (580) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 293ms
+12-09 19:56:08.702   545   568 W system_server: Long monitor contention with owner android.bg (580) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=1 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 198ms
+12-09 19:56:08.712   545   606 W system_server: Long monitor contention with owner android.bg (580) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=2 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 168ms
+12-09 19:56:08.728  4417  4417 D MediaControlGattService: initGattService uuid: 00001849-0000-1000-8000-00805f9b34fb
+12-09 19:56:08.781  4417  4417 D BluetoothGattServer: registerCallback()
+12-09 19:56:08.791  4417  4417 D BluetoothGattServer: registerCallback() - UUID=3b0b894a-454c-46e5-a495-db0c74f0453d
+12-09 19:56:09.013   545   568 W Looper  : Slow dispatch took 490ms android.fg h=android.os.Handler c=<recycled PooledLambda@3deb3ad> m=0
+12-09 19:56:09.047   545   910 W system_server: Long monitor contention with owner android.bg (580) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 309ms
+12-09 19:56:09.076  4417  4417 D BtGatt.GattService: registerServer() - UUID=3b0b894a-454c-46e5-a495-db0c74f0453d
+12-09 19:56:09.105  4417  4449 I bluetooth: packages/modules/Bluetooth/system/stack/gatt/gatt_api.cc:1679 gatt_load_bonded: load bonded: False
+12-09 19:56:09.106  4417  4449 I bt_stack: [INFO:bta_gatts_act.cc(199)] register application first_unuse rcb_idx=0
+12-09 19:56:09.106  4417  4449 I bluetooth: packages/modules/Bluetooth/system/stack/gatt/gatt_api.cc:1257 GATT_Register: Allocated name:GattServer uuid:3b0b894a-454c-46e5-a495-db0c74f0453d gatt_if:6 eatt_support:0
+12-09 19:56:09.107  4417  4463 D BtGatt.GattService: onServerRegistered() - UUID=3b0b894a-454c-46e5-a495-db0c74f0453d, serverIf=6
+12-09 19:56:09.124  4417  4463 D BluetoothGattServer: onServerRegistered() - status=0 serverIf=6
+12-09 19:56:09.191   545   568 W Looper  : Slow dispatch took 177ms android.fg h=android.os.Handler c=<recycled PooledLambda@20c88a0> m=0
+12-09 19:56:09.233   545   570 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-09 19:56:09.250  4417  4417 D BluetoothGattServer: addService() - service: 00001849-0000-1000-8000-00805f9b34fb
+12-09 19:56:09.383  4417  4417 D BtGatt.GattService: addService() - uuid=00001849-0000-1000-8000-00805f9b34fb
+12-09 19:56:09.514  4417  4449 I bt_stack: [INFO:bta_gatts_api.cc(129)] bta_gatts_add_service_impl: rcb_idx=0
+12-09 19:56:09.515  4417  4449 I bt_stack: [INFO:gatt_api.cc(174)] GATTS_AddService
+12-09 19:56:09.515  4417  4449 I bt_stack: [INFO:gatt_api.cc(289)] GATTS_AddService: service parsed correctly, now starting
+12-09 19:56:09.520  4417  4449 I bt_stack: [INFO:gatt_sr_hash.cc(127)] gatts_calculate_database_hash: hash=BD752B4FB71332616322D2D8B628FF78
+12-09 19:56:09.538  4417  4489 I bt      : bluetooth_core::gatt::ffi: successfully registered service for server ServerId(6) with handle AttHandle(40) (service=GattServiceWithHandle { handle: AttHandle(40), type_: Uuid([0, 0, 24, 73, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), characteristics: [GattCharacteristicWithHandle { handle: AttHandle(42), type_: Uuid([0, 0, 43, 147, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: READABLE, descriptors: [GattDescriptorWithHandle { handle: AttHandle(43), type_: Uuid([0, 0, 41, 2, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty) }] }, GattCharacteristicWithHandle { handle: AttHandle(45), type_: Uuid([0, 0, 43, 150, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty), descriptors: [GattDescriptorWithHandle { handle: AttHandle(46), type_: Uuid([0, 0, 41, 2, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty) }] }, GattCharacteristicWithHandle { handle: AttHandle(48), type_: Uuid([0, 0, 43, 151, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: READABLE, descriptors: [GattDescriptorWithHandle { handle: AttHandle(49), type_: Uuid([0, 0, 41, 2, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty) }] }, GattCharacteristicWithHandle { handle: AttHandle(51), type_: Uuid([0, 0, 43, 152, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: READABLE, descriptors: [GattDescriptorWithHandle { handle: AttHandle(52), type_: Uuid([0, 0, 41, 2, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty) }] }, GattCharacteristicWithHandle { handle: AttHandle(54), type_: Uuid([0, 0, 43, 153, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: READABLE | WRITABLE_WITHOUT_RESPONSE | WRITABLE_WITH_RESPONSE, descriptors: [GattDescriptorWithHandle { handle: AttHandle(55), type_: Uuid([0, 0, 41, 2, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty) }] }, GattCharacteristicWithHandle { handle: AttHandle(57), type_: Uuid([0, 0, 43, 154, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: READABLE | WRITABLE_WITHOUT_RESPONSE | WRITABLE_WITH_RESPONSE, descriptors: [GattDescriptorWithHandle { handle: AttHandle(58), type_: Uuid([0, 0, 41, 2, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty) }] }, GattCharacteristicWithHandle { handle: AttHandle(60), type_: Uuid([0, 0, 43, 155, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: READABLE, descriptors: [GattDescriptorWithHandle { handle: AttHandle(61), type_: Uuid([0, 0, 41, 2, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty) }] }, GattCharacteristicWithHandle { handle: AttHandle(63), type_: Uuid([0, 0, 43, 161, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: READABLE | WRITABLE_WITHOUT_RESPONSE | WRITABLE_WITH_RESPONSE, descriptors: [GattDescriptorWithHandle { handle: AttHandle(64), type_: Uuid([0, 0, 41, 2, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty) }] }, GattCharacteristicWithHandle { handle: AttHandle(66), type_: Uuid([0, 0, 43, 162, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: READABLE, descriptors: [] }, GattCharacteristicWithHandle { handle: AttHandle(68), type_: Uuid([0, 0, 43, 163, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: READABLE, descriptors: [GattDescriptorWithHandle { handle: AttHandle(69), type_: Uuid([0, 0, 41, 2, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty) }] }, GattCharacteristicWithHandle { handle: AttHandle(71), type_: Uuid([0, 0, 43, 164, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: WRITABLE_WITHOUT_RESPONSE | WRITABLE_WITH_RESPONSE, descriptors: [GattDescriptorWithHandle { handle: AttHandle(72), type_: Uuid([0, 0, 41, 2, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty) }] }, GattCharacteristicWithHandle { handle: AttHandle(74), type_: Uuid([0, 0, 43, 165, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: READABLE, descriptors: [G
+12-09 19:56:09.540  4417  4489 I bt      : attDescriptorWithHandle { handle: AttHandle(75), type_: Uuid([0, 0, 41, 2, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: (empty) }] }, GattCharacteristicWithHandle { handle: AttHandle(77), type_: Uuid([0, 0, 43, 186, 0, 0, 16, 0, 128, 0, 0, 128, 95, 155, 52, 251]), permissions: READABLE, descriptors: [] }] })
+12-09 19:56:09.541  4417  4417 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 1002; state: ENABLED
+12-09 19:56:09.577  4417  4463 D BtGatt.GattService: onServiceAdded(), status=0
+12-09 19:56:09.579  4417  4463 D BluetoothGattServer: onServiceAdded() - handle=40 uuid=00001849-0000-1000-8000-00805f9b34fb status=0
+12-09 19:56:09.671  4417  4463 D MediaControlGattService: updateMediaStateChar
+12-09 19:56:09.682   545   568 W Looper  : Slow dispatch took 491ms android.fg h=android.os.Handler c=<recycled PooledLambda@84eeef5> m=0
+12-09 19:56:09.690  4417  4417 D AdapterProperties: onBluetoothReady, state=TURNING_OFF, ScanMode=20
+12-09 19:56:09.729  4417  4463 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-09 19:56:09.729  4417  4463 D MediaControlGattService: updateMediaStateChar setting to state= 0
+12-09 19:56:09.764  4417  4417 D BluetoothAdapterService: updateUuids() - Updating UUIDs for bonded devices
+12-09 19:56:09.764  4417  4417 I BluetoothAdapterService: initProfileServices: Initializing all bluetooth profile services
+12-09 19:56:09.765  4417  4417 W HeadsetClientService: getHeadsetClientService(): service is null
+12-09 19:56:09.765  4417  4417 W MapClientService: getMapClientService(): service is null
+12-09 19:56:09.765  4417  4417 W PbapClientService: getPbapClientService(): service is null
+12-09 19:56:09.766  4417  4417 W HapClientService: getHapClientService(): service is NULL
+12-09 19:56:09.766  4417  4417 W SapService: getSapService(): service is null
+12-09 19:56:09.766  4417  4417 W VolumeControlService: getVolumeControlService(): service is NULL
+12-09 19:56:09.768  4417  4417 W CsipSetCoordinatorService: getCsipSetCoordinatorService(): service is NULL
+12-09 19:56:09.768  4417  4417 W LeAudioService: getLeAudioService(): service is NULL
+12-09 19:56:09.768  4417  4417 W BassClientService: getBassClientService(): service is NULL
+12-09 19:56:09.769  4417  4417 W BatteryService: getBatteryService(): service is NULL
+12-09 19:56:09.798  4417  4463 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-09 19:56:09.869  4417  4417 I BluetoothCompanionManager: Companion device is null, type=0
+12-09 19:56:09.887  4417  4463 W MediaControlGattService: Feature PLAYER_NAME_NOTIFY support: true
+12-09 19:56:09.918  3216  3216 D CarrierSvcBindHelper: onPackageRemoved: bg.hanzi.learn.debug
+12-09 19:56:09.944  3216  3216 D CarrierSvcBindHelper: No carrier app for: 0
+12-09 19:56:09.964   545   569 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=4 in void com.android.server.am.ActivityManagerService.pushTempAllowlist() for 735ms
+12-09 19:56:10.004   545   569 W Looper  : Slow dispatch took 776ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=68
+12-09 19:56:10.067   545   581 I ActivityManager: Force stopping bg.hanzi.learn.debug.test appid=10142 user=-1: deletePackageX
+12-09 19:56:10.082   545   568 W Looper  : Slow dispatch took 399ms android.fg h=android.os.Handler c=<recycled PooledLambda@89dbc68> m=0
+12-09 19:56:10.097   545   581 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-09 19:56:10.098   545   581 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-09 19:56:10.107   545   569 D DisplayManagerService: Drop pending events for gone uid 10142
+12-09 19:56:10.123   545   581 I ActivityManager: Killing 3173:bg.hanzi.learn.debug.test/u0a142 (adj 900): stop bg.hanzi.learn.debug.test due to deletePackageX
+12-09 19:56:10.140   545   581 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-09 19:56:10.141   545   581 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-09 19:56:10.151  4417  4463 W MediaControlGattService: Feature PLAYER_ICON_URL(BIT 3) support: false
+12-09 19:56:10.151  4417  4463 D MediaControlGattService: updateObjectID
+12-09 19:56:10.297  4417  4463 W MediaControlGattService: Feature PLAYER_ICON_OBJ_ID(BIT 2) support: false
+12-09 19:56:10.297  4417  4463 D MediaControlGattService: updateObjectID
+12-09 19:56:10.297  4417  4463 W MediaControlGattService: Feature CURRENT_TRACK_SEGMENT_OBJ_ID(BIT 10) support: false
+12-09 19:56:10.297  4417  4463 D MediaControlGattService: updateObjectID
+12-09 19:56:10.298  4417  4463 W MediaControlGattService: Feature CURRENT_TRACK_OBJ_ID(BIT 11) support: false
+12-09 19:56:10.298  4417  4463 D MediaControlGattService: updateObjectID
+12-09 19:56:10.298  4417  4463 W MediaControlGattService: Feature NEXT_TRACK_OBJ_ID(BIT 12) support: false
+12-09 19:56:10.298  4417  4463 D MediaControlGattService: updateObjectID
+12-09 19:56:10.298  4417  4463 W MediaControlGattService: Feature CURRENT_GROUP_OBJ_ID(BIT 13) support: false
+12-09 19:56:10.299  4417  4463 D MediaControlGattService: updateObjectID
+12-09 19:56:10.299  4417  4463 W MediaControlGattService: Feature PARENT_GROUP_OBJ_ID(BIT 14) support: false
+12-09 19:56:10.299  4417  4463 D MediaControlGattService: updateObjectID
+12-09 19:56:10.299  4417  4463 W MediaControlGattService: Feature SEARCH_RESULT_OBJ_ID(BIT 20) support: false
+12-09 19:56:10.341   545   545 W system_server: Long monitor contention with owner binder:545_10 (1820) at void android.app.PropertyInvalidatedCache$AutoCorker.autoCork()(PropertyInvalidatedCache.java:1289) waiters=0 in void android.app.PropertyInvalidatedCache$AutoCorker.handleMessage(android.os.Message) for 128ms
+12-09 19:56:10.353   545   545 W Looper  : Slow dispatch took 141ms main h=android.app.PropertyInvalidatedCache$AutoCorker$1 c=null m=0
+12-09 19:56:10.418  4417  4463 W MediaControlGattService: Feature TRACK_TITLE(BIT 5) support: true
+12-09 19:56:10.418  4417  4463 W MediaControlGattService: Feature TRACK_TITLE_NOTIFY support: true
+--------- beginning of kernel
+12-09 19:56:10.456     0     0 I binder  : undelivered transaction 311044, process died.
+12-09 19:56:10.463   327   327 I Zygote  : Process 3173 exited due to signal 9 (Killed)
+12-09 19:56:10.477   391   391 E BpTransactionCompletedListener: Failed to transact (-32)
+12-09 19:56:10.564   545   606 W PermissionManager: Package com.android.adservices.api is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.adservices APEX instead.
+12-09 19:56:10.702   545  2448 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 19:56:11.364   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.365   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.365   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.365   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.366   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.366   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.367   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.368   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.369   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.369   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.372   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.373   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.374   545   606 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-09 19:56:11.964   545   603 W system_server: Long monitor contention with owner PackageManager (606) at void com.android.server.pm.PackageManagerService$PackageManagerInternalImpl.writePermissionSettings(int[], boolean)(PackageManagerService.java:6811) waiters=1 in void com.android.server.pm.Settings.writePackageRestrictions(int, long, boolean) for 1.239s
+12-09 19:56:11.981   545  1820 W system_server: Long monitor contention with owner PackageManager (606) at void com.android.server.pm.PackageManagerService$PackageManagerInternalImpl.writePermissionSettings(int[], boolean)(PackageManagerService.java:6811) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.580s
+12-09 19:56:11.985   545   581 W system_server: Long monitor contention with owner binder:545_10 (1820) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=1 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.583s
+12-09 19:56:11.988   545  1992 W system_server: Long monitor contention with owner binder:545_10 (1820) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=2 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.581s
+12-09 19:56:11.994   545  1013 W system_server: Long monitor contention with owner binder:545_10 (1820) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=3 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.577s
+12-09 19:56:11.998   545  1437 W system_server: Long monitor contention with owner binder:545_10 (1820) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=4 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.581s
+12-09 19:56:12.011   545   563 W system_server: Long monitor contention with owner binder:545_10 (1820) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=5 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.579s
+12-09 19:56:12.019  4417  4463 W MediaControlGattService: Feature TRACK_DURATION(BIT 6) support: true
+12-09 19:56:12.020   545   568 W system_server: Long monitor contention with owner binder:545_10 (1820) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=6 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.476s
+12-09 19:56:12.022  4417  4463 W MediaControlGattService: Feature TRACK_DURATION_NOTIFY support: true
+12-09 19:56:12.026   545  2393 W system_server: Long monitor contention with owner binder:545_10 (1820) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.625s
+12-09 19:56:12.055   545  2198 W system_server: Long monitor contention with owner binder:545_10 (1820) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=7 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.208s
+12-09 19:56:12.064   545  1821 W system_server: Long monitor contention with owner binder:545_10 (1820) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=8 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.086s
+12-09 19:56:12.073   545   606 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-09 19:56:12.073   545   606 D PackageManager: Clear ephemeral installer activity
+12-09 19:56:12.133   545  2448 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 19:56:12.215  4417  4417 W MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+12-09 19:56:12.304   545   545 W system_server: Weak pointer dereference blocked for 100 milliseconds.
+12-09 19:56:12.307   545   563 W system_server: Weak pointer dereference blocked for 108 milliseconds.
+12-09 19:56:12.314  4417  4463 W MediaControlGattService: Feature TRACK_POSITION(BIT 7) support: true
+12-09 19:56:12.320   545   590 W system_server: Weak pointer dereference blocked for 49 milliseconds.
+12-09 19:56:12.326   545  2198 I MediaSessionStack: addSession to bottom of stack | record: com.android.bluetooth/BluetoothMediaBrowserService (userId=0)
+12-09 19:56:12.327  4417  4463 W MediaControlGattService: Feature TRACK_POSITION_NOTIFY support: true
+12-09 19:56:12.332  4417  4463 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-09 19:56:12.334  4417  4463 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-09 19:56:12.412  4417  4463 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-09 19:56:12.414   545   581 W ActivityManager: Slow operation: 114ms so far, now at startProcess: done creating new process record
+12-09 19:56:12.415  4417  4463 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-09 19:56:12.417   545   581 W ActivityManager: Slow operation: 117ms so far, now at startProcess: stepping in to startProcess
+12-09 19:56:12.419  4417  4463 W MediaControlGattService: Feature PLAYBACK_SPEED_NOTIFY support: true
+12-09 19:56:12.444   955   961 I ndroid.systemui: Background concurrent copying GC freed 135924(6430KB) AllocSpace objects, 2(40KB) LOS objects, 49% free, 13MB/26MB, paused 410us,269us total 3.499s
+12-09 19:56:12.474  4417  4463 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-09 19:56:12.474  4417  4463 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-09 19:56:12.474  4417  4463 W MediaControlGattService: Feature SEEKING_SPEED_NOTIFY support: true
+12-09 19:56:12.477   545   581 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10070; state: DISABLED
+12-09 19:56:12.487   545   581 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10070; state: DISABLED
+12-09 19:56:12.489   545   581 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10070; state: DISABLED
+12-09 19:56:12.528  4417  4463 W MediaControlGattService: Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-09 19:56:12.554  4417  4463 W MediaControlGattService: Feature PLAYING_ORDER(BIT 15) support: true
+12-09 19:56:12.554  4417  4463 W MediaControlGattService: Feature PLAYING_ORDER_NOTIFY support: true
+12-09 19:56:12.491   545   581 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10070; state: ENABLED
+12-09 19:56:12.569   545   582 W ActivityManager: Slow operation: 134ms so far, now at startProcess: asking zygote to start proc
+12-09 19:56:12.571  4417  4463 W MediaControlGattService: Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-09 19:56:12.571   545   581 W ActivityManager: Slow operation: 271ms so far, now at startProcess: done starting proc!
+12-09 19:56:12.581  4417  4463 W MediaControlGattService: Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED_NOTIFY support: true
+12-09 19:56:12.604   545   582 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10070; state: ENABLED
+12-09 19:56:12.638   545  1019 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:559) waiters=0 in android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String) for 2.438s
+12-09 19:56:12.654   545   569 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:559) waiters=1 in void com.android.server.am.ActivityManagerService.pushTempAllowlist() for 2.435s
+12-09 19:56:12.655   545   569 W Looper  : Slow dispatch took 2437ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=68
+12-09 19:56:12.672   545  3446 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:559) waiters=2 in void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied() for 2.143s
+12-09 19:56:12.673   545  3446 V ActivityManager: Got obituary of 3173:bg.hanzi.learn.debug.test
+12-09 19:56:12.681   545  2198 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:559) waiters=4 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiverWithFeature(android.app.IApplicationThread, java.lang.String, java.lang.String, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 196ms
+12-09 19:56:12.707   327   327 D Zygote  : Forked child process 4525
+12-09 19:56:12.711   545   571 W ActivityManager: setHasOverlayUi called on unknown pid: 3173
+12-09 19:56:12.712   545   569 W Looper  : Slow delivery took 2437ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=68
+12-09 19:56:12.724   545   582 W ActivityManager: Slow operation: 289ms so far, now at startProcess: returned from zygote!
+12-09 19:56:12.725   545   582 W ActivityManager: Slow operation: 290ms so far, now at startProcess: done updating battery stats
+12-09 19:56:12.726   545   582 W ActivityManager: Slow operation: 291ms so far, now at startProcess: building log message
+12-09 19:56:12.726   545   582 I ActivityManager: Start proc 4525:com.android.documentsui/u0a70 for broadcast {com.android.documentsui/com.android.documentsui.PackageReceiver}
+12-09 19:56:12.727   545   582 W ActivityManager: Slow operation: 292ms so far, now at startProcess: starting to update pids map
+12-09 19:56:12.754  4417  4463 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-09 19:56:12.765   545   582 W ActivityManager: Slow operation: 329ms so far, now at startProcess: done updating pids map
+12-09 19:56:12.814  4417  4417 I A2dpService: stop()
+12-09 19:56:12.814  4417  4417 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.android.bluetooth deviceAddress=no_active_device_address
+12-09 19:56:12.814  4417  4417 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-09 19:56:12.815  4417  4417 D A2dpService: setA2dpService(): set to: null
+12-09 19:56:12.815  4417  4441 I AdapterState: TURNING_OFF : Unhandled message - BREDR_STARTED
+12-09 19:56:12.829  4417  4441 E AdapterState: TURNING_OFF : BREDR_STOP_TIMEOUT
+12-09 19:56:12.830  4417  4441 I AdapterState: BLE_TURNING_OFF : entered 
+12-09 19:56:12.830  4417  4441 D AdapterProperties: Setting state to BLE_TURNING_OFF
+12-09 19:56:12.831  4417  4463 W MediaControlGattService: Feature PLAYER_ICON_URL(BIT 3) support: false
+12-09 19:56:12.831  4417  4463 W MediaControlGattService: Feature PLAYER_ICON_OBJ_ID(BIT 2) support: false
+12-09 19:56:12.837   545   568 W Looper  : Slow dispatch took 2545ms android.fg h=android.os.Handler c=<recycled PooledLambda@a2eb24c> m=0
+12-09 19:56:12.832  4417  4463 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-09 19:56:12.861  4417  4449 I btif_av : packages/modules/Bluetooth/system/btif/src/btif_av.cc:1038 Cleanup: void BtifAvSource::Cleanup()
+12-09 19:56:12.862  4417  4449 I bt_btif_storage: packages/modules/Bluetooth/system/btif/src/btif_storage.cc:653 btif_storage_get_adapter_property: btif_storage_get_adapter_property service_mask:0x62500040
+12-09 19:56:12.863  4417  4449 I bt_stack: [INFO:btif_av.cc(493)] bool BtifAvSource::SetActivePeer(const RawAddress &, std::promise<void>): peer: 00:00:00:00:00:00
+12-09 19:56:12.863  4417  4449 I bt_btif_a2dp_source: packages/modules/Bluetooth/system/btif/src/btif_a2dp_source.cc:525 btif_a2dp_source_cleanup: btif_a2dp_source_cleanup: state=STATE_OFF
+12-09 19:56:12.867  4417  4449 I bt_btif_a2dp_source: packages/modules/Bluetooth/system/btif/src/btif_a2dp_source.cc:488 btif_a2dp_source_shutdown: btif_a2dp_source_shutdown: state=STATE_OFF
+12-09 19:56:12.870  4417  4494 I bt_btif_a2dp_source: packages/modules/Bluetooth/system/btif/src/btif_a2dp_source.cc:539 btif_a2dp_source_cleanup_delayed: btif_a2dp_source_cleanup_delayed: state=STATE_OFF
+12-09 19:56:12.877  4417  4441 D BluetoothAdapterService: updateAdapterState() - Broadcasting state BLE_TURNING_OFF to 1 receivers.
+12-09 19:56:12.879  4417  4494 I bt_stack: [INFO:message_loop_thread.cc(205)] Run: message loop finished for thread bt_a2dp_source_worker_thread
+12-09 19:56:12.881   545   666 D BluetoothManagerService: MESSAGE_BLUETOOTH_STATE_CHANGE: TURNING_OFF > BLE_TURNING_OFF
+12-09 19:56:12.882   545   666 D BluetoothManagerService: Sending BLE State Change: TURNING_OFF > BLE_TURNING_OFF
+12-09 19:56:12.886  4417  4441 D AdapterState: Stop Timeout Delay: 4000
+12-09 19:56:12.887  4417  4441 D AdapterProperties: onBleDisable
+12-09 19:56:12.911  4417  4463 W MediaControlGattService: Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-09 19:56:12.934   545   666 D BluetoothManagerService: Calling sendBrEdrDownCallback callbacks
+12-09 19:56:12.934   545   666 D BluetoothManagerService: isBleAppPresent() count: 0
+12-09 19:56:12.992  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_aact.cc:864 bta_av_cleanup: bta_av_cleanup peer 00:00:00:00:00:00
+12-09 19:56:12.992  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_main.cc:331 SetAvdtpVersion: SetAvdtpVersion: AVDTP version for 00:00:00:00:00:00 set to 0x0
+12-09 19:56:12.993  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_aact.cc:864 bta_av_cleanup: bta_av_cleanup peer 00:00:00:00:00:00
+12-09 19:56:12.994  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_main.cc:331 SetAvdtpVersion: SetAvdtpVersion: AVDTP version for 00:00:00:00:00:00 set to 0x0
+12-09 19:56:12.994  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_aact.cc:864 bta_av_cleanup: bta_av_cleanup peer 00:00:00:00:00:00
+12-09 19:56:12.994  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_main.cc:331 SetAvdtpVersion: SetAvdtpVersion: AVDTP version for 00:00:00:00:00:00 set to 0x0
+12-09 19:56:12.995  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_aact.cc:864 bta_av_cleanup: bta_av_cleanup peer 00:00:00:00:00:00
+12-09 19:56:12.995  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_main.cc:331 SetAvdtpVersion: SetAvdtpVersion: AVDTP version for 00:00:00:00:00:00 set to 0x0
+12-09 19:56:13.000  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_aact.cc:864 bta_av_cleanup: bta_av_cleanup peer 00:00:00:00:00:00
+12-09 19:56:13.000  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_main.cc:331 SetAvdtpVersion: SetAvdtpVersion: AVDTP version for 00:00:00:00:00:00 set to 0x0
+12-09 19:56:13.000  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_aact.cc:864 bta_av_cleanup: bta_av_cleanup peer 00:00:00:00:00:00
+12-09 19:56:13.001  4417  4449 I bt_bta_av: packages/modules/Bluetooth/system/bta/av/bta_av_main.cc:331 SetAvdtpVersion: SetAvdtpVersion: AVDTP version for 00:00:00:00:00:00 set to 0x0
+12-09 19:56:13.001  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x110A from extended inquiry response
+12-09 19:56:13.001  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:13.034  2270  2270 W MediaProvider: WorkProfileOwnerApps cache is empty
+12-09 19:56:13.102  4417  4463 D AdapterProperties: Scan Mode:21
+12-09 19:56:13.124  4417  4463 D AdapterProperties: Discoverable Timeout:120
+12-09 19:56:13.152  4525  4525 I oid.documentsui: Using CollectorTypeCC GC.
+12-09 19:56:13.173  4525  4525 W oid.documentsui: Unexpected CPU variant for x86: x86_64.
+12-09 19:56:13.173  4525  4525 W oid.documentsui: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-09 19:56:13.221  4417  4417 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 0
+12-09 19:56:13.247  4417  4417 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 0
+12-09 19:56:13.247  4417  4417 D AvrcpTargetJni: sendPlayerSettingsNative
+12-09 19:56:13.264  4417  4463 D AdapterProperties: mLocalIOCapability set to 1
+12-09 19:56:13.265  4417  4463 I bt_btif_queue: packages/modules/Bluetooth/system/btif/src/btif_profile_queue.cc:128 queue_int_cleanup: queue_int_cleanup: UUID=110A
+12-09 19:56:13.277  4525  4525 E oid.documentsui: Not starting debugger since process cannot load the jdwp agent.
+12-09 19:56:13.290  4417  4417 I bt_stack: [INFO:avrcp_service.cc(551)] virtual void bluetooth::avrcp::AvrcpService::SendPlayerSettingsChanged(std::vector<PlayerAttribute>, std::vector<uint8_t>)
+12-09 19:56:13.291  4417  4417 I bt_stack: [INFO:avrcp_service.cc(565)] attribute=PlayerAttribute::REPEAT : value=PlayerRepeatValue::OFF
+12-09 19:56:13.291  4417  4417 I bt_stack: attribute=PlayerAttribute::SHUFFLE : value=PlayerShuffleValue::OFF
+12-09 19:56:13.291  4417  4417 I bt_stack: 
+12-09 19:56:13.410  4417  4463 D AdapterProperties: Scan Mode:20
+12-09 19:56:13.453  4417  4417 I AvrcpTargetService: Stopping the AVRCP Target Service
+12-09 19:56:13.460  4417  4417 W A2dpService: getA2dpService(): service is null
+12-09 19:56:13.460  4417  4417 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.android.bluetooth deviceAddress=no_active_device_address
+12-09 19:56:13.461  4417  4417 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-09 19:56:13.535   545   606 I ActivityManager: Force stopping bg.hanzi.learn.debug.test appid=10142 user=0: pkg removed
+12-09 19:56:13.536  4417  4417 D AvrcpTargetJni: sendPlayerSettingsNative
+12-09 19:56:13.586  4417  4417 I bt_stack: [INFO:avrcp_service.cc(551)] virtual void bluetooth::avrcp::AvrcpService::SendPlayerSettingsChanged(std::vector<PlayerAttribute>, std::vector<uint8_t>)
+12-09 19:56:13.586  4417  4417 I bt_stack: [INFO:avrcp_service.cc(565)] attribute=PlayerAttribute::REPEAT : value=PlayerRepeatValue::OFF
+12-09 19:56:13.586  4417  4417 I bt_stack: attribute=PlayerAttribute::SHUFFLE : value=PlayerShuffleValue::OFF
+12-09 19:56:13.586  4417  4417 I bt_stack: 
+12-09 19:56:13.780   545   558 I system_server: Background concurrent copying GC freed 393498(17MB) AllocSpace objects, 26(568KB) LOS objects, 49% free, 19MB/39MB, paused 7.224ms,46.073ms total 6.782s
+12-09 19:56:13.871   545  1437 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.appop.HistoricalRegistry.clearHistory(int, java.lang.String)(HistoricalRegistry.java:659) waiters=1 in void com.android.server.appop.AppOpsService.enforceManageAppOpsModes(int, int, int) for 838ms
+12-09 19:56:13.882   545   606 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.appop.HistoricalRegistry.clearHistory(int, java.lang.String)(HistoricalRegistry.java:659) waiters=3 in void com.android.server.appop.AppOpsService.updateUidProcState(int, int, int) for 341ms
+12-09 19:56:13.942   545  3446 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.appop.HistoricalRegistry.clearHistory(int, java.lang.String)(HistoricalRegistry.java:659) waiters=0 in com.android.server.appop.AppOpsService$PackageVerificationResult com.android.server.appop.AppOpsService.verifyAndGetBypass(int, java.lang.String, java.lang.String, java.lang.String, boolean) for 955ms
+12-09 19:56:13.946   545   568 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.appop.HistoricalRegistry.clearHistory(int, java.lang.String)(HistoricalRegistry.java:659) waiters=2 in com.android.server.appop.AppOpsService$PackageVerificationResult com.android.server.appop.AppOpsService.verifyAndGetBypass(int, java.lang.String, java.lang.String, java.lang.String, boolean) for 792ms
+12-09 19:56:14.003  4417  4441 I AdapterState: BLE_TURNING_OFF : Unhandled message - BLE_TURN_OFF
+12-09 19:56:14.011  4417  4423 I droid.bluetooth: Background concurrent copying GC freed 13782(1332KB) AllocSpace objects, 4(80KB) LOS objects, 49% free, 2650KB/5300KB, paused 941us,131us total 683.082ms
+12-09 19:56:14.060   545   666 D BluetoothManagerService: Sending State Change: TURNING_OFF > OFF
+12-09 19:56:14.139   545   568 W Looper  : Slow dispatch took 1302ms android.fg h=android.os.Handler c=<recycled PooledLambda@98f4f6e> m=0
+12-09 19:56:14.280   545   569 W system_server: Long monitor contention with owner PackageManager (606) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=0 in void com.android.server.am.BroadcastQueueModernImpl$1.onUidStateChanged(int, int, long, int) for 739ms
+12-09 19:56:14.290   545   643 W system_server: Long monitor contention with owner PackageManager (606) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=1 in void com.android.server.am.ActivityManagerService$LocalService.updateDeviceIdleTempAllowlist(int[], int, boolean, long, int, int, java.lang.String, int) for 718ms
+12-09 19:56:14.304   545   569 W Looper  : Drained
+12-09 19:56:14.304   545   569 W Looper  : Slow dispatch took 761ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@904dfaf m=0
+12-09 19:56:14.311   545  2393 W system_server: Long monitor contention with owner PackageManager (606) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=2 in void com.android.server.am.ActivityManagerService.unregisterReceiver(android.content.IIntentReceiver) for 677ms
+12-09 19:56:14.318   545  1821 W system_server: Long monitor contention with owner PackageManager (606) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=3 in void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long) for 577ms
+12-09 19:56:14.346   545  2393 D MediaSessionService: The MediaKeyEventSessionChangedListener (android.os.BinderProxy@b118735) is removed by com.android.bluetooth
+12-09 19:56:14.359   545  1821 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10070; state: DISABLED
+12-09 19:56:14.366   545  1821 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10070; state: DISABLED
+12-09 19:56:14.374   545  1821 W ActivityManager: Slow operation: 54ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-09 19:56:14.384   545  1821 W ActivityManager: Slow operation: 65ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-09 19:56:14.385   545  1821 W ActivityManager: Slow operation: 65ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-09 19:56:14.417  4417  4417 I AvrcpBrowsablePlayerConnector: Bluetooth turn off with 2 pending player(s)
+12-09 19:56:14.417  4417  4417 D AvrcpBrowsablePlayerConnector: Disconnecting com.android.bluetooth
+12-09 19:56:14.418  4417  4417 D AvrcpBrowsablePlayerConnector: Disconnecting com.android.music
+12-09 19:56:14.421  4417  4449 I bt_stack: [INFO:avrcp_service.cc(435)] AVRCP Target Service stopped
+12-09 19:56:14.422  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x110C from extended inquiry response
+12-09 19:56:14.422  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:14.422  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x110E from extended inquiry response
+12-09 19:56:14.422  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:14.663   545  2448 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 19:56:14.758   545  1821 W ActivityManager: Slow operation: 296ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-09 19:56:14.762   545   568 W Looper  : Slow dispatch took 385ms android.fg h=android.os.Handler c=<recycled PooledLambda@8746da3> m=0
+12-09 19:56:14.806  4525  4525 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10070; state: ENABLED
+12-09 19:56:14.806  4525  4525 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10070; state: ENABLED
+12-09 19:56:14.861   545  1820 W system_server: Long monitor contention with owner appscheduling.default (643) at void com.android.server.DeviceIdleController.checkTempAppWhitelistTimeout(int)(DeviceIdleController.java:3252) waiters=0 in void com.android.server.DeviceIdleController.setJobsActive(boolean) for 1.243s
+12-09 19:56:14.874   545   643 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10070; state: ENABLED
+12-09 19:56:14.889   545  1016 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10070; state: ENABLED
+12-09 19:56:14.909  4525  4525 D CompatibilityChangeReporter: Compat change id reported: 3400644; UID 10070; state: ENABLED
+12-09 19:56:15.006  4525  4525 D nativeloader: Configuring clns-shared-6 for other apk /system/priv-app/DocumentsUI/DocumentsUI.apk. target_sdk_version=34, uses_libraries=, library_path=/system/priv-app/DocumentsUI/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.documentsui:/system/priv-app/DocumentsUI:/system/lib64:/system_ext/lib64
+12-09 19:56:15.063   955   955 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-09 19:56:15.083   545  3446 W system_server: Long monitor contention with owner PackageManager (606) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=3 in void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int) for 210ms
+12-09 19:56:15.122   545  1821 W system_server: Long monitor contention with owner PackageManager (606) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=5 in void com.android.server.am.ActivityManagerService.publishService(android.os.IBinder, android.content.Intent, android.os.IBinder) for 121ms
+12-09 19:56:15.142   545   569 W Looper  : Slow dispatch took 316ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=68
+12-09 19:56:15.152   545   581 W system_server: Long monitor contention with owner PackageManager (606) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=4 in boolean com.android.server.am.BroadcastQueueModernImpl.lambda$new$0(android.os.Message) for 162ms
+12-09 19:56:15.247  4525  4525 V GraphicsEnvironment: Currently set values for:
+12-09 19:56:15.252  4525  4525 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-09 19:56:15.252  4525  4525 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-09 19:56:15.253  4417  4417 I HeadsetService: stop()
+12-09 19:56:15.254  4417  4417 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.android.bluetooth deviceAddress=no_active_device_address
+12-09 19:56:15.254  4417  4417 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-09 19:56:15.267  4525  4525 V GraphicsEnvironment: ANGLE GameManagerService for com.android.documentsui: false
+12-09 19:56:15.268  4525  4525 V GraphicsEnvironment: com.android.documentsui is not listed in per-application setting
+12-09 19:56:15.269  4525  4525 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-09 19:56:15.304   545   568 W Looper  : Slow dispatch took 541ms android.fg h=android.os.Handler c=<recycled PooledLambda@982b76d> m=0
+12-09 19:56:15.314   955   993 W Looper  : Slow dispatch took 57ms wmshell.main h=android.os.Handler c=com.android.wm.shell.common.ShellExecutor$$ExternalSyntheticLambda0@da72ae8 m=0
+12-09 19:56:15.369   545   643 W system_server: Long monitor contention with owner binder:545_9 (1016) at void com.android.server.job.JobServiceContext.doCallback(com.android.server.job.JobServiceContext$JobCallback, boolean, java.lang.String)(JobServiceContext.java:1140) waiters=1 in void com.android.server.job.controllers.BackgroundJobsController$1.updateAllJobs() for 146ms
+12-09 19:56:15.440   545   931 W Looper  : Slow dispatch took 512ms android.perm h=android.os.Handler c=<recycled PooledLambda@8746da3> m=0
+12-09 19:56:15.442  2270  2457 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-09 19:56:15.595   545   568 W Looper  : Slow dispatch took 107ms android.fg h=android.os.Handler c=<recycled PooledLambda@f7acefe> m=0
+12-09 19:56:15.879   545  2198 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=0 in void com.android.server.am.ActivityManagerService.unregisterReceiver(android.content.IIntentReceiver) for 623ms
+12-09 19:56:15.890   545  1013 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=1 in int com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 607ms
+12-09 19:56:15.901   545  1821 W system_server: Long monitor contention with owner ActivityManager (581) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=2 in void com.android.server.am.ContentProviderHelper.publishContentProviders(android.app.IApplicationThread, java.util.List) for 274ms
+12-09 19:56:15.917  3216  3216 D CarrierSvcBindHelper: onPackageModified: com.android.bluetooth
+12-09 19:56:15.919  4417  4417 I BluetoothHeadsetServiceJni: cleanupNative: Cleaning up Bluetooth Handsfree Interface
+12-09 19:56:15.920  4417  4417 I bt_btif_hf: packages/modules/Bluetooth/system/btif/src/btif_hf.cc:1590 ExecuteService: service starts to: Shutdown
+12-09 19:56:15.921  4417  4417 I bt_btif_storage: packages/modules/Bluetooth/system/btif/src/btif_storage.cc:653 btif_storage_get_adapter_property: btif_storage_get_adapter_property service_mask:0x62500000
+12-09 19:56:15.922  4417  4417 I BluetoothHeadsetServiceJni: cleanupNative: Cleaning up Bluetooth Handsfree callback object
+12-09 19:56:15.923  4417  4463 I bt_btif_queue: packages/modules/Bluetooth/system/btif/src/btif_profile_queue.cc:128 queue_int_cleanup: queue_int_cleanup: UUID=111F
+12-09 19:56:15.924  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=2
+12-09 19:56:15.925  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=3
+12-09 19:56:15.926  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x1112 from extended inquiry response
+12-09 19:56:15.927  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:15.928  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x111F from extended inquiry response
+12-09 19:56:15.928  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:15.928  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=4
+12-09 19:56:15.929  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=5
+12-09 19:56:15.930  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x1112 from extended inquiry response
+12-09 19:56:15.930  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:15.930  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x111F from extended inquiry response
+12-09 19:56:15.931  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:15.931  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=6
+12-09 19:56:15.936  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=7
+12-09 19:56:15.937  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x1112 from extended inquiry response
+12-09 19:56:15.937  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:15.937  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x111F from extended inquiry response
+12-09 19:56:15.937  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:15.938  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=8
+12-09 19:56:15.938  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=9
+12-09 19:56:15.939  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x1112 from extended inquiry response
+12-09 19:56:15.939  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:15.942  4525  4525 D CompatibilityChangeReporter: Compat change id reported: 205919743; UID 10070; state: ENABLED
+12-09 19:56:15.948  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x111F from extended inquiry response
+12-09 19:56:15.948  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:15.949  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=10
+12-09 19:56:15.949  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=11
+12-09 19:56:15.950  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x1112 from extended inquiry response
+12-09 19:56:15.950  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:15.951  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3458 bta_dm_eir_update_uuid: EIR Removing UUID=0x111F from extended inquiry response
+12-09 19:56:15.951  4417  4449 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3153 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-09 19:56:15.951  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=12
+12-09 19:56:15.953  4417  4449 I bt_stack: [INFO:port_api.cc(334)] RFCOMM_RemoveServer: handle=13
+12-09 19:56:15.975  4417  4463 I bt_stack: [INFO:btif_hf.cc(318)] btif_hf_upstreams_evt: AG enable/disable event 30
+12-09 19:56:15.983  3216  3216 D CarrierSvcBindHelper: No carrier app for: 0
+12-09 19:56:16.022  2270  2457 D MediaProvider: Deleted 1 Android/media items belonging to bg.hanzi.learn.debug on /data/user/0/com.android.providers.media.module/databases/external.db
+12-09 19:56:16.051  2270  2457 D MediaProvider: Orphaned 1 items belonging to bg.hanzi.learn.debug on /data/user/0/com.android.providers.media.module/databases/external.db
+12-09 19:56:16.066  2270  2457 D MediaGrants: Removed 0 media_grants for 0 user for bg.hanzi.learn.debug. Reason: Package orphaned
+12-09 19:56:16.075  2270  2457 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-09 19:56:16.098     0     0 I logd    : logdr: UID=2000 GID=2000 PID=4538 n tail=0 logMask=10 pid=0 start=0ns deadline=0ns
+12-09 19:56:16.170   955   955 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-09 19:56:16.184  3661  3661 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10129; state: ENABLED
+12-09 19:56:16.892  4417  4441 E AdapterState: BLE_TURNING_OFF : BLE_STOP_TIMEOUT
+12-09 19:56:16.894  4417  4441 I AdapterState: OFF : entered 
+12-09 19:56:16.895  4417  4441 D AdapterProperties: Setting state to OFF
+12-09 19:56:16.910  4417  4441 D BluetoothAdapterService: updateAdapterState() - Broadcasting state OFF to 1 receivers.
+12-09 19:56:16.937   545   666 D BluetoothManagerService: MESSAGE_BLUETOOTH_STATE_CHANGE: BLE_TURNING_OFF > OFF
+12-09 19:56:16.938   545   666 D BluetoothManagerService: Bluetooth is complete send Service Down
+12-09 19:56:16.939   545   666 D BluetoothManagerService: Broadcasting onBluetoothServiceDown() to 4 receivers.
+12-09 19:56:16.945   545   666 D BluetoothAdapter: onBluetoothServiceDown
+12-09 19:56:16.946  3216  3226 D BluetoothAdapter: onBluetoothServiceDown
+12-09 19:56:16.948   545   666 D BluetoothManagerService: unbindAndFinish(): android.bluetooth.IBluetooth$Stub$Proxy@7d5a544 mBinding = false mUnbinding = false
+12-09 19:56:16.960  4417  4491 D BluetoothAdapter: onBluetoothServiceDown
+12-09 19:56:16.961   955  1271 D BluetoothAdapter: onBluetoothServiceDown
+12-09 19:56:17.017   545   581 W system_server: Long monitor contention with owner PackageManager (606) at void com.android.server.pm.permission.LegacyPermissionSettings.writePermissionTrees(com.android.modules.utils.TypedXmlSerializer)(LegacyPermissionSettings.java:150) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 955ms
+12-09 19:56:17.021   545   603 W system_server: Long monitor contention with owner PackageManager (606) at void com.android.server.pm.permission.LegacyPermissionSettings.writePermissionTrees(com.android.modules.utils.TypedXmlSerializer)(LegacyPermissionSettings.java:150) waiters=1 in void com.android.server.pm.Settings.writePackageRestrictions(int, long, boolean) for 819ms
+12-09 19:56:17.030   545  1820 W system_server: Long monitor contention with owner ActivityManager (581) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 969ms
+12-09 19:56:17.041   545  1437 W system_server: Long monitor contention with owner ActivityManager (581) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=1 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 977ms
+12-09 19:56:17.136   545  1013 W system_server: Long monitor contention with owner ActivityManager (581) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=2 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 969ms
+12-09 19:56:17.141   545  1821 W system_server: Long monitor contention with owner ActivityManager (581) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=3 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 962ms
+12-09 19:56:17.145   545  2393 W system_server: Long monitor contention with owner ActivityManager (581) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=4 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 954ms
+12-09 19:56:17.153   545   568 W system_server: Long monitor contention with owner ActivityManager (581) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=5 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 963ms
+12-09 19:56:17.162   545  1016 W system_server: Long monitor contention with owner ActivityManager (581) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=6 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 908ms

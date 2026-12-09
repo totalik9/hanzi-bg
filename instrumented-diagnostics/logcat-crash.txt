@@ -1,0 +1,4 @@
+--------- beginning of crash
+12-09 19:44:03.090  2429  2565 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2565 (bt_stack_manage), pid 2429 (droid.bluetooth)
+12-09 19:45:01.594  2865  2911 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2911 (bt_stack_manage), pid 2865 (droid.bluetooth)
+12-09 19:47:29.515  3160  3235 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3235 (bt_stack_manage), pid 3160 (droid.bluetooth)
