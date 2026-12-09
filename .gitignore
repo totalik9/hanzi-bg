@@ -41,8 +41,11 @@ captures/
 # repository (see C:\Users\IPP\.hanzi-bg) and are copied in here only
 # while a release is being built.
 keystore.properties
+hybrid-keystore.properties
 *.jks
 *.keystore
+*.p12
+lineage-*.bin
 
 # ---- CI diagnostics ----
 # The emulator job writes what it saw into instrumented-diagnostics/ so

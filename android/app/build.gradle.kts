@@ -15,12 +15,11 @@ android {
         applicationId = "bg.hanzi.learn"
         minSdk = 26
         targetSdk = 36
-        // v0.6.0: single-tap progression across lessons (merged Listen+Say
-        // teach card, auto-advance on correct quiz answers, instant advance
-        // on Write finish, direct Next Lesson button), +30% larger Chinese
-        // characters (pinyin unchanged), tap-any-character red circle +
-        // meaning balloon with compound lookup, and off-main-thread cached
-        // SQLite performance optimizations.
+        // v0.6.1: upgrades release APK signing to Android 17 APK Signature
+        // Scheme v3.2 Hybrid Post-Quantum (EC secp521r1 + NIST FIPS 204
+        // ML-DSA-87) chained via v3 Signing Certificate Lineage from the
+        // existing RSA-4096 key (zero data loss on upgrade for Android 8-16
+        // and quantum-safe verification on Android 17+).
         //
         // versionCode goes UP, never down: a release that does not
         // install over the previous one is a release nobody can
@@ -29,9 +28,9 @@ android {
         // against the whole record in versions.json.
         //
         // The code is major*100 + minor*10 + patch, so a patch release
-        // can still go up (0.4.1 is 41, 0.5.0 is 50, 0.6.0 is 60).
-        versionCode = 60
-        versionName = "0.6.0"
+        // can still go up (0.4.1 is 41, 0.5.0 is 50, 0.6.0 is 60, 0.6.1 is 61).
+        versionCode = 61
+        versionName = "0.6.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

@@ -117,6 +117,22 @@
         "crossroads": 6,
         "releaseApkMiB": 57.94
       }
+    },
+    {
+      "version": "0.6.1",
+      "versionCode": 61,
+      "date": "2026-12-09",
+      "tag": "v0.6.1",
+      "changes": "Надграждане на подписа на APK до постквантова хибридна схема Android APK Signature Scheme v3.2 (EC secp521r1 + NIST FIPS 204 ML-DSA-87), верижно свързана чрез SigningCertificateLineage със съществуващия RSA-4096 ключ за безпроблемно обновяване без загуба на прогрес.",
+      "corpus": {
+        "pathUnits": 70,
+        "pathLessons": 176,
+        "pathWords": 1978,
+        "handWrittenGlosses": 1978,
+        "words": 10896,
+        "crossroads": 6,
+        "releaseApkMiB": 57.97
+      }
     }
   ]
 }

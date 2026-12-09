@@ -119,7 +119,15 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
+
+      - name: Ensure Android Build-Tools 37 is available for v3.2 PQC verification
+        run: |
+          set -euo pipefail
+          if [ ! -x "$ANDROID_HOME/build-tools/37.0.0/apksigner" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;37.0.0"
+          fi
 
       # The `release: published` event fires the moment the release is
       # published -- which, for a release whose assets are uploaded
@@ -196,16 +204,35 @@ jobs:
             exit 1
           fi
           "$build_tools/apksigner" verify --verbose --print-certs "$apk" | tee /tmp/certs.txt
-          actual=$(grep -oE 'SHA-256 digest: [0-9A-Fa-f]+' /tmp/certs.txt | head -1 \
-            | sed 's/SHA-256 digest: //' | tr 'a-f' 'A-F')
-          expected=$(tr -d ' :\n' < release/signing-certificate.sha256 | tr 'a-f' 'A-F')
-          echo "expected: $expected"
-          echo "actual:   $actual"
-          if [ "$actual" != "$expected" ]; then
-            echo "::error::the APK is signed with a different certificate than the one in the repository"
+
+          # Legacy RSA-4096 root certificate (v2 / v3.0 lineage root) must always match.
+          expected_root=$(tr -d ' :\n' < release/signing-certificate.sha256 | tr 'a-f' 'A-F')
+          if ! grep -iq "$expected_root" /tmp/certs.txt; then
+            echo "::error::legacy root certificate $expected_root not found in APK signatures"
             exit 1
           fi
-          echo "the APK is signed with the expected certificate"
+          echo "legacy RSA-4096 root certificate verified: $expected_root"
+
+          # Verify APK Signature Scheme v3.2 Hybrid Post-Quantum block (EC-521 + ML-DSA-87)
+          # whenever the hybrid certificate fingerprints are tracked in release/.
+          if [ -f release/signing-certificate-hybrid-classical.sha256 ] && [ -f release/signing-certificate-hybrid-pqc.sha256 ]; then
+            if ! grep -q "Verified using v3.2 scheme (APK Signature Scheme v3.2): true" /tmp/certs.txt; then
+              echo "::error::APK is missing verified v3.2 Hybrid Post-Quantum signature"
+              exit 1
+            fi
+            expected_ec=$(tr -d ' :\n' < release/signing-certificate-hybrid-classical.sha256 | tr 'a-f' 'A-F')
+            expected_pqc=$(tr -d ' :\n' < release/signing-certificate-hybrid-pqc.sha256 | tr 'a-f' 'A-F')
+            if ! grep -iq "$expected_ec" /tmp/certs.txt; then
+              echo "::error::v3.2 hybrid classical certificate $expected_ec not found"
+              exit 1
+            fi
+            if ! grep -iq "$expected_pqc" /tmp/certs.txt; then
+              echo "::error::v3.2 hybrid PQC (ML-DSA-87) certificate $expected_pqc not found"
+              exit 1
+            fi
+            echo "v3.2 Hybrid Classical (EC-521) verified: $expected_ec"
+            echo "v3.2 Hybrid PQC (ML-DSA-87) verified:    $expected_pqc"
+          fi
 
       - name: The APK has to carry the content, not the fixture
         run: |
