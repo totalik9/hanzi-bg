@@ -74,11 +74,11 @@ class LessonPlanTest {
             writingEnabled = false,
         )
 
-        // Five words, two steps each -- LISTEN and SAY -- and no
-        // question about any of them.
-        assertEquals(10, cards.size)
+        // Five words, one unified listen-and-say step each (no duplicate tap)
+        // and no question about any of them.
+        assertEquals(5, cards.size)
         assertEquals(5, cards.count { it.step == LessonStep.LISTEN })
-        assertEquals(5, cards.count { it.step == LessonStep.SAY })
+        assertEquals(0, cards.count { it.step == LessonStep.SAY })
         assertEquals(0, cards.count { it.step == LessonStep.RECOGNISE })
     }
 
@@ -90,8 +90,8 @@ class LessonPlanTest {
             writingEnabled = false,
         )
 
+        assertEquals(1, cards.size)
         assertEquals(LessonStep.LISTEN, cards[0].step)
-        assertEquals(LessonStep.SAY, cards[1].step)
     }
 
     @Test
@@ -104,9 +104,8 @@ class LessonPlanTest {
             writingEnabled = false,
         )
 
-        // Two new words taught (two steps each) and three old words
-        // tested.
-        assertEquals(4 + 3, cards.size)
+        // Two new words taught (one step each) and three old words tested.
+        assertEquals(2 + 3, cards.size)
         val questions = cards.filter { it.step == LessonStep.RECOGNISE }
         assertEquals(3, questions.size)
         assertEquals(batch.map { it.hanzi }, questions.map { it.word.hanzi })
@@ -160,8 +159,9 @@ class LessonPlanTest {
             characters = mapOf("一" to listOf(character("一"))),
         )
 
-        assertEquals(3, cards.size)
-        assertEquals(LessonStep.WRITE, cards[2].step)
+        assertEquals(2, cards.size)
+        assertEquals(LessonStep.LISTEN, cards[0].step)
+        assertEquals(LessonStep.WRITE, cards[1].step)
     }
 
     @Test
@@ -175,7 +175,7 @@ class LessonPlanTest {
             characters = emptyMap(),
         )
 
-        assertEquals(2, cards.size)
+        assertEquals(1, cards.size)
         assertEquals(0, cards.count { it.step == LessonStep.WRITE })
     }
 
@@ -257,7 +257,7 @@ class LessonPlanTest {
             knownWords = known,
         )
 
-        assertEquals(4, cards.size)
+        assertEquals(2, cards.size)
         assertEquals(0, cards.count { it.step == LessonStep.RECOGNISE })
     }
 

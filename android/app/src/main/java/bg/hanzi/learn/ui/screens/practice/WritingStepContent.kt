@@ -37,6 +37,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import bg.hanzi.learn.R
 import bg.hanzi.learn.data.content.CharacterEntry
+import bg.hanzi.learn.data.content.HanziLookupResult
+import bg.hanzi.learn.ui.components.InteractiveHanziText
 import bg.hanzi.learn.ui.theme.HanziDimens
 import bg.hanzi.learn.ui.theme.HanziTheme
 import bg.hanzi.learn.ui.theme.LangType
@@ -57,6 +59,8 @@ fun WritingStepContent(
     answered: Boolean = false,
     onDone: (writtenCorrectly: Int) -> Unit,
     onNext: () -> Unit = { onDone(0) },
+    onLookup: ((String, Int) -> HanziLookupResult?)? = null,
+    onPlayAudio: ((String) -> Unit)? = null,
 ) {
     var charIndex by remember(hanzi) { mutableStateOf(0) }
     var clearToken by remember(hanzi) { mutableStateOf(0) }
@@ -132,13 +136,26 @@ fun WritingStepContent(
                             color = MaterialTheme.colorScheme.primary,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = hanzi,
-                            style = LangType.target(
-                                MaterialTheme.typography.headlineSmall,
-                                hanzi.length,
-                            ),
-                        )
+                        if (onLookup != null) {
+                            InteractiveHanziText(
+                                text = hanzi,
+                                style = LangType.target(
+                                    MaterialTheme.typography.headlineSmall,
+                                    hanzi.length,
+                                ),
+                                horizontalArrangement = Arrangement.Start,
+                                onLookup = onLookup,
+                                onPlayAudio = onPlayAudio,
+                            )
+                        } else {
+                            Text(
+                                text = hanzi,
+                                style = LangType.target(
+                                    MaterialTheme.typography.headlineSmall,
+                                    hanzi.length,
+                                ),
+                            )
+                        }
                         if (pinyin.isNotBlank()) {
                             Text(
                                 text = pinyin,

@@ -40,7 +40,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bg.hanzi.learn.R
 import bg.hanzi.learn.data.content.ExampleEntry
+import bg.hanzi.learn.data.content.HanziLookupResult
 import bg.hanzi.learn.data.srs.Rating
+import bg.hanzi.learn.ui.components.InteractiveHanziText
 import bg.hanzi.learn.ui.theme.HanziDimens
 import bg.hanzi.learn.ui.theme.HanziTheme
 import bg.hanzi.learn.ui.theme.LangType
@@ -175,7 +177,11 @@ fun ReviewScreen(
 
                 val example = state.example
                 if (example != null) {
-                    ExampleBlock(example = example)
+                    ExampleBlock(
+                        example = example,
+                        onLookup = viewModel::lookupCharacter,
+                        onPlayAudio = viewModel::playAudio,
+                    )
                     Spacer(modifier = Modifier.height(14.dp))
                 }
 
@@ -195,13 +201,15 @@ fun ReviewScreen(
                             .padding(horizontal = 20.dp, vertical = 18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(
+                        InteractiveHanziText(
                             text = word.hanzi,
                             style = LangType.target(
                                 MaterialTheme.typography.displayMedium,
                                 word.hanzi.length,
                             ),
-                            textAlign = TextAlign.Center,
+                            enabled = state.revealed,
+                            onLookup = viewModel::lookupCharacter,
+                            onPlayAudio = viewModel::playAudio,
                         )
                         if (word.pinyin.isNotBlank()) {
                             Text(
@@ -381,7 +389,11 @@ private fun RatingButton(
 }
 
 @Composable
-private fun ExampleBlock(example: ExampleEntry) {
+private fun ExampleBlock(
+    example: ExampleEntry,
+    onLookup: (String, Int) -> HanziLookupResult?,
+    onPlayAudio: (String) -> Unit,
+) {
     val semantic = HanziTheme.semanticColors
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -401,13 +413,14 @@ private fun ExampleBlock(example: ExampleEntry) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Text(
+            InteractiveHanziText(
                 text = example.sentence,
                 style = LangType.target(
                     MaterialTheme.typography.headlineSmall,
                     example.sentence.length,
                 ),
-                textAlign = TextAlign.Center,
+                onLookup = onLookup,
+                onPlayAudio = onPlayAudio,
             )
             if (example.translationBg.isNotBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))

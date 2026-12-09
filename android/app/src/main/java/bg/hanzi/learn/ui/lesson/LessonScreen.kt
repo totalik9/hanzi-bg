@@ -58,14 +58,18 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bg.hanzi.learn.R
 import bg.hanzi.learn.data.content.ExampleEntry
+import bg.hanzi.learn.data.content.HanziLookupResult
+import bg.hanzi.learn.ui.components.InteractiveHanziText
 import bg.hanzi.learn.ui.theme.HanziDimens
 import bg.hanzi.learn.ui.theme.HanziTheme
 import bg.hanzi.learn.ui.theme.LangType
+import kotlinx.coroutines.delay
 
 @Composable
 fun LessonScreen(
     lessonKey: String,
     onFinished: (Boolean) -> Unit,
+    onOpenNextLesson: (String) -> Unit = { onFinished(true) },
     onBack: () -> Unit = { onFinished(false) },
     viewModel: LessonViewModel = hiltViewModel(),
 ) {
@@ -104,6 +108,7 @@ fun LessonScreen(
         LessonResult(
             state = state,
             onContinue = { onFinished(state.passed) },
+            onOpenNextLesson = onOpenNextLesson,
         )
         return
     }
@@ -124,6 +129,8 @@ fun LessonScreen(
                 cards = viewModel.teachCards,
                 audio = state.teachAudio,
                 onPlay = viewModel::playTeachAudio,
+                onPlayAudioFile = viewModel::playAudioFile,
+                onLookup = viewModel::lookupCharacter,
                 onProgress = { index -> viewModel.setReadingPosition(index + 1) },
                 onFinish = viewModel::finishReading,
             )
@@ -138,7 +145,10 @@ fun LessonScreen(
                 pinyin = card.word.pinyin,
                 gloss = gloss,
                 hasAudio = !card.word.audio.isNullOrBlank(),
+                hasMachineGloss = card.word.displayHasMachineGloss,
                 onPlay = { viewModel.playAudio(card.word) },
+                onPlayAudioFile = viewModel::playAudioFile,
+                onLookup = viewModel::lookupCharacter,
                 onNext = viewModel::next,
             )
 
@@ -152,6 +162,8 @@ fun LessonScreen(
                 correct = state.correct,
                 chosenIndex = state.chosenIndex,
                 example = card.example,
+                onLookup = viewModel::lookupCharacter,
+                onPlayAudioFile = viewModel::playAudioFile,
                 onAnswer = viewModel::answer,
                 onNext = viewModel::next,
             )
@@ -163,6 +175,8 @@ fun LessonScreen(
                 hasAudio = !card.word.audio.isNullOrBlank(),
                 hasMachineGloss = card.word.displayHasMachineGloss,
                 onPlay = { viewModel.playAudio(card.word) },
+                onPlayAudioFile = viewModel::playAudioFile,
+                onLookup = viewModel::lookupCharacter,
                 onNext = viewModel::next,
             )
 
@@ -174,6 +188,8 @@ fun LessonScreen(
                 answered = state.answered,
                 onDone = viewModel::onWritingDone,
                 onNext = viewModel::next,
+                onLookup = viewModel::lookupCharacter,
+                onPlayAudioFile = viewModel::playAudioFile,
             )
 
             LessonStep.REVIEW -> ReviewStep(
@@ -280,10 +296,16 @@ private fun ListenStep(
     pinyin: String,
     gloss: String,
     hasAudio: Boolean,
+    hasMachineGloss: Boolean = false,
     onPlay: () -> Unit,
+    onPlayAudioFile: (String) -> Unit,
+    onLookup: (String, Int) -> HanziLookupResult?,
     onNext: () -> Unit,
 ) {
     val semantic = HanziTheme.semanticColors
+    LaunchedEffect(hanzi, hasAudio) {
+        if (hasAudio) onPlay()
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
@@ -298,7 +320,7 @@ private fun ListenStep(
                     .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                StepBadge("1. Чуй")
+                StepBadge(stringResource(R.string.lesson_step_teach))
                 Spacer(modifier = Modifier.height(20.dp))
                 Surface(
                     shape = RoundedCornerShape(24.dp),
@@ -312,13 +334,14 @@ private fun ListenStep(
                             .padding(horizontal = 24.dp, vertical = 28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(
+                        InteractiveHanziText(
                             text = hanzi,
                             style = LangType.target(
                                 MaterialTheme.typography.displayLarge,
                                 hanzi.length,
                             ),
-                            textAlign = TextAlign.Center,
+                            onLookup = onLookup,
+                            onPlayAudio = onPlayAudioFile,
                         )
                         if (pinyin.isNotBlank()) {
                             Spacer(modifier = Modifier.height(4.dp))
@@ -339,8 +362,16 @@ private fun ListenStep(
                                 style = MaterialTheme.typography.titleLarge,
                                 textAlign = TextAlign.Center,
                             )
+                            if (hasMachineGloss) {
+                                Text(
+                                    text = stringResource(R.string.gloss_machine_note),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = semantic.warning,
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
+                            }
                         }
-                        Spacer(modifier = Modifier.height(24.dp))
+                        Spacer(modifier = Modifier.height(22.dp))
                         FilledTonalButton(
                             onClick = onPlay,
                             enabled = hasAudio,
@@ -356,6 +387,13 @@ private fun ListenStep(
                                 style = MaterialTheme.typography.labelLarge,
                             )
                         }
+                        Text(
+                            text = stringResource(R.string.lesson_say_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 10.dp),
+                        )
                     }
                 }
             }
@@ -369,7 +407,7 @@ private fun ListenStep(
                 .height(HanziDimens.PrimaryButtonHeight),
         ) {
             Text(
-                text = stringResource(R.string.lesson_continue),
+                text = stringResource(R.string.lesson_next_word),
                 style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -387,10 +425,22 @@ private fun RecogniseStep(
     correct: Boolean,
     chosenIndex: Int,
     example: ExampleEntry? = null,
+    onLookup: (String, Int) -> HanziLookupResult?,
+    onPlayAudioFile: (String) -> Unit,
     onAnswer: (Int) -> Unit,
     onNext: () -> Unit,
 ) {
     val semantic = HanziTheme.semanticColors
+
+    // Single-tap progression on correct answers: brief visual confirmation,
+    // then advance automatically without needing a second "Continue" click.
+    LaunchedEffect(hanzi, answered, correct) {
+        if (answered && correct) {
+            delay(650L)
+            onNext()
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -411,13 +461,15 @@ private fun RecogniseStep(
                         .padding(horizontal = 20.dp, vertical = 20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(
+                    InteractiveHanziText(
                         text = hanzi,
                         style = LangType.target(
                             MaterialTheme.typography.displayMedium,
                             hanzi.length,
                         ),
-                        textAlign = TextAlign.Center,
+                        enabled = answered,
+                        onLookup = onLookup,
+                        onPlayAudio = onPlayAudioFile,
                     )
                     if (pinyin.isNotBlank()) {
                         Text(
@@ -458,14 +510,48 @@ private fun RecogniseStep(
 
             if (example != null) {
                 Spacer(modifier = Modifier.height(6.dp))
-                ExampleSentence(example = example, showTranslation = answered)
+                ExampleSentence(
+                    example = example,
+                    showTranslation = answered,
+                    onLookup = onLookup,
+                    onPlayAudio = onPlayAudioFile,
+                )
             }
         }
 
-        if (answered) {
+        if (answered && correct) {
             Surface(
-                color = if (correct) semantic.successContainer else MaterialTheme.colorScheme.errorContainer,
-                modifier = Modifier.fillMaxWidth(),
+                color = semantic.successContainer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onNext),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = null,
+                        tint = semantic.success,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.lesson_right),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = semantic.onSuccessContainer,
+                    )
+                }
+            }
+        } else if (answered) {
+            Surface(
+                color = MaterialTheme.colorScheme.errorContainer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onNext),
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
@@ -476,18 +562,14 @@ private fun RecogniseStep(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Icon(
-                            imageVector = if (correct) Icons.Filled.Check else Icons.Filled.Close,
+                            imageVector = Icons.Filled.Close,
                             contentDescription = null,
-                            tint = if (correct) semantic.success else MaterialTheme.colorScheme.error,
+                            tint = MaterialTheme.colorScheme.error,
                         )
                         Text(
-                            text = if (correct) {
-                                stringResource(R.string.lesson_right)
-                            } else {
-                                stringResource(R.string.lesson_wrong)
-                            },
+                            text = stringResource(R.string.lesson_wrong),
                             style = MaterialTheme.typography.titleLarge,
-                            color = if (correct) semantic.onSuccessContainer else MaterialTheme.colorScheme.onErrorContainer,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
                         )
                     }
                     if (gloss.isNotBlank()) {
@@ -495,7 +577,7 @@ private fun RecogniseStep(
                             text = gloss,
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center,
-                            color = if (correct) semantic.onSuccessContainer else MaterialTheme.colorScheme.onErrorContainer,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(top = 4.dp),
                         )
                     }
@@ -504,8 +586,8 @@ private fun RecogniseStep(
                         onClick = onNext,
                         shape = RoundedCornerShape(HanziDimens.ButtonCorner),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (correct) semantic.success else MaterialTheme.colorScheme.error,
-                            contentColor = if (correct) semantic.onSuccess else MaterialTheme.colorScheme.onError,
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError,
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -526,6 +608,8 @@ private fun RecogniseStep(
 private fun ExampleSentence(
     example: ExampleEntry,
     showTranslation: Boolean,
+    onLookup: (String, Int) -> HanziLookupResult?,
+    onPlayAudio: (String) -> Unit,
 ) {
     val semantic = HanziTheme.semanticColors
     Surface(
@@ -540,21 +624,39 @@ private fun ExampleSentence(
                 .padding(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = stringResource(R.string.lesson_example_label),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.lesson_example_label),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                ) {
+                    Text(
+                        text = stringResource(R.string.lesson_tap_char_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            InteractiveHanziText(
                 text = example.sentence,
                 style = LangType.target(
-                    MaterialTheme.typography.headlineSmall,
+                    MaterialTheme.typography.headlineMedium,
                     example.sentence.length,
                 ),
-                textAlign = TextAlign.Center,
+                onLookup = onLookup,
+                onPlayAudio = onPlayAudio,
             )
             if (example.pinyin.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = example.pinyin,
                     style = LangType.scaled(
@@ -650,6 +752,8 @@ private fun SayStep(
     hasAudio: Boolean,
     hasMachineGloss: Boolean = false,
     onPlay: () -> Unit,
+    onPlayAudioFile: (String) -> Unit,
+    onLookup: (String, Int) -> HanziLookupResult?,
     onNext: () -> Unit,
 ) {
     val semantic = HanziTheme.semanticColors
@@ -681,13 +785,14 @@ private fun SayStep(
                             .padding(horizontal = 24.dp, vertical = 28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(
+                        InteractiveHanziText(
                             text = hanzi,
                             style = LangType.target(
                                 MaterialTheme.typography.displayLarge,
                                 hanzi.length,
                             ),
-                            textAlign = TextAlign.Center,
+                            onLookup = onLookup,
+                            onPlayAudio = onPlayAudioFile,
                         )
                         if (pinyin.isNotBlank()) {
                             Spacer(modifier = Modifier.height(4.dp))
@@ -769,6 +874,8 @@ private fun WriteStep(
     answered: Boolean,
     onDone: (writtenCorrectly: Int) -> Unit,
     onNext: () -> Unit,
+    onLookup: (String, Int) -> HanziLookupResult?,
+    onPlayAudioFile: (String) -> Unit,
 ) {
     bg.hanzi.learn.ui.screens.practice.WritingStepContent(
         hanzi = hanzi,
@@ -778,6 +885,8 @@ private fun WriteStep(
         answered = answered,
         onDone = onDone,
         onNext = onNext,
+        onLookup = onLookup,
+        onPlayAudio = onPlayAudioFile,
     )
 }
 
@@ -799,6 +908,7 @@ private fun ReviewStep(position: Int, cardCount: Int) {
 private fun LessonResult(
     state: LessonUiState,
     onContinue: () -> Unit,
+    onOpenNextLesson: (String) -> Unit,
 ) {
     val semantic = HanziTheme.semanticColors
     Column(
@@ -931,18 +1041,83 @@ private fun LessonResult(
             }
         }
 
-        Spacer(modifier = Modifier.height(28.dp))
-        Button(
-            onClick = onContinue,
-            shape = RoundedCornerShape(HanziDimens.ButtonCorner),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(HanziDimens.PrimaryButtonHeight),
-        ) {
-            Text(
-                text = stringResource(R.string.lesson_back_to_path),
-                style = MaterialTheme.typography.labelLarge,
-            )
+        val nextKey = state.nextLessonKey
+        val nextTitle = state.nextLessonTitle
+        if (state.passed && nextKey != null && !nextTitle.isNullOrBlank()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Surface(
+                shape = RoundedCornerShape(HanziDimens.CardCorner),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = stringResource(R.string.lesson_next_lesson_preview),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    val countLabel = if (state.nextLessonIsTeach) {
+                        pluralStringResource(
+                            R.plurals.path_cards_count,
+                            state.nextLessonItemCount,
+                            state.nextLessonItemCount,
+                        )
+                    } else {
+                        pluralStringResource(
+                            R.plurals.path_words_count,
+                            state.nextLessonItemCount,
+                            state.nextLessonItemCount,
+                        )
+                    }
+                    Text(
+                        text = "$nextTitle · $countLabel",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+            Button(
+                onClick = { onOpenNextLesson(nextKey) },
+                shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(HanziDimens.PrimaryButtonHeight)
+                    .testTag("lesson_next_button"),
+            ) {
+                Text(
+                    text = stringResource(R.string.lesson_next_lesson) + " →",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            OutlinedButton(
+                onClick = onContinue,
+                shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(HanziDimens.SecondaryButtonHeight),
+            ) {
+                Text(
+                    text = stringResource(R.string.lesson_back_to_path),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        } else {
+            Spacer(modifier = Modifier.height(28.dp))
+            Button(
+                onClick = onContinue,
+                shape = RoundedCornerShape(HanziDimens.ButtonCorner),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(HanziDimens.PrimaryButtonHeight),
+            ) {
+                Text(
+                    text = stringResource(R.string.lesson_back_to_path),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
     }
 }
@@ -952,6 +1127,8 @@ private fun ReadingLesson(
     cards: List<String>,
     audio: Map<String, String>,
     onPlay: (String) -> Unit,
+    onPlayAudioFile: (String) -> Unit,
+    onLookup: (String, Int) -> HanziLookupResult?,
     onProgress: (Int) -> Unit,
     onFinish: () -> Unit,
 ) {
@@ -967,7 +1144,13 @@ private fun ReadingLesson(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item {
-                ReadingCard(payload = payload, audio = audio, onPlay = onPlay)
+                ReadingCard(
+                    payload = payload,
+                    audio = audio,
+                    onPlay = onPlay,
+                    onPlayAudioFile = onPlayAudioFile,
+                    onLookup = onLookup,
+                )
             }
         }
         Row(
@@ -1014,6 +1197,8 @@ private fun ReadingCard(
     payload: String?,
     audio: Map<String, String>,
     onPlay: (String) -> Unit,
+    onPlayAudioFile: (String) -> Unit,
+    onLookup: (String, Int) -> HanziLookupResult?,
 ) {
     val semantic = HanziTheme.semanticColors
     if (payload == null) {
@@ -1023,14 +1208,19 @@ private fun ReadingCard(
         )
         return
     }
-    val card = TeachingCardParser.parse(payload)
+    val card = remember(payload) { TeachingCardParser.parse(payload) }
     if (card == null) {
         Text(text = payload, style = MaterialTheme.typography.bodyMedium)
         return
     }
 
     if (card.kind == "reading") {
-        ReadingPassage(card = card, onPlay = onPlay)
+        ReadingPassage(
+            card = card,
+            onPlay = onPlay,
+            onPlayAudioFile = onPlayAudioFile,
+            onLookup = onLookup,
+        )
         return
     }
 
@@ -1062,12 +1252,15 @@ private fun ReadingCard(
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
+                    InteractiveHanziText(
                         text = item.hanzi,
-                        style = LangType.scaled(
+                        style = LangType.target(
                             MaterialTheme.typography.headlineSmall,
-                            LangType.Kind.TARGET,
+                            item.hanzi.length,
                         ),
+                        horizontalArrangement = Arrangement.Start,
+                        onLookup = onLookup,
+                        onPlayAudio = onPlayAudioFile,
                     )
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
@@ -1129,6 +1322,8 @@ private fun ReadingCard(
 private fun ReadingPassage(
     card: TeachingCard,
     onPlay: (String) -> Unit,
+    onPlayAudioFile: (String) -> Unit,
+    onLookup: (String, Int) -> HanziLookupResult?,
 ) {
     val semantic = HanziTheme.semanticColors
     var opened by remember(card) { mutableStateOf(setOf<Int>()) }
@@ -1161,12 +1356,15 @@ private fun ReadingPassage(
                         .fillMaxWidth()
                         .padding(16.dp),
                 ) {
-                    Text(
+                    InteractiveHanziText(
                         text = line.hanzi,
-                        style = LangType.scaled(
-                            MaterialTheme.typography.headlineSmall,
-                            LangType.Kind.TARGET,
+                        style = LangType.target(
+                            MaterialTheme.typography.headlineMedium,
+                            line.hanzi.length,
                         ),
+                        horizontalArrangement = Arrangement.Start,
+                        onLookup = onLookup,
+                        onPlayAudio = onPlayAudioFile,
                     )
                     if (line.pinyin.isNotBlank()) {
                         Text(

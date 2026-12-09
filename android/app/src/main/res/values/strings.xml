@@ -120,6 +120,7 @@
 
     <!-- Lesson -->
     <string name="lesson_listen">Изслушай</string>
+    <string name="lesson_step_teach">1. Чуй и произнеси</string>
     <string name="lesson_next_word">Следваща дума</string>
     <string name="lesson_next_card">Следваща карта</string>
     <string name="lesson_previous_card">Предишна карта</string>
@@ -128,6 +129,10 @@
     <string name="lesson_what_means">Какво означава?</string>
     <!-- The label of the example sentence on a card. -->
     <string name="lesson_example_label">В изречение</string>
+    <string name="lesson_tap_char_hint">Докосни знак за значение</string>
+    <string name="lesson_char_note">Знакът %1$s: %2$s</string>
+    <string name="lesson_next_lesson">Следващ урок</string>
+    <string name="lesson_next_lesson_preview">Следващ урок по пътя:</string>
     <string name="lesson_right">Правилно!</string>
     <string name="lesson_wrong">Неправилно</string>
     <string name="lesson_continue">Продължи</string>

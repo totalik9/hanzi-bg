@@ -281,6 +281,12 @@ fun HanziNavHost() {
                 LessonScreen(
                     lessonKey = key,
                     onFinished = { navController.popBackStack() },
+                    onOpenNextLesson = { nextKey ->
+                        navController.navigate("$LESSON_ROUTE/$nextKey") {
+                            popUpTo("$LESSON_ROUTE/{$LESSON_KEY}") { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
                     onBack = { navController.navigateUp() },
                 )
             }

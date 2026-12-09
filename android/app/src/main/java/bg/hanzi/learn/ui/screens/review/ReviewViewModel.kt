@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import bg.hanzi.learn.audio.AudioPlayer
 import bg.hanzi.learn.data.content.ContentRepository
 import bg.hanzi.learn.data.content.ExampleEntry
+import bg.hanzi.learn.data.content.HanziLookupResult
 import bg.hanzi.learn.data.content.LevelSelection
 import bg.hanzi.learn.data.content.WordEntry
 import bg.hanzi.learn.data.db.DailyStats
@@ -15,10 +16,12 @@ import bg.hanzi.learn.data.srs.Rating
 import bg.hanzi.learn.data.srs.SrsScheduler
 import bg.hanzi.learn.data.srs.SrsState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class ReviewUiState(
@@ -106,6 +109,10 @@ class ReviewViewModel @Inject constructor(
             audioPlayer.play("audio/$filename")
         }
     }
+
+    /** Instant offline lookup for the tap-to-circle meaning balloon. */
+    fun lookupCharacter(text: String, index: Int): HanziLookupResult? =
+        content.lookupCharacterInText(text, index)
 
     init {
         loadNext()
@@ -220,8 +227,10 @@ class ReviewViewModel @Inject constructor(
             return
         }
         viewModelScope.launch {
-            val candidates = content.examplesFor(word.hanzi)
-            val example = ReviewDeck.pickExample(candidates, knownCharacters)
+            val example = withContext(Dispatchers.IO) {
+                val candidates = content.examplesFor(word.hanzi)
+                ReviewDeck.pickExample(candidates, knownCharacters)
+            }
             // The learner may have moved on while the sentence was
             // read: the example belongs to the word that is on the
             // screen now, not to the one that was.
@@ -236,40 +245,29 @@ class ReviewViewModel @Inject constructor(
             val now = System.currentTimeMillis()
             val levels = LevelSelection.levelsOf(levelSelection)
 
-            // The cards that are due. They come first: they are the
-            // reviews the learner is supposed to do today.
-            val due = srsDao.dueCards(now, ReviewDeck.SESSION_SIZE)
-            val dueWords = due.mapNotNull { card ->
-                content.wordByHanzi(card.itemId)
+            val loaded = withContext(Dispatchers.IO) {
+                content.preloadLookupCache()
+                val due = srsDao.dueCards(now, ReviewDeck.SESSION_SIZE)
+                val dueMap = content.wordsByHanzi(due.map { it.itemId })
+                val dueWords = due.mapNotNull { dueMap[it.itemId] }
+
+                val learned = srsDao.learnedItemIds(levels).toSet()
+                val allLearned = srsDao.allLearnedItemIds().toSet()
+                val known = content.knownCharacters()
+
+                val candidates = ReviewDeck.SESSION_SIZE + learned.size
+                val levelWords = content.wordsForLevels(levels, limit = candidates)
+
+                val words = ReviewDeck.session(
+                    due = dueWords,
+                    levelWords = levelWords,
+                    learned = learned,
+                )
+                Triple(words, allLearned, known)
             }
-
-            // The words the learner has already met, so the session can
-            // be filled with the ones they have NOT met: the deck used
-            // to offer the same first words of the level for ever, and
-            // the rest of the level was unreachable from here.
-            val learned = srsDao.learnedItemIds(levels).toSet()
-
-            // The words the learner has met at all, whatever level.
-            // A card that is due for review is a word they know, so it
-            // gets no example sentence.
-            metWords = srsDao.allLearnedItemIds().toSet()
-
-            // The characters they know: what an example sentence is
-            // measured against.
-            knownCharacters = content.knownCharacters()
-
-            // How many candidates to read: at most `learned.size` of
-            // them can be learned ones, so this many always holds twenty
-            // that are not. The limit is a maximum, so a level smaller
-            // than that simply returns all of its words.
-            val candidates = ReviewDeck.SESSION_SIZE + learned.size
-            val levelWords = content.wordsForLevels(levels, limit = candidates)
-
-            val words = ReviewDeck.session(
-                due = dueWords,
-                levelWords = levelWords,
-                learned = learned,
-            )
+            val words = loaded.first
+            metWords = loaded.second
+            knownCharacters = loaded.third
             queue = words
             index = 0
             sessionSize = words.size

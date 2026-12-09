@@ -142,12 +142,12 @@ object LessonPlan {
 
         val cards = mutableListOf<LessonCard>()
 
-        // The teaching: the words of this batch, heard, said and written.
-        // There is no question about them -- the question about a word
+        // The teaching: each new word of this batch gets ONE unified
+        // listen-and-say card (no duplicate tap per word), followed by
+        // writing once writing is unlocked. The question about a word
         // comes in the next lesson, when the word is old.
         for (word in words) {
             cards += LessonCard(word, LessonStep.LISTEN)
-            cards += LessonCard(word, LessonStep.SAY)
 
             if (writingEnabled) {
                 // The writing step needs the stroke data of the

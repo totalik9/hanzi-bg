@@ -55,14 +55,24 @@ class CurriculumRepository @Inject constructor(
     private val provider: ContentDatabaseProvider,
 ) {
 
-    /** The whole path, in order. */
+    @Volatile
+    private var cachedDbPath: String? = null
+
+    @Volatile
+    private var cachedUnits: List<CurriculumUnit>? = null
+
+    /** The whole path, in order. Cached once per opened read-only database. */
     fun units(): List<CurriculumUnit> {
         val db = provider.database ?: return emptyList()
+        val dbPath = db.path
+        if (cachedDbPath == dbPath) {
+            cachedUnits?.let { return it }
+        }
 
         val lessonsByUnit = lessonRows(db).groupBy { it.unitKey }
         val words = wordsByLesson(db)
         val cards = cardsByLesson(db)
-        return unitRows(db).map { unit ->
+        val loaded = unitRows(db).map { unit ->
             CurriculumUnit(
                 key = unit.key,
                 title = unit.title,
@@ -75,20 +85,13 @@ class CurriculumRepository @Inject constructor(
                 },
             )
         }
+        cachedDbPath = dbPath
+        cachedUnits = loaded
+        return loaded
     }
 
     /** Every lesson of the path, in order. */
-    fun lessons(): List<CurriculumLesson> {
-        val db = provider.database ?: return emptyList()
-        val words = wordsByLesson(db)
-        val cards = cardsByLesson(db)
-        return lessonRows(db).map { lesson ->
-            lesson.toLesson(
-                words = words[lesson.key].orEmpty(),
-                cards = cards[lesson.key].orEmpty(),
-            )
-        }
-    }
+    fun lessons(): List<CurriculumLesson> = units().flatMap { it.lessons }
 
     /** The lesson with this key, or null. */
     fun lesson(key: String): CurriculumLesson? = lessons().firstOrNull { it.key == key }

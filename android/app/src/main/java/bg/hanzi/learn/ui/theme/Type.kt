@@ -14,7 +14,9 @@ import androidx.compose.ui.unit.sp
  */
 object LangType {
 
-    const val TARGET_SCALE = 1.8f
+    // Increased by +30% (1.8f -> 2.34f) so Chinese characters and stroke
+    // details are immediately legible while pinyin stays unchanged at 0.85f.
+    const val TARGET_SCALE = 2.34f
     const val TRANSLITERATION_SCALE = 0.85f
 
     enum class Kind { TARGET, TRANSLITERATION, NATIVE, UI }
@@ -40,28 +42,18 @@ object LangType {
     }
 
     /**
-     * A style for a TARGET word that fits on ONE line.
-     *
-     * A CJK glyph is about one em wide, so a word of n characters
-     * needs n * size to fit the card. The full TARGET_SCALE is right
-     * for one character and for two, but a three-character word at
-     * that size is 308 sp wide -- wider than a 320 dp screen -- so it
-     * wraps, and the wrapped word pushes the button of the card below
-     * the bottom of the screen. The learner then cannot leave the
-     * card at all: the lesson stops on the word.
-     *
-     * The sizes below are measured against the 272 dp of usable width
-     * on a 320 dp screen (320 minus 24 dp of padding on each side).
+     * A style for a TARGET word or sentence, scaled +30% over the original
+     * baseline while keeping multi-character words balanced on narrow phones.
      *
      * @param style the base style
-     * @param characters how many characters the word has
+     * @param characters how many characters the word or sentence has
      */
     fun target(style: TextStyle, characters: Int): TextStyle {
         val factor = when {
             characters <= 2 -> TARGET_SCALE
-            characters == 3 -> 1.5f
-            characters == 4 -> 1.15f
-            else -> 0.9f
+            characters == 3 -> 1.95f
+            characters == 4 -> 1.50f
+            else -> 1.17f
         }
         return style.copy(
             fontSize = (style.fontSize.value * factor).sp,

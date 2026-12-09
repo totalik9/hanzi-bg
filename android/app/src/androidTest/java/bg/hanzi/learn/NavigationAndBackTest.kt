@@ -71,7 +71,7 @@ class NavigationAndBackTest {
         composeRule.waitForIdle()
         assertTrue(
             "lesson must open at step 1",
-            composeRule.onAllNodesWithText("1. Чуй").fetchSemanticsNodes().isNotEmpty(),
+            composeRule.onAllNodesWithText("1. Чуй и произнеси").fetchSemanticsNodes().isNotEmpty(),
         )
         composeRule.onNodeWithTag("lesson_back", useUnmergedTree = true).performClick()
         composeRule.waitForIdle()

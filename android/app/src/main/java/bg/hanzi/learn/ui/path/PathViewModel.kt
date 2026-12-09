@@ -13,12 +13,13 @@ import bg.hanzi.learn.data.db.LessonProgressDao
 import bg.hanzi.learn.data.db.SettingKey
 import bg.hanzi.learn.data.db.SrsCardDao
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 import javax.inject.Inject
 
@@ -98,84 +99,79 @@ class PathViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
-            val available = content.isAvailable
-            val units = curriculum.units()
-            cachedUnits = units
+            val loaded = withContext(Dispatchers.IO) {
+                val available = content.isAvailable
+                val units = curriculum.units()
+                val lessons = units.flatMap { it.lessons }
+                val progress = progressDao.all().first()
+                val scores = progress.associate { it.lessonKey to it.bestScore }
+                val states = PathRules.states(lessons, scores)
 
-            val lessons = units.flatMap { it.lessons }
-            val progress = progressDao.all().first()
-            val scores = progress.associate { it.lessonKey to it.bestScore }
-            val states = PathRules.states(lessons, scores)
+                val wordsLearned = srsDao.totalCards().first()
+                val due = srsDao.dueCount(startOfToday()).first()
+                val tomorrowDue = srsDao.dueCountBetween(
+                    startOfTomorrow(),
+                    startOfTomorrow() + DAY_MILLIS,
+                ).first()
+                val today = DailyStats.todayKey()
+                val todayStats = dailyStatsDao.forDay(today).first()
+                val activeDays = dailyStatsDao.activeDays().first()
+                val streak = DailyStats.streak(activeDays, today)
 
-            // The words the learner has met: the ones with an SRS card.
-            // The cards are created by the lessons, so this is the count
-            // of the vocabulary the learner has actually seen.
-            val wordsLearned = srsDao.totalCards().first()
+                val onboardingDone = settingsDao.get(SettingKey.ONBOARDED) == "true"
+                val correctStreak = settingsDao.get(SettingKey.CORRECT_STREAK)?.toIntOrNull() ?: 0
+                val productionOpen = settingsDao.get(SettingKey.PRODUCTION_UNLOCKED) == "true"
+                val dailyGoal = settingsDao.get(SettingKey.DAILY_GOAL)?.toIntOrNull() ?: 20
 
-            val due = srsDao.dueCount(startOfToday()).first()
-            // The cards that come due tomorrow. The card of a taught
-            // word is due at the start of tomorrow, so this is what
-            // the learner will be asked about tomorrow -- the words
-            // they met today.
-            val tomorrowDue = srsDao.dueCountBetween(
-                startOfTomorrow(),
-                startOfTomorrow() + DAY_MILLIS,
-            ).first()
-            val today = DailyStats.todayKey()
-            val todayStats = dailyStatsDao.forDay(today).first()
-            val activeDays = dailyStatsDao.activeDays().first()
-            val streak = DailyStats.streak(activeDays, today)
+                val unitViews = units.map { unit ->
+                    UnitView(
+                        unit = unit,
+                        lessons = unit.lessons.map { lesson ->
+                            LessonView(
+                                lesson = lesson,
+                                state = states[lesson.key] ?: PathRules.LessonState.LOCKED,
+                                bestScore = scores[lesson.key] ?: 0,
+                                wordCount = lesson.words.size,
+                            )
+                        },
+                    )
+                }
 
-            val onboardingDone = settingsDao.get(SettingKey.ONBOARDED) == "true"
-            val correctStreak = settingsDao.get(SettingKey.CORRECT_STREAK)?.toIntOrNull() ?: 0
-            val productionOpen = settingsDao.get(SettingKey.PRODUCTION_UNLOCKED) == "true"
+                val nextLesson = PathRules.nextLesson(lessons, scores)
+                val next = nextLesson?.let { lesson ->
+                    LessonView(
+                        lesson = lesson,
+                        state = PathRules.LessonState.CURRENT,
+                        bestScore = scores[lesson.key] ?: 0,
+                        wordCount = lesson.words.size,
+                    )
+                }
 
-            val unitViews = units.map { unit ->
-                UnitView(
-                    unit = unit,
-                    lessons = unit.lessons.map { lesson ->
-                        LessonView(
-                            lesson = lesson,
-                            state = states[lesson.key] ?: PathRules.LessonState.LOCKED,
-                            bestScore = scores[lesson.key] ?: 0,
-                            wordCount = lesson.words.size,
-                        )
-                    },
-                )
-            }
-
-            val nextLesson = PathRules.nextLesson(lessons, scores)
-            val next = nextLesson?.let { lesson ->
-                LessonView(
-                    lesson = lesson,
-                    state = PathRules.LessonState.CURRENT,
-                    bestScore = scores[lesson.key] ?: 0,
-                    wordCount = lesson.words.size,
-                )
-            }
-
-            _uiState.value = PathUiState(
-                loading = false,
-                contentAvailable = available,
-                units = unitViews,
-                next = next,
-                percent = PathRules.percentComplete(lessons, scores),
-                wordsLearned = wordsLearned,
-                dueCount = due,
-                tomorrowDueCount = tomorrowDue,
-                nextWordCount = next?.wordCount ?: 0,
-                todayReviewed = todayStats?.reviews ?: 0,
-                dailyGoal = settingsDao.get(SettingKey.DAILY_GOAL)?.toIntOrNull() ?: 20,
-                streakDays = streak,
-                badges = PathRules.badges(
+                units to PathUiState(
+                    loading = false,
+                    contentAvailable = available,
+                    units = unitViews,
+                    next = next,
+                    percent = PathRules.percentComplete(lessons, scores),
                     wordsLearned = wordsLearned,
-                    lessonsDone = lessons.count { (scores[it.key] ?: 0) >= PathRules.PASS_SCORE },
+                    dueCount = due,
+                    tomorrowDueCount = tomorrowDue,
+                    nextWordCount = next?.wordCount ?: 0,
+                    todayReviewed = todayStats?.reviews ?: 0,
+                    dailyGoal = dailyGoal,
                     streakDays = streak,
-                    productionUnlocked = productionOpen ||
-                        PathRules.productionUnlocked(correctStreak, productionOpen),
-                ),
-                onboarded = onboardingDone,
-            )
+                    badges = PathRules.badges(
+                        wordsLearned = wordsLearned,
+                        lessonsDone = lessons.count { (scores[it.key] ?: 0) >= PathRules.PASS_SCORE },
+                        streakDays = streak,
+                        productionUnlocked = productionOpen ||
+                            PathRules.productionUnlocked(correctStreak, productionOpen),
+                    ),
+                    onboarded = onboardingDone,
+                )
+            }
+            cachedUnits = loaded.first
+            _uiState.value = loaded.second
         }
     }
 

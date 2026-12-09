@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import bg.hanzi.learn.audio.AudioPlayer
 import bg.hanzi.learn.data.content.CharacterEntry
 import bg.hanzi.learn.data.content.ContentRepository
+import bg.hanzi.learn.data.content.HanziLookupResult
 import bg.hanzi.learn.data.content.ImeIndex
 import bg.hanzi.learn.data.content.LevelSelection
 import bg.hanzi.learn.data.content.SentenceEntry
@@ -281,6 +282,10 @@ class PracticeViewModel @Inject constructor(
         }
     }
 
+    /** Instant offline lookup for the tap-to-circle meaning balloon. */
+    fun lookupCharacter(text: String, index: Int): HanziLookupResult? =
+        content.lookupCharacterInText(text, index)
+
     init {
         viewModelScope.launch { load() }
     }
@@ -297,19 +302,18 @@ class PracticeViewModel @Inject constructor(
 
     private suspend fun load() {
         val loaded = withContext(Dispatchers.IO) {
+            content.preloadLookupCache()
             val index = content.imeIndex()
-            // The practice pool is the vocabulary that has a Bulgarian
-            // gloss: a production exercise without a meaning to
-            // produce would be guesswork.
-            //
-            // The whole level is loaded, not a fixed slice of it: HSK 1
-            // has 300 words and HSK 7-9 has 5 562, so any fixed limit
-            // would starve the big levels or cut the small ones short.
-            // The usedWords set keeps the exercises varied.
             val levels = LevelSelection.levelsOf(levelSelection)
             val words = content.wordsForLevels(levels)
-            val sentences = content.sentencesWithBulgarian(limit = SENTENCE_POOL)
-            val examples = parseGrammarExamples(content.grammar())
+            // Sentences and grammar examples do not depend on level selection,
+            // so reuse them across level changes instead of re-scanning SQLite.
+            val sentences = sentencePool.ifEmpty {
+                content.sentencesWithBulgarian(limit = SENTENCE_POOL)
+            }
+            val examples = grammarExamples.ifEmpty {
+                parseGrammarExamples(content.grammar())
+            }
             Triple(index, words, sentences) to examples
         }
         imeIndex = loaded.first.first

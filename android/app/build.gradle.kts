@@ -15,10 +15,12 @@ android {
         applicationId = "bg.hanzi.learn"
         minSdk = 26
         targetSdk = 36
-        // v0.5.1: fixes dictionary audio playback (missing audio/ asset
-        // prefix + path normalization in AudioPlayer) and expands the
-        // Chinese language introduction on the onboarding screen and in
-        // the "Първи стъпки" intro unit.
+        // v0.6.0: single-tap progression across lessons (merged Listen+Say
+        // teach card, auto-advance on correct quiz answers, instant advance
+        // on Write finish, direct Next Lesson button), +30% larger Chinese
+        // characters (pinyin unchanged), tap-any-character red circle +
+        // meaning balloon with compound lookup, and off-main-thread cached
+        // SQLite performance optimizations.
         //
         // versionCode goes UP, never down: a release that does not
         // install over the previous one is a release nobody can
@@ -27,10 +29,9 @@ android {
         // against the whole record in versions.json.
         //
         // The code is major*100 + minor*10 + patch, so a patch release
-        // can still go up (0.4.1 is 41, and 0.5.0 is 50). The first
-        // three builds used the short code (1, 2, 3).
-        versionCode = 51
-        versionName = "0.5.1"
+        // can still go up (0.4.1 is 41, 0.5.0 is 50, 0.6.0 is 60).
+        versionCode = 60
+        versionName = "0.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

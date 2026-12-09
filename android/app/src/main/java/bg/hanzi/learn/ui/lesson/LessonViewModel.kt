@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bg.hanzi.learn.audio.AudioPlayer
 import bg.hanzi.learn.data.content.ContentRepository
+import bg.hanzi.learn.data.content.CurriculumLesson
 import bg.hanzi.learn.data.content.CurriculumRepository
+import bg.hanzi.learn.data.content.HanziLookupResult
 import bg.hanzi.learn.data.content.WordEntry
 import bg.hanzi.learn.data.db.DailyStats
 import bg.hanzi.learn.data.db.DailyStatsDao
@@ -19,10 +21,13 @@ import bg.hanzi.learn.data.srs.SrsScheduler
 import bg.hanzi.learn.data.srs.SrsState
 import bg.hanzi.learn.ui.path.PathRules
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class LessonUiState(
@@ -106,6 +111,11 @@ data class LessonUiState(
      * under "audio/" in the APK.
      */
     val teachAudio: Map<String, String> = emptyMap(),
+    /** Next lesson on the path so the result screen can launch it in 1 tap. */
+    val nextLessonKey: String? = null,
+    val nextLessonTitle: String? = null,
+    val nextLessonIsTeach: Boolean = false,
+    val nextLessonItemCount: Int = 0,
 ) {
     val progress: Float
         get() = if (cardCount == 0) 0f else position.toFloat() / cardCount
@@ -156,143 +166,176 @@ class LessonViewModel @Inject constructor(
      * card for the same word.
      */
     private val taught: MutableSet<String> = mutableSetOf()
+    private var pathLessons: List<CurriculumLesson> = emptyList()
 
     fun start(lessonKey: String) {
-        if (lessonKey == _uiState.value.lessonKey && cards.isNotEmpty()) return
+        if (lessonKey == _uiState.value.lessonKey &&
+            (cards.isNotEmpty() || teachCards.isNotEmpty())
+        ) {
+            return
+        }
+        taught.clear()
+        cards = emptyList()
+        teachCards = emptyList()
+        _uiState.value = LessonUiState(loading = true, lessonKey = lessonKey)
+
         viewModelScope.launch {
-            // The path in order. The lessons come back in the order the
-            // learner walks them, and the batch of a lesson is found by
-            // looking at the lesson before it.
-            val lessons = curriculum.lessons()
-            val lesson = lessons.firstOrNull { it.key == lessonKey }
-            if (lesson == null) {
-                _uiState.value = LessonUiState(loading = false, lessonKey = lessonKey)
-                return@launch
-            }
+            val loaded = withContext(Dispatchers.IO) {
+                content.preloadLookupCache()
+                val units = curriculum.units()
+                val lessons = units.flatMap { it.lessons }
+                val lesson = lessons.firstOrNull { it.key == lessonKey }
+                    ?: return@withContext null
 
-            val unitTitle = curriculum.units()
-                .firstOrNull { unit -> unit.lessons.any { it.key == lessonKey } }
-                ?.title
-                .orEmpty()
+                val unitTitle = units
+                    .firstOrNull { unit -> unit.lessons.any { it.key == lessonKey } }
+                    ?.title
+                    .orEmpty()
 
-            val words = lesson.words.mapNotNull { content.wordByHanzi(it) }
-
-            // The batch this lesson TESTS: the words of the previous
-            // lesson that had words. A reading lesson ("teach") carries
-            // no words, so it is skipped and the batch of the lesson
-            // before it is tested again.
-            val testWords = LessonBatch.testBatch(lessons, lessonKey)
-                .mapNotNull { content.wordByHanzi(it) }
-
-            // The words the learner already knows: they are the pool the
-            // distractors are drawn from. They are not cards of the
-            // lesson any more -- the test of the lesson is the previous
-            // batch.
-            val learned = srsDao.allLearnedItemIds().toSet()
-            val knownWords = learned
-                .mapNotNull { content.wordByHanzi(it) }
-                .filter { it.hanzi !in words.map { w -> w.hanzi } }
-
-            val wordsLearned = srsDao.totalCardsOnce()
-            writingEnabled = PathRules.writingEnabled(wordsLearned)
-
-            if (lesson.isTeach) {
-                // A reading lesson: it has no cards of its own, it is
-                // read to the end and then it is done.
-                //
-                // The examples it names are looked up in the dictionary,
-                // so the learner can hear every one of them: a lesson
-                // that teaches how Chinese sounds without a way to hear
-                // it is a lesson about letters.
-                val audio = mutableMapOf<String, String>()
-                lesson.cards.forEach { payload ->
-                    val card = TeachingCardParser.parse(payload) ?: return@forEach
-                    card.items.forEach { item ->
-                        // A word takes its clip from the dictionary. A
-                        // SENTENCE names its own clip, because the text
-                        // is hand-written and exists nowhere else --
-                        // the same contract a passage line has.
-                        val file = item.audio.takeIf { it.isNotBlank() }
-                            ?: content.wordByHanzi(item.hanzi)?.audio
-                        file?.takeIf { it.isNotBlank() }?.let {
-                            audio[item.hanzi] = it
+                if (lesson.isTeach) {
+                    val audio = mutableMapOf<String, String>()
+                    val parsedCards = lesson.cards.mapNotNull { TeachingCardParser.parse(it) }
+                    val itemHanzi = parsedCards
+                        .flatMap { it.items }
+                        .filter { it.audio.isBlank() }
+                        .map { it.hanzi }
+                    val wordMap = content.wordsByHanzi(itemHanzi)
+                    parsedCards.forEach { card ->
+                        card.items.forEach { item ->
+                            val file = item.audio.takeIf { it.isNotBlank() }
+                                ?: wordMap[item.hanzi]?.audio
+                            file?.takeIf { it.isNotBlank() }?.let {
+                                audio[item.hanzi] = it
+                            }
+                        }
+                        card.lines.forEach { line ->
+                            line.audio.takeIf { it.isNotBlank() }?.let {
+                                audio[it] = it
+                            }
                         }
                     }
-                    // A line of a passage names its own clip: the text is
-                    // hand-written, so there is no word in the dictionary
-                    // that holds it. The clip name is the key as well,
-                    // because there is nothing else to look it up by.
-                    card.lines.forEach { line ->
-                        line.audio.takeIf { it.isNotBlank() }?.let {
-                            audio[it] = it
-                        }
-                    }
+                    return@withContext LoadedLesson.Reading(
+                        lessons = lessons,
+                        lesson = lesson,
+                        unitTitle = unitTitle,
+                        audio = audio,
+                    )
                 }
-                _uiState.value = LessonUiState(
-                    loading = false,
-                    lessonKey = lessonKey,
-                    lessonTitle = lesson.title,
-                    unitTitle = unitTitle,
-                    cardCount = lesson.cards.size,
-                    position = 0,
-                    finished = false,
-                    teachAudio = audio,
-                    // A reading lesson asks nothing: it only teaches.
-                    taughtOnly = true,
-                    isReadingLesson = true,
+
+                val testBatchKeys = LessonBatch.testBatch(lessons, lessonKey)
+                val learned = srsDao.allLearnedItemIds().toSet()
+                val allNeededHanzi = (lesson.words + testBatchKeys + learned).distinct()
+                val wordMap = content.wordsByHanzi(allNeededHanzi)
+
+                val words = lesson.words.mapNotNull { wordMap[it] }
+                val testWords = testBatchKeys.mapNotNull { wordMap[it] }
+                val newHanziSet = words.map { it.hanzi }.toSet()
+                val knownWords = learned
+                    .mapNotNull { wordMap[it] }
+                    .filter { it.hanzi !in newHanziSet }
+
+                val wordsLearned = srsDao.totalCardsOnce()
+                val writeOn = PathRules.writingEnabled(wordsLearned)
+
+                val allChars = if (writeOn) {
+                    words.flatMap { w -> w.hanzi.map { it.toString() } }.distinct()
+                } else {
+                    emptyList()
+                }
+                val charMap = content.charactersByChars(allChars)
+                val characterData = words.associate { word ->
+                    word.hanzi to word.hanzi.mapNotNull { ch -> charMap[ch.toString()] }
+                }
+
+                val examples = content.firstExamplesFor(
+                    (words + testWords).map { it.hanzi },
                 )
-                teachCards = lesson.cards
-                return@launch
+
+                val builtCards = LessonPlan.cards(
+                    words = words,
+                    testWords = testWords,
+                    writingEnabled = writeOn,
+                    characters = characterData,
+                    examples = examples,
+                    knownWords = knownWords,
+                )
+                LoadedLesson.Vocabulary(
+                    lessons = lessons,
+                    lesson = lesson,
+                    unitTitle = unitTitle,
+                    words = words,
+                    writingEnabled = writeOn,
+                    cards = builtCards,
+                )
             }
 
-            newWords = words
-            val characterData = words.associate { word ->
-                word.hanzi to word.hanzi.mapNotNull { ch -> content.character(ch.toString()) }
-            }
-
-            // The example sentence of every word of the lesson, so the
-            // test card can show the word inside a sentence. A word
-            // without one simply has no example: the card works
-            // without it.
-            val examples = (words + testWords)
-                .mapNotNull { word ->
-                    content.examplesFor(word.hanzi).firstOrNull()
-                        ?.let { word.hanzi to it }
+            when (loaded) {
+                null -> {
+                    _uiState.value = LessonUiState(loading = false, lessonKey = lessonKey)
                 }
-                .toMap()
 
-            cards = LessonPlan.cards(
-                words = words,
-                testWords = testWords,
-                writingEnabled = writingEnabled,
-                characters = characterData,
-                examples = examples,
-                knownWords = knownWords,
-            )
-            index = 0
-            correct = 0
-            answered = 0
-            written = 0
+                is LoadedLesson.Reading -> {
+                    pathLessons = loaded.lessons
+                    teachCards = loaded.lesson.cards
+                    _uiState.value = LessonUiState(
+                        loading = false,
+                        lessonKey = lessonKey,
+                        lessonTitle = loaded.lesson.title,
+                        unitTitle = loaded.unitTitle,
+                        cardCount = loaded.lesson.cards.size,
+                        position = if (loaded.lesson.cards.isEmpty()) 0 else 1,
+                        finished = false,
+                        teachAudio = loaded.audio,
+                        taughtOnly = true,
+                        isReadingLesson = true,
+                    )
+                }
 
-            _uiState.value = LessonUiState(
-                loading = false,
-                lessonKey = lessonKey,
-                lessonTitle = lesson.title,
-                unitTitle = unitTitle,
-                card = cards.firstOrNull(),
-                position = if (cards.isEmpty()) 0 else 1,
-                cardCount = cards.size,
-                // The first vocabulary lesson of the path has no batch
-                // before it, so it teaches and does not test.
-                taughtOnly = !LessonPlan.hasTestCards(cards),
-            )
+                is LoadedLesson.Vocabulary -> {
+                    pathLessons = loaded.lessons
+                    newWords = loaded.words
+                    writingEnabled = loaded.writingEnabled
+                    cards = loaded.cards
+                    index = 0
+                    correct = 0
+                    answered = 0
+                    written = 0
 
-            // The first card is the teaching of the first word: the
-            // word enters the review queue now.
-            cards.firstOrNull()?.let { card ->
-                if (card.step == LessonStep.LISTEN) ensureTaughtCard(card.word)
+                    _uiState.value = LessonUiState(
+                        loading = false,
+                        lessonKey = lessonKey,
+                        lessonTitle = loaded.lesson.title,
+                        unitTitle = loaded.unitTitle,
+                        card = cards.firstOrNull(),
+                        position = if (cards.isEmpty()) 0 else 1,
+                        cardCount = cards.size,
+                        taughtOnly = !LessonPlan.hasTestCards(cards),
+                    )
+
+                    cards.firstOrNull()?.let { card ->
+                        if (card.step == LessonStep.LISTEN) ensureTaughtCard(card.word)
+                    }
+                }
             }
         }
+    }
+
+    private sealed interface LoadedLesson {
+        data class Reading(
+            val lessons: List<CurriculumLesson>,
+            val lesson: CurriculumLesson,
+            val unitTitle: String,
+            val audio: Map<String, String>,
+        ) : LoadedLesson
+
+        data class Vocabulary(
+            val lessons: List<CurriculumLesson>,
+            val lesson: CurriculumLesson,
+            val unitTitle: String,
+            val words: List<WordEntry>,
+            val writingEnabled: Boolean,
+            val cards: List<LessonCard>,
+        ) : LoadedLesson
     }
 
     /** The teaching cards of a reading lesson. */
@@ -306,6 +349,17 @@ class LessonViewModel @Inject constructor(
             audioPlayer.play("audio/$file")
         }
     }
+
+    /** Plays an audio clip by filename (used by the character meaning balloon). */
+    fun playAudioFile(file: String?) {
+        if (!file.isNullOrBlank()) {
+            audioPlayer.play(file)
+        }
+    }
+
+    /** Instant offline lookup for the tap-to-circle character meaning balloon. */
+    fun lookupCharacter(text: String, index: Int): HanziLookupResult? =
+        content.lookupCharacterInText(text, index)
 
     /** Plays the pronunciation clip of a reading lesson's example. */
     fun playTeachAudio(hanzi: String) {
@@ -427,68 +481,54 @@ class LessonViewModel @Inject constructor(
     }
 
     /**
-     * Records the writing step.
-     *
-     * The writing is worth half a point per character, and only the
-     * characters whose strokes were traced correctly earn it. It used
-     * to be a full point that the learner could not lose: pressing
-     * "Готово" awarded it whether anything had been drawn or not.
-     *
-     * @param writtenCorrectly how many characters were traced correctly
+     * Records the writing step and advances immediately to the next card
+     * (no second "Продължи" click after "Готово").
      */
     fun onWritingDone(writtenCorrectly: Int) {
         val state = _uiState.value
-        if (state.answered) return
+        if (state.card?.step != LessonStep.WRITE) return
         written += writtenCorrectly
-        _uiState.value = state.copy(
-            answered = true,
-            correct = writtenCorrectly > 0,
-            correctCount = correct,
-            answeredCount = answered,
-        )
+        next()
     }
 
     /** Finishes a reading lesson: it was read to the end, so it is done. */
     fun finishReading() {
         viewModelScope.launch {
             val key = _uiState.value.lessonKey
-            progressDao.upsert(
-                LessonProgressEntity(
-                    lessonKey = key,
-                    bestScore = 100,
-                    attempts = 1,
-                    completedAt = System.currentTimeMillis(),
-                ),
-            )
+            val nextLesson = withContext(Dispatchers.IO) {
+                progressDao.upsert(
+                    LessonProgressEntity(
+                        lessonKey = key,
+                        bestScore = 100,
+                        attempts = 1,
+                        completedAt = System.currentTimeMillis(),
+                    ),
+                )
+                findNextLesson(key)
+            }
             _uiState.value = _uiState.value.copy(
                 finished = true,
                 score = 100,
                 passed = true,
+                nextLessonKey = nextLesson?.key,
+                nextLessonTitle = nextLesson?.title,
+                nextLessonIsTeach = nextLesson?.isTeach == true,
+                nextLessonItemCount = if (nextLesson?.isTeach == true) {
+                    nextLesson.cards.size
+                } else {
+                    nextLesson?.words?.size ?: 0
+                },
             )
         }
     }
 
     private fun finish() {
         viewModelScope.launch {
-            // The characters the lesson offered to write. It is the
-            // count the learner is shown next to the number they got,
-            // so they can see how much is left to trace.
             val writable = cards
                 .filter { it.step == LessonStep.WRITE }
                 .sumOf { it.characters.size }
 
-            // A lesson that only taught has no question in it, so there
-            // is nothing to score. It is recorded as passed with 100:
-            // the learner did what the lesson asked of them, and the
-            // test of these words comes in the next lesson.
             val taughtOnly = !LessonPlan.hasTestCards(cards)
-
-            // The score is the RECOGNITION: the questions the learner
-            // was asked. The handwriting is worth points and is shown
-            // next to it, but it does not decide the pass -- the
-            // session of 2026-11-23 measured a learner who answered
-            // eight of eight right, traced nothing, scored 44 % and
-            // lost the next lesson.
             val score = if (taughtOnly) {
                 100
             } else {
@@ -497,15 +537,18 @@ class LessonViewModel @Inject constructor(
             val passed = if (taughtOnly) true else LessonPlan.passed(correct, answered)
             val key = _uiState.value.lessonKey
 
-            val previous = progressDao.find(key)
-            progressDao.upsert(
-                LessonProgressEntity(
-                    lessonKey = key,
-                    bestScore = maxOf(score, previous?.bestScore ?: 0),
-                    attempts = (previous?.attempts ?: 0) + 1,
-                    completedAt = System.currentTimeMillis(),
-                ),
-            )
+            val nextLesson = withContext(Dispatchers.IO) {
+                val previous = progressDao.find(key)
+                progressDao.upsert(
+                    LessonProgressEntity(
+                        lessonKey = key,
+                        bestScore = maxOf(score, previous?.bestScore ?: 0),
+                        attempts = (previous?.attempts ?: 0) + 1,
+                        completedAt = System.currentTimeMillis(),
+                    ),
+                )
+                if (passed) findNextLesson(key) else null
+            }
 
             _uiState.value = _uiState.value.copy(
                 finished = true,
@@ -514,8 +557,31 @@ class LessonViewModel @Inject constructor(
                 taughtOnly = taughtOnly,
                 writtenCorrect = written,
                 writableTotal = writable,
+                nextLessonKey = nextLesson?.key,
+                nextLessonTitle = nextLesson?.title,
+                nextLessonIsTeach = nextLesson?.isTeach == true,
+                nextLessonItemCount = if (nextLesson?.isTeach == true) {
+                    nextLesson.cards.size
+                } else {
+                    nextLesson?.words?.size ?: 0
+                },
             )
         }
+    }
+
+    private suspend fun findNextLesson(completedKey: String): CurriculumLesson? {
+        val lessons = pathLessons.ifEmpty { curriculum.lessons() }
+        val progress = progressDao.all().first()
+        val scores = progress.associate { it.lessonKey to it.bestScore }
+        // First prefer the lesson immediately following the one just completed
+        // if it is unlocked; otherwise fall back to the next uncompleted path lesson.
+        val currentIdx = lessons.indexOfFirst { it.key == completedKey }
+        val states = PathRules.states(lessons, scores)
+        val immediateNext = lessons.getOrNull(currentIdx + 1)
+        if (immediateNext != null && states[immediateNext.key] != PathRules.LessonState.LOCKED) {
+            return immediateNext
+        }
+        return PathRules.nextLesson(lessons, scores)?.takeIf { it.key != completedKey }
     }
 
     /**
@@ -541,7 +607,8 @@ class LessonViewModel @Inject constructor(
                 lastReviewAt = card.lastReviewAt,
             )
         }
-        val next = SrsScheduler.schedule(existing, Rating.GOOD, now)
+        val rating = if (right) Rating.GOOD else Rating.AGAIN
+        val next = SrsScheduler.schedule(existing, rating, now)
         srsDao.upsert(
             SrsCardEntity(
                 itemId = word.hanzi,

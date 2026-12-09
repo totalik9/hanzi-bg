@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bg.hanzi.learn.R
+import bg.hanzi.learn.ui.components.InteractiveHanziText
 import bg.hanzi.learn.ui.theme.HanziDimens
 import bg.hanzi.learn.ui.theme.HanziTheme
 import bg.hanzi.learn.ui.theme.LangType
@@ -586,12 +587,15 @@ private fun GrammarQuizPanel(state: PracticeUiState, viewModel: PracticeViewMode
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(HanziDimens.CardPadding)) {
-                Text(
+                InteractiveHanziText(
                     text = exercise.exampleZh,
-                    style = LangType.scaled(
+                    style = LangType.target(
                         MaterialTheme.typography.headlineSmall,
-                        LangType.Kind.TARGET,
+                        exercise.exampleZh.length,
                     ),
+                    horizontalArrangement = Arrangement.Start,
+                    onLookup = viewModel::lookupCharacter,
+                    onPlayAudio = viewModel::playAudio,
                 )
                 if (exercise.examplePinyin.isNotBlank()) {
                     Text(

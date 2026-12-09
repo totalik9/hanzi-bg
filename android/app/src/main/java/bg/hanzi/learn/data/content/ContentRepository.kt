@@ -200,6 +200,17 @@ class ContentRepository @Inject constructor(
     @Volatile
     private var cachedImeIndex: ImeIndex? = null
 
+    @Volatile
+    private var cachedLookupDbPath: String? = null
+
+    @Volatile
+    private var cachedWordLookup: Map<String, WordLookupEntry> = emptyMap()
+
+    @Volatile
+    private var cachedCharLookup: Map<String, CharLookupEntry> = emptyMap()
+
+    private val lookupLock = Any()
+
     private fun <T> read(block: (SQLiteDatabase) -> T): T? {
         val db = provider.database ?: return null
         return try {
@@ -692,6 +703,175 @@ class ContentRepository @Inject constructor(
             // nothing to show, and nothing is broken.
             emptyList()
         }
+    }
+
+    /**
+     * Batched lookup of words by hanzi, avoiding N+1 SQLite queries when
+     * opening a lesson or review session.
+     */
+    fun wordsByHanzi(hanziList: Collection<String>): Map<String, WordEntry> {
+        val unique = hanziList.filter { it.isNotBlank() }.distinct()
+        if (unique.isEmpty()) return emptyMap()
+        val result = mutableMapOf<String, WordEntry>()
+        unique.chunked(CHARACTER_BATCH).forEach { batch ->
+            val placeholders = batch.joinToString(",") { "?" }
+            read { db ->
+                db.rawQuery(
+                    """
+                    SELECT hanzi, pinyin, pinyin_tones, pos, gloss_en, gloss_bg, hsk_level, is_verb, freq, audio, gloss_source
+                    FROM words WHERE hanzi IN ($placeholders)
+                    """.trimIndent(),
+                    batch.toTypedArray(),
+                ).use { c ->
+                    while (c.moveToNext()) {
+                        val entry = c.toWordEntry()
+                        result.putIfAbsent(entry.hanzi, entry)
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    /**
+     * Batched lookup of stroke-order character entries.
+     */
+    fun charactersByChars(chars: Collection<String>): Map<String, CharacterEntry> {
+        val unique = chars.filter { it.isNotBlank() }.distinct()
+        if (unique.isEmpty()) return emptyMap()
+        val result = mutableMapOf<String, CharacterEntry>()
+        unique.chunked(CHARACTER_BATCH).forEach { batch ->
+            val placeholders = batch.joinToString(",") { "?" }
+            read { db ->
+                db.rawQuery(
+                    "SELECT char, strokes, radical, definition, medians FROM characters WHERE char IN ($placeholders)",
+                    batch.toTypedArray(),
+                ).use { c ->
+                    while (c.moveToNext()) {
+                        val entry = CharacterEntry(
+                            char = c.str("char"),
+                            strokes = c.int("strokes"),
+                            radical = c.str("radical"),
+                            definition = c.str("definition"),
+                            medians = c.str("medians"),
+                        )
+                        result.putIfAbsent(entry.char, entry)
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    /**
+     * Batched lookup of the best (lowest `ord`) example sentence for each word.
+     */
+    fun firstExamplesFor(hanziList: Collection<String>): Map<String, ExampleEntry> {
+        val unique = hanziList.filter { it.isNotBlank() }.distinct()
+        if (unique.isEmpty()) return emptyMap()
+        val result = mutableMapOf<String, ExampleEntry>()
+        return try {
+            unique.chunked(CHARACTER_BATCH).forEach { batch ->
+                val placeholders = batch.joinToString(",") { "?" }
+                read { db ->
+                    db.rawQuery(
+                        """
+                        SELECT hanzi, sentence, pinyin, translation_bg
+                        FROM word_example
+                        WHERE hanzi IN ($placeholders)
+                        ORDER BY hanzi, ord
+                        """.trimIndent(),
+                        batch.toTypedArray(),
+                    ).use { c ->
+                        while (c.moveToNext()) {
+                            val hanzi = c.str("hanzi")
+                            if (hanzi !in result) {
+                                result[hanzi] = ExampleEntry(
+                                    hanzi = hanzi,
+                                    sentence = c.str("sentence"),
+                                    pinyin = c.str("pinyin"),
+                                    translationBg = c.str("translation_bg"),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            result
+        } catch (e: android.database.sqlite.SQLiteException) {
+            emptyMap()
+        }
+    }
+
+    /**
+     * Preloads the lightweight in-memory dictionary & character lookup maps
+     * used by tap-to-circle meaning balloons. Call on Dispatchers.IO.
+     */
+    fun preloadLookupCache() {
+        val db = provider.database ?: return
+        val dbPath = db.path
+        if (cachedLookupDbPath == dbPath && cachedWordLookup.isNotEmpty()) return
+        synchronized(lookupLock) {
+            if (cachedLookupDbPath == dbPath && cachedWordLookup.isNotEmpty()) return
+            val words = HashMap<String, WordLookupEntry>(12_000)
+            read { database ->
+                database.rawQuery(
+                    "SELECT hanzi, pinyin, gloss_bg, gloss_en, gloss_source, audio FROM words ORDER BY (freq IS NULL), freq",
+                    null,
+                ).use { c ->
+                    while (c.moveToNext()) {
+                        val hanzi = c.str("hanzi")
+                        if (hanzi.isBlank() || hanzi in words) continue
+                        val glossBg = GlossText.bulgarian(c.str("gloss_bg"), c.str("gloss_source"))
+                        val meaning = glossBg.ifBlank { GlossText.english(c.str("gloss_en")) }
+                        if (meaning.isBlank()) continue
+                        words[hanzi] = WordLookupEntry(
+                            hanzi = hanzi,
+                            pinyin = c.str("pinyin"),
+                            meaning = meaning,
+                            audio = c.strOrNull("audio")?.takeIf { it.isNotBlank() },
+                        )
+                    }
+                }
+            }
+            val chars = HashMap<String, CharLookupEntry>(3_200)
+            read { database ->
+                database.rawQuery(
+                    "SELECT char, strokes, radical, definition FROM characters",
+                    null,
+                ).use { c ->
+                    while (c.moveToNext()) {
+                        val ch = c.str("char")
+                        if (ch.isBlank() || ch in chars) continue
+                        chars[ch] = CharLookupEntry(
+                            char = ch,
+                            definition = c.str("definition"),
+                            radical = c.str("radical"),
+                            strokes = c.int("strokes"),
+                        )
+                    }
+                }
+            }
+            cachedWordLookup = words
+            cachedCharLookup = chars
+            cachedLookupDbPath = dbPath
+        }
+    }
+
+    /**
+     * Instant offline lookup of the Chinese character at [index] inside [text].
+     * Uses the in-memory lookup map once preloaded (sub-millisecond).
+     */
+    fun lookupCharacterInText(text: String, index: Int): HanziLookupResult? {
+        if (cachedLookupDbPath != provider.database?.path || cachedWordLookup.isEmpty()) {
+            preloadLookupCache()
+        }
+        return HanziLookup.resolve(
+            text = text,
+            index = index,
+            words = cachedWordLookup,
+            characters = cachedCharLookup,
+        )
     }
 
     /**
