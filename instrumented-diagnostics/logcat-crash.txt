@@ -1,0 +1,39 @@
+--------- beginning of crash
+12-19 15:02:28.478  1438  1696 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 1696 (bt_stack_manage), pid 1438 (droid.bluetooth)
+12-19 15:04:33.903  1861  2193 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2193 (bt_stack_manage), pid 1861 (droid.bluetooth)
+12-19 15:05:05.871   544   544 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: main
+12-19 15:05:05.871   544   544 E AndroidRuntime: java.lang.IllegalStateException: Lost network stack. This is not the root cause of any issue, it is a side effect of a crash that happened earlier. Earlier logs should point to the actual issue.
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at android.net.ConnectivityModuleConnector.maybeCrashWithTerribleFailure(ConnectivityModuleConnector.java:335)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at android.net.ConnectivityModuleConnector.-$$Nest$mmaybeCrashWithTerribleFailure(ConnectivityModuleConnector.java:0)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at android.net.ConnectivityModuleConnector$ModuleServiceConnection.onServiceDisconnected(ConnectivityModuleConnector.java:278)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at android.app.LoadedApk$ServiceDispatcher.doDeath(LoadedApk.java:2218)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at android.app.LoadedApk$ServiceDispatcher$RunConnection.run(LoadedApk.java:2233)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at com.android.server.SystemServer.run(SystemServer.java:970)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at com.android.server.SystemServer.main(SystemServer.java:664)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-19 15:05:05.871   544   544 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:949)
+12-19 15:05:09.647  2273  2314 E AndroidRuntime: FATAL EXCEPTION: Worker-1
+12-19 15:05:09.647  2273  2314 E AndroidRuntime: Process: android.process.acore, PID: 2273
+12-19 15:05:09.647  2273  2314 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 15:05:10.017  2394  2394 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 15:05:10.017  2394  2394 E AndroidRuntime: Process: com.android.networkstack.process, PID: 2394
+12-19 15:05:10.017  2394  2394 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 15:05:10.081  2372  2372 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 15:05:10.081  2372  2372 E AndroidRuntime: Process: com.android.phone, PID: 2372
+12-19 15:05:10.081  2372  2372 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 15:05:10.117   963  2312 E AndroidRuntime: FATAL EXCEPTION: RoleControllerService
+12-19 15:05:10.117   963  2312 E AndroidRuntime: Process: com.android.permissioncontroller, PID: 963
+12-19 15:05:10.117   963  2312 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 15:05:10.272  2354  2354 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 15:05:10.272  2354  2354 E AndroidRuntime: Process: com.android.providers.media.module, PID: 2354
+12-19 15:05:10.272  2354  2354 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 15:08:01.453  3117  3266 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3266 (bt_stack_manage), pid 3117 (droid.bluetooth)
+12-19 15:09:15.582  3595  3799 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3799 (bt_stack_manage), pid 3595 (droid.bluetooth)
+12-19 15:11:08.554  4474  4530 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4530 (bt_stack_manage), pid 4474 (droid.bluetooth)
+12-19 15:14:55.771  5377  5412 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 5412 (bt_stack_manage), pid 5377 (droid.bluetooth)
+12-19 15:18:26.929  5954  5998 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 5998 (bt_stack_manage), pid 5954 (droid.bluetooth)

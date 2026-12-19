@@ -1,0 +1,584 @@
+--------- beginning of main
+12-19 15:22:04.133  6477  6477 I AdapterServiceConfig: init: profile=AvrcpControllerService, enabled=false
+12-19 15:22:04.133  6477  6477 I AdapterServiceConfig: init: profile=BassClientService, enabled=false
+12-19 15:22:04.133  6477  6477 I AdapterServiceConfig: init: profile=BatteryService, enabled=false
+12-19 15:22:04.134  6477  6477 I AdapterServiceConfig: init: profile=CsipSetCoordinatorService, enabled=false
+12-19 15:22:04.134  6477  6477 I AdapterServiceConfig: init: profile=HapClientService, enabled=false
+12-19 15:22:04.134  6477  6477 I AdapterServiceConfig: init: profile=HeadsetService, enabled=true
+12-19 15:22:04.134  6477  6477 I AdapterServiceConfig: init: profile=HeadsetClientService, enabled=false
+12-19 15:22:04.135  6477  6477 I AdapterServiceConfig: init: profile=HearingAidService, enabled=true
+12-19 15:22:04.135  6477  6477 I AdapterServiceConfig: init: profile=HidDeviceService, enabled=true
+12-19 15:22:04.135  6477  6477 I AdapterServiceConfig: init: profile=HidHostService, enabled=true
+12-19 15:22:04.140  6477  6477 I AdapterServiceConfig: init: profile=GattService, enabled=true
+12-19 15:22:04.140  6477  6477 I AdapterServiceConfig: init: profile=LeAudioService, enabled=false
+12-19 15:22:04.141  6477  6477 I AdapterServiceConfig: init: profile=TbsService, enabled=false
+12-19 15:22:04.141  6477  6477 I AdapterServiceConfig: init: profile=BluetoothMapService, enabled=true
+12-19 15:22:04.141  6477  6477 I AdapterServiceConfig: init: profile=MapClientService, enabled=false
+12-19 15:22:04.146  6477  6477 I AdapterServiceConfig: init: profile=McpService, enabled=true
+12-19 15:22:04.147  6477  6477 I AdapterServiceConfig: init: profile=BluetoothOppService, enabled=true
+12-19 15:22:04.147  6477  6477 I AdapterServiceConfig: init: profile=PanService, enabled=true
+12-19 15:22:04.147  6477  6477 I AdapterServiceConfig: init: profile=BluetoothPbapService, enabled=true
+12-19 15:22:04.148  6477  6477 I AdapterServiceConfig: init: profile=PbapClientService, enabled=false
+12-19 15:22:04.163  6477  6477 I AdapterServiceConfig: init: profile=SapService, enabled=false
+12-19 15:22:04.163  6477  6477 I AdapterServiceConfig: init: profile=VolumeControlService, enabled=false
+--------- beginning of kernel
+12-19 15:22:04.258     0     0 I servicemanager: Since 'artd' could not be found, trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+--------- beginning of system
+12-19 15:22:04.288  2563  2815 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 1002. pid: 6477
+12-19 15:22:04.318     0     0 I init    : starting service 'artd'...
+12-19 15:22:04.434  6477  6477 I BluetoothMetricsLogger: setCounterMetricsAlarm()
+12-19 15:22:04.473     0     0 I init    : ... started service 'artd' has pid 6516
+12-19 15:22:04.481     0     0 I init    : Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 132 (/system/bin/servicemanager)
+12-19 15:22:04.490     0     0 I init    : Untracked pid 3106 received signal 1
+12-19 15:22:04.491     0     0 I init    : Untracked pid 3106 did not have an associated service entry and will not be reaped
+12-19 15:22:04.883  6477  6477 D BluetoothAdapterService: onCreate()
+12-19 15:22:05.292  2563  2617 W ServiceManagerCppClient: Waited one second for artd (is service started? Number of threads started in the threadpool: 31. Are binder threads started and available?)
+12-19 15:22:05.312     0     0 I servicemanager: Since 'artd' could not be found, trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-19 15:22:05.331     0     0 I init    : service 'artd' requested start, but it is already running (flags: 134)
+12-19 15:22:05.331     0     0 I init    : Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 132 (/system/bin/servicemanager)
+12-19 15:22:05.373  6516  6516 I artd    : Starting artd
+12-19 15:22:05.378  6477  6477 D AdapterState: make() - Creating AdapterState
+12-19 15:22:05.411  6516  6516 I AidlLazyServiceRegistrar: Registering service artd
+12-19 15:22:05.451     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-19 15:22:05.465  6477  6520 I AdapterState: OFF : entered 
+12-19 15:22:05.469  6477  6520 D AdapterProperties: Setting state to OFF
+12-19 15:22:05.482  6477  6477 D BluetoothKeystoreService: new BluetoothKeystoreService isCommonCriteriaMode: false
+12-19 15:22:05.511  6477  6477 D BluetoothKeystoreService: start
+12-19 15:22:05.536     0     0 I servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+12-19 15:22:05.530  6516  6521 I AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification artd has clients: 1
+12-19 15:22:05.547  2563  2617 I PermissionManager: Removing permission bg.hanzi.learn.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by bg.hanzi.learn.debug
+12-19 15:22:05.551  2563  2617 I PermissionManager: Permission ownership changed. Updating all permissions.
+12-19 15:22:05.561  2563  2617 W PermissionManager: Package com.android.adservices.api is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.adservices APEX instead.
+12-19 15:22:05.565  6477  6477 I droid.bluetooth: [1219/152205.565434:INFO:com_android_bluetooth_btservice_BluetoothKeystore.cpp(97)] classInitNative: succeeds
+12-19 15:22:05.567  6477  6477 D BluetoothKeystoreService: setBluetoothKeystoreService(): set to: com.android.bluetooth.btservice.bluetoothkeystore.BluetoothKeystoreService@c2cf81f
+12-19 15:22:05.633  6477  6477 D BluetoothKeystoreService: loadConfigData
+12-19 15:22:05.658  6477  6477 D BluetoothKeystoreService: getCompareResult: 0
+12-19 15:22:06.018  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.019  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.019  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.019  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.024  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.025  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.026  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.026  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.027  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.031  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.037  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.037  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.038  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:06.418  2563  4485 W system_server: Long monitor contention with owner PackageManager (2617) at void com.android.server.pm.PackageManagerService$PackageManagerInternalImpl.writePermissionSettings(int[], boolean)(PackageManagerService.java:6811) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 864ms
+12-19 15:22:06.425  2563  2580 W system_server: Long monitor contention with owner binder:2563_1A (4485) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 839ms
+12-19 15:22:06.428  2563  2815 W system_server: Long monitor contention with owner binder:2563_1A (4485) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=1 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 724ms
+12-19 15:22:06.445  2563  3751 W system_server: Long monitor contention with owner binder:2563_1A (4485) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=2 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 195ms
+12-19 15:22:06.485  2563  2617 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-19 15:22:06.486  2563  2617 D PackageManager: Clear ephemeral installer activity
+12-19 15:22:06.500  6477  6477 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 1002; state: ENABLED
+12-19 15:22:06.506  2563  3899 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-19 15:22:06.582  6477  6477 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:386 init: init: start restricted = 0 ; common criteria mode = 0, config compare result = 0
+12-19 15:22:06.583  6477  6477 I bt      : bt_common::init_flags: Flags loaded: asha_packet_drop_frequency_threshold=60asha_phy_update_retry_limit=5always_send_services_if_gatt_disc_done=truealways_use_private_gatt_for_debugging=falseasynchronously_start_l2cap_coc=truebtaa_hci=truebta_dm_clear_conn_id_on_client_close=truebtm_dm_flush_discovery_queue_on_search_cancel=falseclassic_discovery_only=falseclear_hidd_interrupt_cid_on_disconnect=truedelay_hidh_cleanup_until_hidh_ready_start=truedevice_iot_config_logging=falsedynamic_avrcp_version_enhancement=truefinite_att_timeout=truegatt_robust_caching_client=truegatt_robust_caching_server=falsegd_core=falsegd_hal_snoop_logger_socket=truegd_hal_snoop_logger_filtering=truegd_l2cap=falsegd_link_policy=falsegd_remote_name_request=falsegd_rust=falsehci_adapter=0hfp_dynamic_version=trueirk_rotation=falseleaudio_targeted_announcement_reconnection_mode=truepass_phy_update_callback=truepbap_pse_dynamic_version_upgrade=falseperiodic_advertising_adi=trueprivate_gatt=truequeue_l2cap_coc_while_encrypting=trueread_encryption_key_size=trueredact_log=truerust_event_loop=truesco_codec_select_lc3=falsesco_codec_timeout_clear=falsesdp_serialization=truesdp_skip_rnr_if_known=truebluetooth_quality_report_callback=trueset_min_encryption=truesubrating=truetrigger_advertising_callbacks_on_first_resume_after_pause=trueuse_unified_connection_manager=falsesdp_return_classic_services_when_le_discovery_fails=truedefault_log_level=4logging_explicit_tag_settings={}
+12-19 15:22:06.589  6477  6477 I bt_osi_allocation_tracker: packages/modules/Bluetooth/system/osi/src/allocation_tracker.cc:60 allocation_tracker_init: canary initialized
+12-19 15:22:06.591  6477  6526 I droid.bluetooth: [1219/152206.591409:INFO:message_loop_thread.cc(184)] Run: message loop starting for thread bt_stack_manager_thread
+12-19 15:22:06.603  6477  6526 I bt_stack_manager: packages/modules/Bluetooth/system/btif/src/stack_manager.cc:277 event_init_stack: is initializing the stack
+12-19 15:22:06.611  6477  6527 I droid.bluetooth: [1219/152206.611394:INFO:message_loop_thread.cc(184)] Run: message loop starting for thread bt_main_thread
+12-19 15:22:06.636  6477  6526 I device_iot_config: packages/modules/Bluetooth/system/device/src/device_iot_config_int.cc:68 device_iot_config_module_init: 
+12-19 15:22:06.637  6477  6526 E droid.bluetooth: [1219/152206.637321:ERROR:config.cc(106)] config_new: unable to open file '/data/misc/bluedroid/bt_remote_dev_info.conf': No such file or directory
+12-19 15:22:06.638  6477  6526 W device_iot_config: packages/modules/Bluetooth/system/device/src/device_iot_config_int.cc:83 device_iot_config_module_init: Unable to load config file: /data/misc/bluedroid/bt_remote_dev_info.conf; using backup.
+12-19 15:22:06.638  6477  6526 E droid.bluetooth: [1219/152206.638279:ERROR:config.cc(106)] config_new: unable to open file '/data/misc/bluedroid/bt_remote_dev_info.bak': No such file or directory
+12-19 15:22:06.638  6477  6526 E device_iot_config: packages/modules/Bluetooth/system/device/src/device_iot_config_int.cc:89 device_iot_config_module_init: Unable to load bak file; creating empty config.
+12-19 15:22:06.639  6477  6526 I device_iot_config: packages/modules/Bluetooth/system/device/src/device_iot_config_int.cc:130 device_iot_config_module_init: Devices loaded 0
+12-19 15:22:06.660  6477  6530 I bt_osi_thread: packages/modules/Bluetooth/system/osi/src/thread.cc:210 run_thread: run_thread: thread id 6530, thread name alarm_default_ca started
+12-19 15:22:06.672  6477  6531 I bt_osi_thread: packages/modules/Bluetooth/system/osi/src/thread.cc:210 run_thread: run_thread: thread id 6531, thread name alarm_dispatcher started
+12-19 15:22:06.674  6477  6526 I bt_core_module: packages/modules/Bluetooth/system/btcore/src/module.cc:86 module_start_up: module_start_up Starting module "gd_shim_module"
+12-19 15:22:06.677  6477  6526 I bt_gd_shim: packages/modules/Bluetooth/system/main/shim/stack.cc:81 StartEverything: StartEverything Starting Gd stack
+12-19 15:22:06.677  6477  6526 I bt_gd_shim: packages/modules/Bluetooth/system/main/shim/stack.cc:160 Start: Start Starting Gd stack
+12-19 15:22:06.686  6477  6526 I BtGdWakelockNative: packages/modules/Bluetooth/system/gd/os/android/wakelock_native.cc:79 Initialize: Initializing native wake locks
+12-19 15:22:06.719  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:06.719  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of BluetoothCounterMetrics
+12-19 15:22:06.725  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of BluetoothCounterMetrics
+12-19 15:22:06.726  6477  6533 I BluetoothCounterMetrics: packages/modules/Bluetooth/system/gd/metrics/counter_metrics.cc:40 Start: Counter metrics initialized
+12-19 15:22:06.726  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started BluetoothCounterMetrics
+12-19 15:22:06.742  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:06.743  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of HciHalHidl
+12-19 15:22:06.743  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:06.763  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hal/snoop_logger.cc:1432 GetBtSnoopMode: btsnoop_mode_empty: 1
+12-19 15:22:06.765  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hal/snoop_logger.cc:520 SnoopLogger: Snoop Logs disabled
+12-19 15:22:06.765  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hal/snoop_logger.cc:334 delete_btsnoop_files: Deleting logs if they exist
+12-19 15:22:06.766  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hal/snoop_logger.cc:340 delete_btsnoop_files: Main log file does not exist at "/data/misc/bluetooth/logs/btsnoop_hci.log.filtered"
+12-19 15:22:06.768  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hal/snoop_logger.cc:348 delete_btsnoop_files: Last log file does not exist at "/data/misc/bluetooth/logs/btsnoop_hci.log.filtered"
+12-19 15:22:06.768  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hal/snoop_logger.cc:334 delete_btsnoop_files: Deleting logs if they exist
+12-19 15:22:06.769  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hal/snoop_logger.cc:340 delete_btsnoop_files: Main log file does not exist at "/data/misc/bluetooth/logs/btsnoop_hci.log"
+12-19 15:22:06.769  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hal/snoop_logger.cc:348 delete_btsnoop_files: Last log file does not exist at "/data/misc/bluetooth/logs/btsnoop_hci.log"
+12-19 15:22:06.769  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of SnoopLogger
+12-19 15:22:06.770  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of SnoopLogger
+12-19 15:22:06.770  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started SnoopLogger
+12-19 15:22:06.770  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:06.771  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of Btaa Module
+12-19 15:22:06.771  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of Btaa Module
+12-19 15:22:06.790     0     0 E servicemanager: VINTF HALs require names in the format type/instance (e.g. some.package.foo.IFoo/default) but got: suspend_control
+12-19 15:22:06.786  6477  6533 E btaa    : packages/modules/Bluetooth/system/gd/btaa/android/activity_attribution.cc:107 impl: No suspend control service available.
+12-19 15:22:06.786  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started Btaa Module
+12-19 15:22:06.786  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of HciHalHidl
+12-19 15:22:06.831     0     0 I servicemanager: Found android.hardware.bluetooth.IBluetoothHci/default in device VINTF manifest.
+12-19 15:22:06.847  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hal/hci_hal_android_hidl.cc:417 start_aidl: Using the AIDL interface
+12-19 15:22:06.890   355   355 I android.hardware.bluetooth.service.default: initialize
+12-19 15:22:06.895   355   355 I android.hardware.bluetooth.service.default: opening hci interface 0
+12-19 15:22:06.914   355   355 E android.hardware.bluetooth.service.default: unable to open /dev/rfkill: Permission denied
+12-19 15:22:06.914   355   355 E android.hardware.bluetooth.service.default: rfkill unavailable
+12-19 15:22:06.914   355   355 I android.hardware.bluetooth.service.default: waiting for hci interface 0
+12-19 15:22:06.923   355   355 I android.hardware.bluetooth.service.default: hci interface 0 found
+12-19 15:22:06.926   355   355 I android.hardware.bluetooth.service.default: hci interface 0 ready
+12-19 15:22:06.949   355   355 I android.hardware.bluetooth.service.default: HCI Reset successful
+12-19 15:22:06.951   355   355 I android.hardware.bluetooth.service.default: initialization complete
+12-19 15:22:06.984  2563  2617 I ActivityManager: Force stopping bg.hanzi.learn.debug appid=10141 user=0: pkg removed
+12-19 15:22:07.046  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started HciHalHidl
+12-19 15:22:07.046  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:07.046  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of Hci Layer
+12-19 15:22:07.047  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:07.047  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of Storage Module
+12-19 15:22:07.047  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of Storage Module
+12-19 15:22:07.057  2563  3751 W system_server: Long monitor contention with owner ActivityManager (2594) at void com.android.server.appop.HistoricalRegistry.clearHistory(int, java.lang.String)(HistoricalRegistry.java:659) waiters=1 in com.android.server.appop.AppOpsService$PackageVerificationResult com.android.server.appop.AppOpsService.verifyAndGetBypass(int, java.lang.String, java.lang.String, java.lang.String, boolean) for 434ms
+12-19 15:22:07.059  2563  2580 W system_server: Long monitor contention with owner ActivityManager (2594) at void com.android.server.appop.HistoricalRegistry.clearHistory(int, java.lang.String)(HistoricalRegistry.java:659) waiters=0 in com.android.server.appop.AppOpsService$PackageVerificationResult com.android.server.appop.AppOpsService.verifyAndGetBypass(int, java.lang.String, java.lang.String, java.lang.String, boolean) for 520ms
+12-19 15:22:07.089  2563  2580 W Looper  : Slow dispatch took 1504ms android.fg h=android.os.Handler c=<recycled PooledLambda@a489be> m=0
+12-19 15:22:07.091  2563  2580 W Looper  : Slow delivery took 1495ms android.fg h=android.os.Handler c=<recycled PooledLambda@ade1474> m=0
+12-19 15:22:07.145  2563  2582 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 15:22:07.204  6477  6533 I droid.bluetooth: [1219/152207.204429:INFO:btif_keystore.cc(61)] ConvertEncryptOrDecryptKeyIfNeeded callback isn't ready.
+12-19 15:22:07.205  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started Storage Module
+12-19 15:22:07.205  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of Hci Layer
+12-19 15:22:07.214  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started Hci Layer
+12-19 15:22:07.215  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:07.215  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of shim::Dumpsys
+12-19 15:22:07.215  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of shim::Dumpsys
+12-19 15:22:07.255  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started shim::Dumpsys
+12-19 15:22:07.259  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:07.260  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of Vendor Specific Event Manager
+12-19 15:22:07.261  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:07.262  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of Controller
+12-19 15:22:07.263  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:07.264  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of Sysprops Module
+12-19 15:22:07.265  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of Sysprops Module
+12-19 15:22:07.265  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started Sysprops Module
+12-19 15:22:07.266  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of Controller
+12-19 15:22:07.351  2563  2582 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 15:22:07.466  4395  4395 W FuseDaemon: Long monitor contention with owner binder:4395_2 (4409) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 193ms
+12-19 15:22:07.477  2563  2582 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 15:22:07.485  2563  2580 W Looper  : Slow dispatch took 206ms android.fg h=android.os.Handler c=<recycled PooledLambda@bc81913> m=0
+12-19 15:22:07.562  2563  2582 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 15:22:07.595  2563  2582 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 15:22:07.617  2563  2582 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 15:22:07.627  2563  2582 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 15:22:07.638  2563  2582 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 15:22:07.655  2563  2582 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 15:22:07.702  2563  2580 W Looper  : Slow dispatch took 192ms android.fg h=android.os.Handler c=<recycled PooledLambda@a489be> m=0
+12-19 15:22:07.779  2563  2582 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 15:22:07.911  2563  2815 W system_server: Long monitor contention with owner PackageManager (2617) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=0 in int com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 990ms
+12-19 15:22:07.914  2563  2583 W system_server: Long monitor contention with owner PackageManager (2617) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=1 in void com.android.server.am.ActivityManagerService.trimApplications(boolean, int) for 753ms
+12-19 15:22:07.929  2563  2594 W system_server: Long monitor contention with owner PackageManager (2617) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=2 in boolean com.android.server.am.BroadcastQueueModernImpl.lambda$new$0(android.os.Message) for 627ms
+12-19 15:22:08.061  2563  3899 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-19 15:22:08.063  2563  2580 W Looper  : Slow dispatch took 306ms android.fg h=android.os.Handler c=<recycled PooledLambda@94dcf6b> m=0
+12-19 15:22:08.248     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-19 15:22:08.345  2773  2849 W Looper  : Slow dispatch took 1425ms SysUiBg h=android.os.Handler c=android.telephony.TelephonyCallback$IPhoneStateListenerStub$$ExternalSyntheticLambda56@c80dfa6 m=0
+12-19 15:22:08.349  2773  2773 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-19 15:22:08.398  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started Controller
+12-19 15:22:08.399  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of Vendor Specific Event Manager
+12-19 15:22:08.403  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started Vendor Specific Event Manager
+12-19 15:22:08.408  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:08.409  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of AclSchedulerModule
+12-19 15:22:08.413  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of AclSchedulerModule
+12-19 15:22:08.426  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started AclSchedulerModule
+12-19 15:22:08.447  2563  2580 W Looper  : Slow dispatch took 328ms android.fg h=android.os.Handler c=<recycled PooledLambda@97c7000> m=0
+12-19 15:22:08.469  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:08.471  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of Acl Manager
+12-19 15:22:08.511  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of Acl Manager
+12-19 15:22:08.595  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started Acl Manager
+12-19 15:22:08.604  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:08.605  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of Le Advertising Manager
+12-19 15:22:08.616  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of Le Advertising Manager
+12-19 15:22:08.617  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_advertising_manager.cc:177 get_tx_path_loss_compensation: Tx path loss compensation: 0
+12-19 15:22:08.637  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started Le Advertising Manager
+12-19 15:22:08.638  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:08.639  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hci/msft.cc:305 MsftExtensionManager: MsftExtensionManager()
+12-19 15:22:08.653  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of Microsoft Extension Manager
+12-19 15:22:08.655  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of Microsoft Extension Manager
+12-19 15:22:08.660  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hci/msft.cc:51 start: MsftExtensionManager start()
+12-19 15:22:08.661  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hci/msft.cc:63 start: MSFT extension is not supported.
+12-19 15:22:08.661  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started Microsoft Extension Manager
+12-19 15:22:08.662  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:08.663  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of Le Scanning Manager
+12-19 15:22:08.663  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of Le Scanning Manager
+12-19 15:22:08.706  6477  6532 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1485 on_apcf_read_extended_features_complete: set is_ad_type_filter_supported_ to 1 & is_transport_discovery_data_filter_supported_ to 0
+12-19 15:22:08.710  6477  6533 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:304 get_rx_path_loss_compensation: Rx path loss compensation: 0
+12-19 15:22:08.711  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started Le Scanning Manager
+12-19 15:22:08.720  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:85 Start: Constructing next module
+12-19 15:22:08.721  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:89 Start: Starting dependencies of Distance Measurement Manager
+12-19 15:22:08.722  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:93 Start: Finished starting dependencies and calling Start() of Distance Measurement Manager
+12-19 15:22:08.725  6477  6533 I BtGdModule: packages/modules/Bluetooth/system/gd/module.cc:99 Start: Started Distance Measurement Manager
+12-19 15:22:08.731  6477  6526 I bluetooth: packages/modules/Bluetooth/system/gd/stack_manager.cc:52 StartUp: init_status == 0
+12-19 15:22:08.733  6477  6526 I bluetooth: packages/modules/Bluetooth/system/gd/stack_manager.cc:59 StartUp: init complete
+12-19 15:22:08.733  6477  6526 I bt_gd_shim: packages/modules/Bluetooth/system/main/shim/stack.cc:168 Start: Start Successfully toggled Gd stack
+12-19 15:22:08.923  5845  5845 D CarrierSvcBindHelper: onPackageRemoved: bg.hanzi.learn.debug
+12-19 15:22:08.942  5845  5845 D CarrierSvcBindHelper: No carrier app for: 0
+12-19 15:22:08.984  2563  2580 W Looper  : Slow dispatch took 414ms android.fg h=android.os.Handler c=<recycled PooledLambda@a4856db> m=0
+12-19 15:22:09.106  2563  2617 W system_server: Long monitor contention with owner ActivityManager (2594) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=0 in int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle) for 1.083s
+12-19 15:22:09.181  6477  6526 I bt_shim_scanner: packages/modules/Bluetooth/system/main/shim/le_scanning_manager.cc:144 Init: init BleScannerInterfaceImpl
+12-19 15:22:09.190  6477  6526 I bt_core_module: packages/modules/Bluetooth/system/btcore/src/module.cc:91 module_start_up: module_start_up Started module "gd_shim_module"
+12-19 15:22:09.257  6477  6526 I bt_btif_core: packages/modules/Bluetooth/system/btif/src/btif_core.cc:228 btif_init_bluetooth: btif_init_bluetooth entered
+12-19 15:22:09.265  6477  6545 I droid.bluetooth: [1219/152209.259731:INFO:message_loop_thread.cc(184)] Run: message loop starting for thread bt_jni_thread
+12-19 15:22:09.268  6477  6526 I bt_btif_core: packages/modules/Bluetooth/system/btif/src/btif_core.cc:232 btif_init_bluetooth: btif_init_bluetooth finished
+12-19 15:22:09.295  2563  3324 W system_server: Long monitor contention with owner PackageManagerBg (2614) at void com.android.server.pm.permission.PermissionManagerServiceImpl.lambda$writeLegacyPermissionStateTEMP$16(int[], com.android.server.pm.PackageSetting)(PermissionManagerServiceImpl.java:4638) waiters=1 in int com.android.server.pm.permission.PermissionManagerServiceImpl.checkPermissionInternal(com.android.server.pm.pkg.AndroidPackage, boolean, java.lang.String, int) for 129ms
+12-19 15:22:09.304  2563  2815 W system_server: Long monitor contention with owner PackageManagerBg (2614) at void com.android.server.pm.permission.PermissionManagerServiceImpl.lambda$writeLegacyPermissionStateTEMP$16(int[], com.android.server.pm.PackageSetting)(PermissionManagerServiceImpl.java:4638) waiters=0 in int com.android.server.pm.permission.PermissionManagerServiceImpl.checkPermissionInternal(com.android.server.pm.pkg.AndroidPackage, boolean, java.lang.String, int) for 154ms
+12-19 15:22:09.315  2563  2580 W Looper  : Slow dispatch took 241ms android.fg h=android.os.Handler c=<recycled PooledLambda@d21f0c7> m=0
+12-19 15:22:09.442  6477  6526 W bt_device_interop: packages/modules/Bluetooth/system/device/src/interop.cc:1676 interop_database_save_allowlisted_media_players_list: found feature - INTEROP_BROWSE_PLAYER_ALLOW_LIST
+12-19 15:22:09.448  6477  6526 I bt_stack_config: packages/modules/Bluetooth/system/main/stack_config.cc:72 init: init attempt to load stack conf from /apex/com.android.btservices/etc/bluetooth/bt_stack.conf
+12-19 15:22:09.450  6477  6526 I bt_stack_manager: packages/modules/Bluetooth/system/btif/src/stack_manager.cc:285 event_init_stack: finished
+12-19 15:22:09.451  6477  6477 I bt_osi_wakelock: packages/modules/Bluetooth/system/osi/src/wakelock.cc:99 wakelock_set_os_callouts: wakelock_set_os_callouts set to non-native
+12-19 15:22:09.457  6477  6477 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = socket
+12-19 15:22:09.460  6477  6527 E bt_btif_storage: packages/modules/Bluetooth/system/btif/src/btif_storage.cc:622 btif_storage_get_adapter_property: btif_storage_get_adapter_property: Controller not ready! Unable to return Bluetooth Address
+12-19 15:22:09.465  6477  6545 E BluetoothServiceJni: adapter_properties_callback: Status 1 is incorrect
+12-19 15:22:09.486  6477  6477 D BluetoothKeystoreService: initJni()
+12-19 15:22:09.506  6477  6477 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = bluetooth_keystore
+12-19 15:22:09.509  6477  6477 I droid.bluetooth: [1219/152209.509112:INFO:com_android_bluetooth_BluetoothQualityReport.cpp(88)] classInitNative: succeeds
+12-19 15:22:09.510  6477  6477 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = bqr
+12-19 15:22:09.511  6477  6477 I bluetooth: packages/modules/Bluetooth/system/btif/src/btif_bqr.cc:739 init: BluetoothQualityReportInterfaceImpl 
+12-19 15:22:09.514  6477  6477 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = sdp
+12-19 15:22:09.553  2563  2580 W Looper  : Slow dispatch took 204ms android.fg h=android.os.Handler c=<recycled PooledLambda@79d27d3> m=0
+12-19 15:22:09.636  2563  2594 W system_server: Long monitor contention with owner PackageManagerBg (2614) at void com.android.server.pm.PackageManagerService.forEachPackageSetting(java.util.function.Consumer)(PackageManagerService.java:7131) waiters=0 in void com.android.server.pm.PackageManagerService$PackageManagerInternalImpl.notifyPackageUse(java.lang.String, int) for 385ms
+12-19 15:22:09.662  4395  4395 W MediaProvider: WorkProfileOwnerApps cache is empty
+12-19 15:22:09.698  2563  2580 W Looper  : Slow dispatch took 103ms android.fg h=android.os.Handler c=<recycled PooledLambda@869b241> m=0
+12-19 15:22:09.768  2563  2594 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done creating new process record
+12-19 15:22:09.769  2563  2594 W ActivityManager: Slow operation: 52ms so far, now at startProcess: stepping in to startProcess
+12-19 15:22:09.789  2563  2594 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10073; state: DISABLED
+12-19 15:22:09.790  2563  2594 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10073; state: DISABLED
+12-19 15:22:09.791  2563  2594 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10073; state: DISABLED
+12-19 15:22:09.794  2563  2594 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10073; state: ENABLED
+12-19 15:22:09.814  2563  2595 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10073; state: ENABLED
+12-19 15:22:09.823  2563  2594 W ActivityManager: Slow operation: 98ms so far, now at startProcess: done starting proc!
+12-19 15:22:09.849  2563  2617 W system_server: Long monitor contention with owner ActivityManager (2594) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:559) waiters=0 in int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle) for 625ms
+12-19 15:22:09.873  2563  2580 W Looper  : Slow dispatch took 162ms android.fg h=android.os.Handler c=<recycled PooledLambda@edd5872> m=0
+12-19 15:22:09.971  2467  2467 D Zygote  : Forked child process 6548
+12-19 15:22:09.993  2563  3542 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 1002; state: ENABLED
+12-19 15:22:10.012  2563  2595 W ActivityManager: Slow operation: 243ms so far, now at startProcess: returned from zygote!
+12-19 15:22:10.019  6477  6545 D AdapterProperties: Name is: Android SDK built for x86_64
+12-19 15:22:10.019  6477  6545 I bluetooth: packages/modules/Bluetooth/system/gd/storage/config_cache.cc:289 ConvertEncryptOrDecryptKeyIfNeeded: ConvertEncryptOrDecryptKeyIfNeeded
+12-19 15:22:10.065  2563  2595 W ActivityManager: Slow operation: 290ms so far, now at startProcess: done updating battery stats
+12-19 15:22:10.070  2563  2595 W ActivityManager: Slow operation: 300ms so far, now at startProcess: building log message
+12-19 15:22:10.071  2563  2595 I ActivityManager: Start proc 6548:com.android.documentsui/u0a73 for broadcast {com.android.documentsui/com.android.documentsui.PackageReceiver}
+12-19 15:22:10.073  2563  2595 W ActivityManager: Slow operation: 304ms so far, now at startProcess: starting to update pids map
+12-19 15:22:10.103  2563  2595 W ActivityManager: Slow operation: 334ms so far, now at startProcess: done updating pids map
+12-19 15:22:10.113  2563  2594 I ActivityManager: Force stopping bg.hanzi.learn.debug.test appid=10142 user=-1: deletePackageX
+12-19 15:22:10.117  6477  6477 I BluetoothAdapterService: loadLeAudioAllowDevices
+12-19 15:22:10.118  6477  6477 I BluetoothAdapterService: LE Audio allow list is disabled.
+12-19 15:22:10.115  2563  2594 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-19 15:22:10.134  2563  2594 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-19 15:22:10.150  4961  4961 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10133; state: ENABLED
+12-19 15:22:10.163  2773  2773 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-19 15:22:10.258  2563  2580 W Looper  : Slow dispatch took 268ms android.fg h=android.os.Handler c=<recycled PooledLambda@bf52b9a> m=0
+12-19 15:22:10.285  2563  2581 D DisplayManagerService: Drop pending events for gone uid 10142
+12-19 15:22:10.288  2563  2594 I ActivityManager: Killing 4739:bg.hanzi.learn.debug.test/u0a142 (adj 900): stop bg.hanzi.learn.debug.test due to deletePackageX
+12-19 15:22:10.389  2563  2617 W PermissionManager: Package com.android.adservices.api is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.adservices APEX instead.
+12-19 15:22:10.500     0     0 I binder  : undelivered transaction 315730, process died.
+12-19 15:22:10.498  2467  2467 I Zygote  : Process 4739 exited due to signal 9 (Killed)
+12-19 15:22:10.503  6548  6548 I oid.documentsui: Using CollectorTypeCC GC.
+12-19 15:22:10.538   390   390 E BpTransactionCompletedListener: Failed to transact (-32)
+12-19 15:22:10.623  2563  2594 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-19 15:22:10.627  6548  6548 W oid.documentsui: Unexpected CPU variant for x86: x86_64.
+12-19 15:22:10.627  6548  6548 W oid.documentsui: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-19 15:22:10.646  2563  2594 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-19 15:22:10.683  6477  6477 D BluetoothDatabase: start()
+12-19 15:22:10.694  6548  6548 E oid.documentsui: Not starting debugger since process cannot load the jdwp agent.
+12-19 15:22:11.407  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.413  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.414  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.415  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.420  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.421  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.422  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.422  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.423  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.423  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.429  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.431  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.433  2563  2617 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+12-19 15:22:11.607  2563  2580 W system_server: Long monitor contention with owner PackageManager (2617) at void com.android.server.pm.PackageManagerService$PackageManagerInternalImpl.writePermissionSettings(int[], boolean)(PackageManagerService.java:6811) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.335s
+12-19 15:22:11.630  2563  4485 W system_server: Long monitor contention with owner android.fg (2580) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 1.345s
+12-19 15:22:12.041  2563  2572 I system_server: Background concurrent copying GC freed 380127(16MB) AllocSpace objects, 26(552KB) LOS objects, 50% free, 18MB/36MB, paused 2.862ms,480us total 5.525s
+12-19 15:22:12.074  2563  4485 W system_server: Long monitor contention with owner PackageManager (2617) at void com.android.server.pm.permission.LegacyPermissionSettings.writePermissionTrees(com.android.modules.utils.TypedXmlSerializer)(LegacyPermissionSettings.java:150) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 440ms
+12-19 15:22:12.083  2563  2581 W Looper  : Slow dispatch took 1941ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@927ac00 m=0
+12-19 15:22:12.091  2563  2581 W Looper  : Slow delivery took 1669ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=32
+12-19 15:22:12.121  2563  2580 W system_server: Long monitor contention with owner binder:2563_1A (4485) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=6 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 484ms
+12-19 15:22:12.125  2563  2577 W system_server: Long monitor contention with owner binder:2563_1A (4485) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=7 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 148ms
+12-19 15:22:12.134  2563  3541 W system_server: Long monitor contention with owner ActivityManager (2594) at void com.android.server.am.ActivityManagerService$MainHandler.handleMessage(android.os.Message)(ActivityManagerService.java:1874) waiters=2 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiverWithFeature(android.app.IApplicationThread, java.lang.String, java.lang.String, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 1.397s
+12-19 15:22:12.142  2563  4469 W system_server: Long monitor contention with owner ActivityManager (2594) at void com.android.server.am.ActivityManagerService$MainHandler.handleMessage(android.os.Message)(ActivityManagerService.java:1874) waiters=3 in void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long) for 1.313s
+12-19 15:22:12.172  2563  4469 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10073; state: DISABLED
+12-19 15:22:12.174  2563  4469 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10073; state: DISABLED
+12-19 15:22:12.178  2563  2617 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-19 15:22:12.188  2563  2617 D PackageManager: Clear ephemeral installer activity
+12-19 15:22:12.205  2563  4469 W ActivityManager: Slow operation: 54ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-19 15:22:12.206  2563  4469 W ActivityManager: Slow operation: 54ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-19 15:22:12.245  2563  2583 W ActivityManager: setHasOverlayUi called on unknown pid: 4739
+12-19 15:22:12.255  2563  2581 W Looper  : Slow dispatch took 155ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@927ac00 m=0
+12-19 15:22:12.259  2563  3324 V ActivityManager: Got obituary of 4739:bg.hanzi.learn.debug.test
+12-19 15:22:12.271  2563  2755 W Looper  : Slow dispatch took 2425ms android.perm h=android.os.Handler c=<recycled PooledLambda@c43d5a9> m=0
+12-19 15:22:12.276  6477  6477 D BluetoothDatabase: Load Database
+12-19 15:22:12.287  6477  6477 I BluetoothAdapterService: Phone policy enabled
+12-19 15:22:12.310  6548  6548 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10073; state: ENABLED
+12-19 15:22:12.314  6548  6548 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10073; state: ENABLED
+12-19 15:22:12.355  2563  2636 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10073; state: ENABLED
+12-19 15:22:12.356  2563  3541 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10073; state: ENABLED
+12-19 15:22:12.363  2563  2580 W Looper  : Slow dispatch took 2092ms android.fg h=android.os.Handler c=<recycled PooledLambda@77772d1> m=0
+12-19 15:22:12.380  6548  6548 D CompatibilityChangeReporter: Compat change id reported: 3400644; UID 10073; state: ENABLED
+12-19 15:22:12.429  2563  3899 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-19 15:22:12.558  6548  6548 D nativeloader: Configuring clns-shared-6 for other apk /system/priv-app/DocumentsUI/DocumentsUI.apk. target_sdk_version=34, uses_libraries=, library_path=/system/priv-app/DocumentsUI/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.documentsui:/system/priv-app/DocumentsUI:/system/lib64:/system_ext/lib64
+12-19 15:22:12.561  6477  6477 D ActiveDeviceManager: start()
+12-19 15:22:12.766  6548  6548 V GraphicsEnvironment: Currently set values for:
+12-19 15:22:12.767  6548  6548 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-19 15:22:12.767  6548  6548 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-19 15:22:12.775  6548  6548 V GraphicsEnvironment: ANGLE GameManagerService for com.android.documentsui: false
+12-19 15:22:12.776  6548  6548 V GraphicsEnvironment: com.android.documentsui is not listed in per-application setting
+12-19 15:22:12.777  6548  6548 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-19 15:22:12.862  2563  2617 I ActivityManager: Force stopping bg.hanzi.learn.debug.test appid=10142 user=0: pkg removed
+12-19 15:22:13.153  2563  2581 W Looper  : Drained
+12-19 15:22:13.185  2563  3324 W system_server: Long monitor contention with owner ActivityManager (2594) at void com.android.server.appop.HistoricalRegistry.clearHistory(int, java.lang.String)(HistoricalRegistry.java:659) waiters=1 in com.android.server.appop.AppOpsService$PackageVerificationResult com.android.server.appop.AppOpsService.verifyAndGetBypass(int, java.lang.String, java.lang.String, java.lang.String, boolean) for 580ms
+12-19 15:22:13.192  2563  2580 W system_server: Long monitor contention with owner ActivityManager (2594) at void com.android.server.appop.HistoricalRegistry.clearHistory(int, java.lang.String)(HistoricalRegistry.java:659) waiters=2 in com.android.server.appop.AppOpsService$PackageVerificationResult com.android.server.appop.AppOpsService.verifyAndGetBypass(int, java.lang.String, java.lang.String, java.lang.String, boolean) for 520ms
+12-19 15:22:13.204  2563  4469 W system_server: Long monitor contention with owner ActivityManager (2594) at void com.android.server.appop.HistoricalRegistry.clearHistory(int, java.lang.String)(HistoricalRegistry.java:659) waiters=0 in java.util.List com.android.server.appop.AppOpsService.getPackagesForOps(int[]) for 667ms
+12-19 15:22:13.236  2563  2583 W system_server: Long monitor contention with owner PackageManager (2617) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=0 in void com.android.server.am.ActivityManagerService.trimApplications(boolean, int) for 344ms
+12-19 15:22:13.249  2563  2643 D ActivityManager: freezing 3177 com.android.settings
+12-19 15:22:13.270  2563  2643 D ActivityManager: freezing 3427 com.android.keychain
+12-19 15:22:13.298  2563  2580 W Looper  : Slow dispatch took 835ms android.fg h=android.os.Handler c=<recycled PooledLambda@1f5874b> m=0
+12-19 15:22:13.365  6548  6548 D CompatibilityChangeReporter: Compat change id reported: 205919743; UID 10073; state: ENABLED
+12-19 15:22:13.413  5845  5845 D CarrierSvcBindHelper: onPackageRemoved: bg.hanzi.learn.debug.test
+12-19 15:22:13.431  5845  5845 D CarrierSvcBindHelper: No carrier app for: 0
+12-19 15:22:13.555  2563  2580 W Looper  : Slow dispatch took 257ms android.fg h=android.os.Handler c=<recycled PooledLambda@c934369> m=0
+12-19 15:22:13.618  2563  2815 W system_server: Long monitor contention with owner ActivityManager (2594) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=0 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiverWithFeature(android.app.IApplicationThread, java.lang.String, java.lang.String, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 131ms
+12-19 15:22:13.626  2563  2815 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10073; state: ENABLED
+12-19 15:22:13.650  6548  6548 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10073; state: ENABLED
+12-19 15:22:13.734  4961  4961 W System  : ClassLoader referenced unknown path: 
+12-19 15:22:13.777  4961  4961 D nativeloader: Configuring clns-shared-8 for other apk . target_sdk_version=34, uses_libraries=, library_path=/apex/com.android.permission/priv-app/PermissionController@UE1A.230829.036.A1/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.android.permissioncontroller:/apex/com.android.permission/priv-app/PermissionController@UE1A.230829.036.A1:/system/lib64:/system_ext/lib64
+12-19 15:22:13.743  2563  2580 W Looper  : Slow dispatch took 188ms android.fg h=android.os.Handler c=<recycled PooledLambda@e816410> m=0
+12-19 15:22:13.867  6477  6562 D ActiveDeviceManager: onAudioDevicesAdded
+12-19 15:22:13.993     0     0 I servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-19 15:22:14.015     0     0 I servicemanager: Unregistering artd
+12-19 15:22:14.015     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-19 15:22:13.874  6477  6562 D ActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 2
+12-19 15:22:13.917  6477  6562 D ActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 18
+12-19 15:22:13.918  6477  6562 D ActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 15
+12-19 15:22:13.918  6477  6562 D ActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 18
+12-19 15:22:13.918  6477  6562 D ActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 25
+12-19 15:22:13.919  6477  6562 D ActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 16
+12-19 15:22:13.947  6477  6477 I droid.bluetooth: [1219/152213.946721:INFO:com_android_bluetooth_btservice_ActivityAttribution.cpp(96)] classInitNative: succeeds
+12-19 15:22:13.966  6477  6477 D BluetoothAdapterService: setAdapterService() - trying to set service to com.android.bluetooth.btservice.AdapterService@d27990d
+12-19 15:22:13.991  6516  6521 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-19 15:22:13.991  6516  6521 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+12-19 15:22:14.024  6516  6521 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+12-19 15:22:14.103  6548  6548 E StrictMode: Tried to access the API:LayoutInflater which needs to have proper configuration from a non-UI Context:com.android.documentsui.DocumentsApplication@d0a88e0 The API:LayoutInflater needs a proper configuration. Use UI contexts such as an activity or a context created via createWindowContext(Display, int, Bundle) or  createConfigurationContext(Configuration) with a proper configuration.
+12-19 15:22:14.103  6548  6548 E StrictMode: java.lang.IllegalAccessException: Tried to access the API:LayoutInflater which needs to have proper configuration from a non-UI Context:com.android.documentsui.DocumentsApplication@d0a88e0
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.os.StrictMode.assertConfigurationContext(StrictMode.java:2332)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.view.LayoutInflater.<init>(LayoutInflater.java:260)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at com.android.internal.policy.PhoneLayoutInflater.<init>(PhoneLayoutInflater.java:44)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.app.SystemServiceRegistry$33.createService(SystemServiceRegistry.java:560)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.app.SystemServiceRegistry$33.createService(SystemServiceRegistry.java:557)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.view.LayoutInflater.from(LayoutInflater.java:288)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at com.android.documentsui.DragShadowBuilder.<init>(DragShadowBuilder.java:49)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager$RuntimeDragAndDropManager.<init>(DragAndDropManager.java:195)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager$RuntimeDragAndDropManager.<init>(DragAndDropManager.java:0)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager.create(DragAndDropManager.java:163)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at com.android.documentsui.DocumentsApplication.onCreate(DocumentsApplication.java:147)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1316)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6998)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.os.Looper.loop(Looper.java:294)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-19 15:22:14.103  6548  6548 E StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-19 15:22:14.136  6477  6563 W droid.bluetooth: Long monitor contention with owner main (6477) at int android.media.AudioManager.updateAudioPortCache(java.util.ArrayList, java.util.ArrayList, java.util.ArrayList)(AudioManager.java:7348) waiters=0 in int android.media.AudioManager.updateAudioPortCache(java.util.ArrayList, java.util.ArrayList, java.util.ArrayList) for 1.049s
+12-19 15:22:14.168     0     0 I init    : Service 'artd' (pid 6516) exited with status 0 oneshot service took 9.825000 seconds in background
+12-19 15:22:14.169     0     0 I init    : Sending signal 9 to service 'artd' (pid 6516) process group...
+12-19 15:22:14.180     0     0 I libprocessgroup: Successfully killed process cgroup uid 1082 pid 6516 in 11ms
+12-19 15:22:14.187  2563  2580 W Looper  : Slow dispatch took 404ms android.fg h=android.os.Handler c=<recycled PooledLambda@1539cbd> m=0
+12-19 15:22:14.269  6548  6548 E StrictMode: Tried to access the API:ViewConfiguration which needs to have proper configuration from a non-UI Context:com.android.documentsui.DocumentsApplication@d0a88e0 The API:ViewConfiguration needs a proper configuration. Use UI contexts such as an activity or a context created via createWindowContext(Display, int, Bundle) or  createConfigurationContext(Configuration) with a proper configuration.
+12-19 15:22:14.269  6548  6548 E StrictMode: java.lang.IllegalAccessException: Tried to access the API:ViewConfiguration which needs to have proper configuration from a non-UI Context:com.android.documentsui.DocumentsApplication@d0a88e0
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.os.StrictMode.assertConfigurationContext(StrictMode.java:2332)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.ViewConfiguration.get(ViewConfiguration.java:568)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.View.<init>(View.java:5493)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.View.<init>(View.java:5638)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.ViewGroup.<init>(ViewGroup.java:704)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.widget.LinearLayout.<init>(LinearLayout.java:254)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.widget.LinearLayout.<init>(LinearLayout.java:250)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.widget.LinearLayout.<init>(LinearLayout.java:246)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createView(LayoutInflater.java:866)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createView(LayoutInflater.java:788)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at com.android.internal.policy.PhoneLayoutInflater.onCreateView(PhoneLayoutInflater.java:58)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.LayoutInflater.onCreateView(LayoutInflater.java:942)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.LayoutInflater.onCreateView(LayoutInflater.java:962)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:1016)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:973)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:667)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:538)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:485)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at com.android.documentsui.DragShadowBuilder.<init>(DragShadowBuilder.java:49)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager$RuntimeDragAndDropManager.<init>(DragAndDropManager.java:195)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager$RuntimeDragAndDropManager.<init>(DragAndDropManager.java:0)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager.create(DragAndDropManager.java:163)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at com.android.documentsui.DocumentsApplication.onCreate(DocumentsApplication.java:147)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1316)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6998)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.os.Looper.loop(Looper.java:294)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-19 15:22:14.269  6548  6548 E StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-19 15:22:14.303  2563  2580 W Looper  : Slow dispatch took 116ms android.fg h=android.os.Handler c=<recycled PooledLambda@685c580> m=0
+12-19 15:22:14.499  6548  6548 E StrictMode: Tried to access the API:ViewConfiguration which needs to have proper configuration from a non-UI Context:com.android.documentsui.DocumentsApplication@d0a88e0 The API:ViewConfiguration needs a proper configuration. Use UI contexts such as an activity or a context created via createWindowContext(Display, int, Bundle) or  createConfigurationContext(Configuration) with a proper configuration.
+12-19 15:22:14.499  6548  6548 E StrictMode: java.lang.IllegalAccessException: Tried to access the API:ViewConfiguration which needs to have proper configuration from a non-UI Context:com.android.documentsui.DocumentsApplication@d0a88e0
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.os.StrictMode.assertConfigurationContext(StrictMode.java:2332)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.ViewConfiguration.get(ViewConfiguration.java:568)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.View.<init>(View.java:5493)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.View.<init>(View.java:5638)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.ViewGroup.<init>(ViewGroup.java:704)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.widget.LinearLayout.<init>(LinearLayout.java:254)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.widget.LinearLayout.<init>(LinearLayout.java:250)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.widget.LinearLayout.<init>(LinearLayout.java:246)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createView(LayoutInflater.java:866)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createView(LayoutInflater.java:788)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at com.android.internal.policy.PhoneLayoutInflater.onCreateView(PhoneLayoutInflater.java:58)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.LayoutInflater.onCreateView(LayoutInflater.java:942)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.LayoutInflater.onCreateView(LayoutInflater.java:962)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:1016)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:973)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.LayoutInflater.rInflate(LayoutInflater.java:1135)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.LayoutInflater.rInflateChildren(LayoutInflater.java:1096)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:694)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:538)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:485)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at com.android.documentsui.DragShadowBuilder.<init>(DragShadowBuilder.java:49)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager$RuntimeDragAndDropManager.<init>(DragAndDropManager.java:195)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager$RuntimeDragAndDropManager.<init>(DragAndDropManager.java:0)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager.create(DragAndDropManager.java:163)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at com.android.documentsui.DocumentsApplication.onCreate(DocumentsApplication.java:147)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1316)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6998)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.os.Looper.loop(Looper.java:294)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-19 15:22:14.499  6548  6548 E StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-19 15:22:14.532  6548  6548 E StrictMode: Tried to access the API:ViewConfiguration which needs to have proper configuration from a non-UI Context:com.android.documentsui.DocumentsApplication@d0a88e0 The API:ViewConfiguration needs a proper configuration. Use UI contexts such as an activity or a context created via createWindowContext(Display, int, Bundle) or  createConfigurationContext(Configuration) with a proper configuration.
+12-19 15:22:14.532  6548  6548 E StrictMode: java.lang.IllegalAccessException: Tried to access the API:ViewConfiguration which needs to have proper configuration from a non-UI Context:com.android.documentsui.DocumentsApplication@d0a88e0
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.os.StrictMode.assertConfigurationContext(StrictMode.java:2332)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.ViewConfiguration.get(ViewConfiguration.java:568)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.View.<init>(View.java:5493)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.View.<init>(View.java:5638)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.widget.ImageView.<init>(ImageView.java:196)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.widget.ImageView.<init>(ImageView.java:191)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.widget.ImageView.<init>(ImageView.java:187)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at com.android.documentsui.DropBadgeView.<init>(DropBadgeView.java:40)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createView(LayoutInflater.java:866)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:1018)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.LayoutInflater.parseInclude(LayoutInflater.java:1245)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.LayoutInflater.rInflate(LayoutInflater.java:1131)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.LayoutInflater.rInflateChildren(LayoutInflater.java:1096)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.LayoutInflater.rInflate(LayoutInflater.java:1138)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.LayoutInflater.rInflateChildren(LayoutInflater.java:1096)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:694)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:538)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:485)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at com.android.documentsui.DragShadowBuilder.<init>(DragShadowBuilder.java:49)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager$RuntimeDragAndDropManager.<init>(DragAndDropManager.java:195)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager$RuntimeDragAndDropManager.<init>(DragAndDropManager.java:0)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager.create(DragAndDropManager.java:163)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at com.android.documentsui.DocumentsApplication.onCreate(DocumentsApplication.java:147)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1316)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6998)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.os.Looper.loop(Looper.java:294)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-19 15:22:14.532  6548  6548 E StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-19 15:22:14.595  2563  2625 D ActivityManager: sync unfroze 4336 android.process.media for 7
+12-19 15:22:14.630  2563  2625 W ContentProviderHelper: Slow operation: 286ms so far, now at getContentProviderImpl: after updateOomAdj
+12-19 15:22:14.661  2563  2625 W ContentProviderHelper: Slow operation: 317ms so far, now at getContentProviderImpl: done!
+12-19 15:22:15.002  2563  2563 W Looper  : Slow dispatch took 286ms main h=android.app.PropertyInvalidatedCache$AutoCorker$1 c=null m=0
+12-19 15:22:15.003  2563  2815 W system_server: Long monitor contention with owner binder:2563_2 (2577) at void com.android.server.pm.permission.PermissionManagerServiceImpl.updatePermissionFlagsInternal(java.lang.String, java.lang.String, int, int, int, int, boolean, com.android.server.pm.permission.PermissionManagerServiceImpl$PermissionCallback)(PermissionManagerServiceImpl.java:879) waiters=1 in int com.android.server.pm.permission.PermissionManagerServiceImpl.checkPermissionInternal(com.android.server.pm.pkg.AndroidPackage, boolean, java.lang.String, int) for 134ms
+12-19 15:22:15.007  2563  2580 W system_server: Long monitor contention with owner binder:2563_2 (2577) at void com.android.server.pm.permission.PermissionManagerServiceImpl.updatePermissionFlagsInternal(java.lang.String, java.lang.String, int, int, int, int, boolean, com.android.server.pm.permission.PermissionManagerServiceImpl$PermissionCallback)(PermissionManagerServiceImpl.java:879) waiters=0 in java.util.List com.android.server.pm.permission.PermissionManagerServiceImpl.getAllPermissionsWithProtection(int) for 340ms
+12-19 15:22:15.322  6548  6548 E StrictMode: Tried to access the API:ViewConfiguration which needs to have proper configuration from a non-UI Context:com.android.documentsui.DocumentsApplication@d0a88e0 The API:ViewConfiguration needs a proper configuration. Use UI contexts such as an activity or a context created via createWindowContext(Display, int, Bundle) or  createConfigurationContext(Configuration) with a proper configuration.
+12-19 15:22:15.322  6548  6548 E StrictMode: java.lang.IllegalAccessException: Tried to access the API:ViewConfiguration which needs to have proper configuration from a non-UI Context:com.android.documentsui.DocumentsApplication@d0a88e0
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.os.StrictMode.assertConfigurationContext(StrictMode.java:2332)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.ViewConfiguration.get(ViewConfiguration.java:568)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.View.<init>(View.java:5493)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.View.<init>(View.java:5638)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.widget.TextView.<init>(TextView.java:1155)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.widget.TextView.<init>(TextView.java:1149)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.widget.TextView.<init>(TextView.java:1145)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createView(LayoutInflater.java:866)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createView(LayoutInflater.java:788)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at com.android.internal.policy.PhoneLayoutInflater.onCreateView(PhoneLayoutInflater.java:58)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.onCreateView(LayoutInflater.java:942)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.onCreateView(LayoutInflater.java:962)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:1016)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:973)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.rInflate(LayoutInflater.java:1135)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.rInflateChildren(LayoutInflater.java:1096)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.rInflate(LayoutInflater.java:1138)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.rInflateChildren(LayoutInflater.java:1096)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:694)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:538)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.view.LayoutInflater.inflate(LayoutInflater.java:485)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at com.android.documentsui.DragShadowBuilder.<init>(DragShadowBuilder.java:49)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager$RuntimeDragAndDropManager.<init>(DragAndDropManager.java:195)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager$RuntimeDragAndDropManager.<init>(DragAndDropManager.java:0)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at com.android.documentsui.DragAndDropManager.create(DragAndDropManager.java:163)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at com.android.documentsui.DocumentsApplication.onCreate(DocumentsApplication.java:147)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1316)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6998)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.os.Looper.loop(Looper.java:294)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-19 15:22:15.322  6548  6548 E StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-19 15:22:15.377  6548  6572 W oid.documentsui: Long monitor contention with owner pool-2-thread-1 (6568) at void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId)(ProvidersCache.java:645) waiters=1 in void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId) for 1.311s
+12-19 15:22:15.440  6548  6548 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10073; state: ENABLED
+12-19 15:22:15.511  2563  2580 W Looper  : Slow dispatch took 1059ms android.fg h=android.os.Handler c=<recycled PooledLambda@4cd6227> m=0
+12-19 15:22:15.514  2563  3541 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10073. pid: 6548
+12-19 15:22:15.556     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6576 n tail=0 logMask=10 pid=0 start=0ns deadline=0ns
+12-19 15:22:15.785  2563  3899 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-19 15:22:16.177  6477  6477 I droid.bluetooth: IncrementDisableThreadFlip blocked for 210.295ms
+12-19 15:22:16.195  6548  6548 D DocumentsApplication: OverlayManager.setEnabled() result: true
+12-19 15:22:16.223  2563  2626 I ActivityManager: Killing 3427:com.android.keychain/1000 (adj 975): empty #17
+12-19 15:22:16.421  2467  2467 I Zygote  : Process 3427 exited due to signal 9 (Killed)
+12-19 15:22:16.477  2563  2596 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 3427 in 243ms
+12-19 15:22:16.614  2563  2573 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.am.ActivityManagerService$14
+12-19 15:22:16.629  6477  6553 D BluetoothDatabase: compactLastConnectionTime: Compacting metadata after load
+12-19 15:22:16.633  2563  2573 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-19 15:22:16.645  2563  2573 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.wm.ActivityRecord$$ExternalSyntheticLambda0
+12-19 15:22:16.652  2563  2573 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
