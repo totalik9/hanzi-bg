@@ -3,6 +3,7 @@ package bg.hanzi.learn.ui.screens.review
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bg.hanzi.learn.audio.AudioPlayer
+import bg.hanzi.learn.data.content.BgSentenceParse
 import bg.hanzi.learn.data.content.ContentRepository
 import bg.hanzi.learn.data.content.ExampleEntry
 import bg.hanzi.learn.data.content.HanziLookupResult
@@ -49,6 +50,8 @@ data class ReviewUiState(
      * level. A word they know does not need a context.
      */
     val example: ExampleEntry? = null,
+    /** BulTreeBank grammatical parse of [example.translationBg], if available. */
+    val exampleParse: BgSentenceParse? = null,
 )
 
 @HiltViewModel
@@ -223,19 +226,24 @@ class ReviewViewModel @Inject constructor(
      */
     private fun loadExample(word: WordEntry) {
         if (word.hanzi in metWords) {
-            _uiState.value = _uiState.value.copy(example = null)
+            _uiState.value = _uiState.value.copy(example = null, exampleParse = null)
             return
         }
         viewModelScope.launch {
-            val example = withContext(Dispatchers.IO) {
+            val pair = withContext(Dispatchers.IO) {
                 val candidates = content.examplesFor(word.hanzi)
-                ReviewDeck.pickExample(candidates, knownCharacters)
+                val picked = ReviewDeck.pickExample(candidates, knownCharacters)
+                val parse = picked?.let { content.sentenceParse(it.translationBg) }
+                picked to parse
             }
             // The learner may have moved on while the sentence was
             // read: the example belongs to the word that is on the
             // screen now, not to the one that was.
             if (_uiState.value.current?.hanzi == word.hanzi) {
-                _uiState.value = _uiState.value.copy(example = example)
+                _uiState.value = _uiState.value.copy(
+                    example = pair.first,
+                    exampleParse = pair.second,
+                )
             }
         }
     }

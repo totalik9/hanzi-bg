@@ -247,9 +247,8 @@ python pipeline/00_build_all.py           # всичко, в правилния 
   → 12_translate_sentences    # превод на изреченията
   → 06_build_audio
   → 13_build_reading_audio    # аудио на пасажите за четене
+  → 14_enrich_bulgarian_nlp   # български леми, POS и граматичен разбор (bg-nlp-app / BulTreeBank)
   → 08_build_content_db       # ПОСЛЕДНО: събира всичко
-  → 06_build_audio
-  → 08_build_content_db
 ```
 
 **Редът е важен и не е очевиден от самите скриптове.**

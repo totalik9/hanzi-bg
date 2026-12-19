@@ -1,5 +1,6 @@
 package bg.hanzi.learn.ui.lesson
 
+import bg.hanzi.learn.data.content.BgSentenceParse
 import bg.hanzi.learn.data.content.CharacterEntry
 import bg.hanzi.learn.data.content.ExampleEntry
 import bg.hanzi.learn.data.content.WordEntry
@@ -82,6 +83,8 @@ data class LessonCard(
      * word -- the card works without it.
      */
     val example: ExampleEntry? = null,
+    /** BulTreeBank dependency parse of [example.translationBg], shown after answering. */
+    val exampleParse: BgSentenceParse? = null,
 )
 
 /**
@@ -127,6 +130,7 @@ object LessonPlan {
         writingEnabled: Boolean,
         characters: Map<String, List<CharacterEntry>> = emptyMap(),
         examples: Map<String, ExampleEntry> = emptyMap(),
+        exampleParses: Map<String, BgSentenceParse> = emptyMap(),
         knownWords: List<WordEntry> = emptyList(),
         random: Random = Random.Default,
     ): List<LessonCard> {
@@ -135,10 +139,8 @@ object LessonPlan {
         // words, and it is not tested either. It has no cards at all.
         if (words.isEmpty()) return emptyList()
 
-        val pool = (words + testWords + knownWords)
-            .map { it.displayMeaning }
-            .filter { it.isNotBlank() }
-            .distinct()
+        val allPoolWords = (words + testWords + knownWords)
+            .filter { it.displayMeaning.isNotBlank() }
 
         val cards = mutableListOf<LessonCard>()
 
@@ -169,7 +171,8 @@ object LessonPlan {
         // batch is a story and not a shuffle.
         for (word in testWords) {
             val gloss = word.displayMeaning
-            val options = chooseOptions(gloss, pool, random)
+            val options = chooseOptionsForWord(word, allPoolWords, random)
+            val ex = examples[word.hanzi]
             cards += LessonCard(
                 word = word,
                 step = LessonStep.RECOGNISE,
@@ -179,7 +182,8 @@ object LessonPlan {
                 // the word in a sentence, not only as a meaning to
                 // pick. The sentence is taken from the corpus, and a
                 // word without one simply has no example.
-                example = examples[word.hanzi],
+                example = ex,
+                exampleParse = ex?.let { exampleParses[it.translationBg.trim()] },
             )
         }
 
@@ -286,6 +290,61 @@ object LessonPlan {
             distractors += candidate
         }
         return (distractors + gloss).shuffled(random)
+    }
+
+    /**
+     * Smarter distractor selection using BulTreeBank lemmas and parts of speech:
+     *
+     *   1. Eliminates true Bulgarian morphological twins sharing the same
+     *      `bgLemma` (e.g. "човек"/"хора", "дете"/"деца", "два"/"две",
+     *      "голям"/"големи") in addition to the surface prefix check.
+     *   2. Prefers distractors with the SAME Bulgarian part of speech (`bgUpos`),
+     *      so verb questions offer verb distractors and noun questions offer
+     *      noun distractors, falling back to other parts of speech only when
+     *      the pool lacks enough same-POS candidates.
+     */
+    fun chooseOptionsForWord(
+        target: WordEntry,
+        pool: List<WordEntry>,
+        random: Random = Random.Default,
+    ): List<String> {
+        val gloss = target.displayMeaning
+        if (gloss.isBlank()) return emptyList()
+        val answerKey = gloss.trim().lowercase()
+        val targetUpos = target.bgUpos.trim().uppercase()
+
+        val eligible = pool
+            .filter { w ->
+                val m = w.displayMeaning
+                m.isNotBlank() && m.trim().lowercase() != answerKey
+            }
+            .distinctBy { it.displayMeaning.trim().lowercase() }
+
+        val ordered = if (targetUpos.isNotEmpty()) {
+            val samePos = eligible.filter { it.bgUpos.trim().uppercase() == targetUpos }.shuffled(random)
+            val otherPos = eligible.filter { it.bgUpos.trim().uppercase() != targetUpos }.shuffled(random)
+            samePos + otherPos
+        } else {
+            eligible.shuffled(random)
+        }
+
+        val chosen = mutableListOf<WordEntry>()
+        for (cand in ordered) {
+            if (chosen.size >= OPTION_COUNT - 1) break
+            if (isWordTwin(cand, target)) continue
+            if (chosen.any { isWordTwin(it, cand) }) continue
+            chosen += cand
+        }
+        return (chosen.map { it.displayMeaning } + gloss).shuffled(random)
+    }
+
+    private fun isWordTwin(a: WordEntry, b: WordEntry): Boolean {
+        val aLemma = a.bgLemma.trim().lowercase()
+        val bLemma = b.bgLemma.trim().lowercase()
+        if (aLemma.isNotEmpty() && bLemma.isNotEmpty() && aLemma == bLemma) {
+            return true
+        }
+        return isTwin(a.displayMeaning, b.displayMeaning)
     }
 
     /**

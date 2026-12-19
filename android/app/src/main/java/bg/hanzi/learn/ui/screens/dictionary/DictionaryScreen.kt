@@ -5,6 +5,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,8 +54,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bg.hanzi.learn.R
+import bg.hanzi.learn.data.content.BgSentenceParse
 import bg.hanzi.learn.data.content.CharacterEntry
+import bg.hanzi.learn.data.content.DictionaryPosFilter
+import bg.hanzi.learn.data.content.ExampleEntry
+import bg.hanzi.learn.data.content.HanziLookupResult
 import bg.hanzi.learn.data.content.WordEntry
+import bg.hanzi.learn.ui.components.BgSentenceBreakdown
+import bg.hanzi.learn.ui.components.InteractiveHanziText
 import bg.hanzi.learn.ui.screens.practice.StrokeOrderView
 import bg.hanzi.learn.ui.theme.HanziDimens
 import bg.hanzi.learn.ui.theme.HanziTheme
@@ -72,7 +81,11 @@ fun DictionaryScreen(
         WordDetailView(
             word = selected,
             characters = state.selectedCharacters,
+            examples = state.selectedExamples,
+            exampleParses = state.selectedExampleParses,
             onPlayAudio = { viewModel.playAudio(selected.audio) },
+            onPlayAudioFile = viewModel::playAudioFile,
+            onLookup = viewModel::lookupCharacter,
             onBack = { viewModel.selectWord(null) },
         )
         return
@@ -109,6 +122,19 @@ fun DictionaryScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         )
 
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(DictionaryPosFilter.entries) { filter ->
+                FilterChip(
+                    selected = state.posFilter == filter,
+                    onClick = { viewModel.setPosFilter(filter) },
+                    label = { Text(filter.labelBg) },
+                )
+            }
+        }
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -126,6 +152,26 @@ fun DictionaryScreen(
                 checked = state.humanGlossesOnly,
                 onCheckedChange = { viewModel.setHumanGlossesOnly(it) },
             )
+        }
+
+        if (state.resolvedLemmas.isNotEmpty() && !state.browsing) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.dict_lemma_search_hint,
+                        state.resolvedLemmas.joinToString(", "),
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
         }
 
         if (query.isNotBlank() && state.results.isEmpty() && !state.loading) {
@@ -243,8 +289,8 @@ private fun WordRow(
                     )
                 }
                 val meta = listOfNotNull(
-                    word.pos.takeIf { it.isNotBlank() },
-                    word.hskLevel.takeIf { it.isNotBlank() },
+                    word.displayPosBg.takeIf { it.isNotBlank() },
+                    word.hskLevel.takeIf { it.isNotBlank() }?.let { "HSK $it" },
                 ).joinToString(" · ")
                 if (meta.isNotBlank()) {
                     Text(
@@ -265,11 +311,16 @@ private fun WordRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WordDetailView(
     word: WordEntry,
     characters: List<CharacterEntry>,
+    examples: List<ExampleEntry>,
+    exampleParses: Map<String, BgSentenceParse>,
     onPlayAudio: () -> Unit,
+    onPlayAudioFile: (String?) -> Unit,
+    onLookup: (String, Int) -> HanziLookupResult?,
     onBack: () -> Unit,
 ) {
     val semantic = HanziTheme.semanticColors
@@ -344,12 +395,16 @@ private fun WordDetailView(
                         )
                     }
                     val badges = listOfNotNull(
-                        word.hskLevel.takeIf { it.isNotBlank() },
-                        word.pos.takeIf { it.isNotBlank() },
+                        word.hskLevel.takeIf { it.isNotBlank() }?.let { "HSK $it" },
+                        word.displayPosBg.takeIf { it.isNotBlank() },
+                        word.bgMorph.takeIf { it.isNotBlank() },
                     )
                     if (badges.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
                             badges.forEach { badge ->
                                 Surface(
                                     shape = RoundedCornerShape(999.dp),
@@ -393,6 +448,15 @@ private fun WordDetailView(
                             text = word.displayGlossBg,
                             style = MaterialTheme.typography.titleLarge,
                         )
+                        if (word.bgLemma.isNotBlank() &&
+                            word.bgLemma.lowercase() != word.displayGlossBg.trim().lowercase()
+                        ) {
+                            Text(
+                                text = stringResource(R.string.dict_word_lemma_label, word.bgLemma),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                         if (word.displayHasMachineGloss) {
                             Text(
                                 text = stringResource(R.string.gloss_machine_note),
@@ -421,6 +485,62 @@ private fun WordDetailView(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+            }
+
+            if (examples.isNotEmpty()) {
+                Surface(
+                    shape = RoundedCornerShape(HanziDimens.CardCorner),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, semantic.cardBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.dict_examples_label),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        examples.forEachIndexed { idx, ex ->
+                            if (idx > 0) {
+                                HorizontalDivider(color = semantic.cardBorder)
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                InteractiveHanziText(
+                                    text = ex.sentence,
+                                    style = LangType.scaled(
+                                        MaterialTheme.typography.titleLarge,
+                                        LangType.Kind.TARGET,
+                                    ),
+                                    horizontalArrangement = Arrangement.Start,
+                                    onLookup = onLookup,
+                                    onPlayAudio = onPlayAudioFile,
+                                )
+                                if (ex.pinyin.isNotBlank()) {
+                                    Text(
+                                        text = ex.pinyin,
+                                        style = LangType.scaled(
+                                            MaterialTheme.typography.bodyMedium,
+                                            LangType.Kind.TRANSLITERATION,
+                                        ),
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                if (ex.translationBg.isNotBlank()) {
+                                    Text(
+                                        text = ex.translationBg,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                    val parse = exampleParses[ex.translationBg.trim()]
+                                    if (parse != null) {
+                                        BgSentenceBreakdown(parse = parse)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

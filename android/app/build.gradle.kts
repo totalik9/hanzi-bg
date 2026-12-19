@@ -15,11 +15,11 @@ android {
         applicationId = "bg.hanzi.learn"
         minSdk = 26
         targetSdk = 36
-        // v0.6.1: upgrades release APK signing to Android 17 APK Signature
-        // Scheme v3.2 Hybrid Post-Quantum (EC secp521r1 + NIST FIPS 204
-        // ML-DSA-87) chained via v3 Signing Certificate Lineage from the
-        // existing RSA-4096 key (zero data loss on upgrade for Android 8-16
-        // and quantum-safe verification on Android 17+).
+        // v0.7.0: full Bulgarian NLP enrichment via bg-nlp-app (CLASSLA-Stanza +
+        // BulTreeBank ИИКТ-БАН) — 100% Bulgarian glosses & POS across all 10,896
+        // words, inflected-form lemma search, interactive Bulgarian dependency
+        // breakdowns, smarter lemma-aware quiz distractors, and 100% translated
+        // & rendered grammar examples.
         //
         // versionCode goes UP, never down: a release that does not
         // install over the previous one is a release nobody can
@@ -28,9 +28,10 @@ android {
         // against the whole record in versions.json.
         //
         // The code is major*100 + minor*10 + patch, so a patch release
-        // can still go up (0.4.1 is 41, 0.5.0 is 50, 0.6.0 is 60, 0.6.1 is 61).
-        versionCode = 61
-        versionName = "0.6.1"
+        // can still go up (0.4.1 is 41, 0.5.0 is 50, 0.6.0 is 60, 0.6.1 is 61,
+        // 0.7.0 is 70).
+        versionCode = 70
+        versionName = "0.7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

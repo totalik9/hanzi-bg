@@ -3,6 +3,7 @@ package bg.hanzi.learn.ui.screens.practice
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bg.hanzi.learn.audio.AudioPlayer
+import bg.hanzi.learn.data.content.BgSentenceParse
 import bg.hanzi.learn.data.content.CharacterEntry
 import bg.hanzi.learn.data.content.ContentRepository
 import bg.hanzi.learn.data.content.HanziLookupResult
@@ -149,6 +150,8 @@ data class WordOrderExercise(
     val picked: List<String> = emptyList(),
     val answered: Boolean = false,
     val correct: Boolean = false,
+    /** BulTreeBank dependency parse of [sentence.translationBg], when available. */
+    val bgParse: BgSentenceParse? = null,
 )
 
 /** A production exercise: show the meaning, the learner types the pinyin. */
@@ -391,7 +394,7 @@ class PracticeViewModel @Inject constructor(
                 val pinyin = obj["pinyin"]?.jsonPrimitive?.content.orEmpty()
                 val en = obj["en"]?.jsonPrimitive?.content.orEmpty()
                 val bg = obj["bg"]?.jsonPrimitive?.content.orEmpty()
-                if (zh.isNotBlank() && en.isNotBlank()) {
+                if (zh.isNotBlank() && (bg.isNotBlank() || en.isNotBlank())) {
                     out.add(
                         GrammarExample(
                             // The Bulgarian title of the grammar point.
@@ -449,11 +452,16 @@ class PracticeViewModel @Inject constructor(
         val index = random.nextInt(pool.size)
         val example = pool[index]
 
-        val distractors = pool
-            .filterIndexed { i, e -> i != index && e.bg != example.bg }
-            .shuffled(random)
-            .take(3)
-            .map { it.bg }
+        val answerKey = example.bg.trim().lowercase()
+        val sameLevel = pool.filterIndexed { i, e ->
+            i != index && e.level == example.level && e.bg.trim().lowercase() != answerKey
+        }
+        val otherLevels = pool.filterIndexed { i, e ->
+            i != index && e.level != example.level && e.bg.trim().lowercase() != answerKey
+        }
+        val candidates = (sameLevel.shuffled(random) + otherLevels.shuffled(random))
+            .distinctBy { it.bg.trim().lowercase() }
+        val distractors = candidates.take(3).map { it.bg }
         val options = (distractors + example.bg).shuffled(random)
 
         _uiState.value = _uiState.value.copy(
@@ -691,14 +699,26 @@ class PracticeViewModel @Inject constructor(
         // that CC-CEDICT knows as words -- a single character is a word
         // too often in Chinese for this to be simple.
         val tokens = segmentForWordOrder(sentence.hanzi)
+        val initial = WordOrderExercise(
+            sentence = sentence,
+            tokens = tokens,
+            shuffled = tokens.shuffled(random),
+        )
         _uiState.value = _uiState.value.copy(
-            wordOrder = WordOrderExercise(
-                sentence = sentence,
-                tokens = tokens,
-                shuffled = tokens.shuffled(random),
-            ),
+            wordOrder = initial,
             finished = false,
         )
+        viewModelScope.launch {
+            val parse = withContext(Dispatchers.IO) {
+                content.sentenceParse(sentence.translationBg)
+            }
+            val cur = _uiState.value.wordOrder
+            if (parse != null && cur != null && cur.sentence.id == sentence.id) {
+                _uiState.value = _uiState.value.copy(
+                    wordOrder = cur.copy(bgParse = parse),
+                )
+            }
+        }
     }
 
     fun nextWriting() {

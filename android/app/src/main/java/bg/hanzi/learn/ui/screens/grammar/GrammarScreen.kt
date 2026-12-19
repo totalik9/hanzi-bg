@@ -46,9 +46,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bg.hanzi.learn.R
+import bg.hanzi.learn.data.content.BulgarianMorphology
 import bg.hanzi.learn.data.content.GrammarEntry
+import bg.hanzi.learn.data.content.HanziLookupResult
+import bg.hanzi.learn.ui.components.BgSentenceBreakdown
+import bg.hanzi.learn.ui.components.InteractiveHanziText
 import bg.hanzi.learn.ui.theme.HanziDimens
 import bg.hanzi.learn.ui.theme.HanziTheme
+import bg.hanzi.learn.ui.theme.LangType
 
 @Composable
 fun GrammarScreen(
@@ -56,7 +61,6 @@ fun GrammarScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedLevel by remember { mutableStateOf<String?>(null) }
-    var selectedEntry by remember { mutableStateOf<GrammarEntry?>(null) }
 
     if (state.loading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -65,12 +69,15 @@ fun GrammarScreen(
         return
     }
 
-    val opened = selectedEntry
+    val opened = state.selectedEntry
     if (opened != null) {
-        BackHandler { selectedEntry = null }
+        BackHandler { viewModel.selectEntry(null) }
         GrammarDetailView(
             entry = opened,
-            onBack = { selectedEntry = null },
+            examples = state.selectedExamples,
+            onLookup = viewModel::lookupCharacter,
+            onPlayAudio = viewModel::playAudioFile,
+            onBack = { viewModel.selectEntry(null) },
         )
         return
     }
@@ -125,7 +132,7 @@ fun GrammarScreen(
             items(visibleEntries, key = { it.id }) { entry ->
                 GrammarCard(
                     entry = entry,
-                    onClick = { selectedEntry = entry },
+                    onClick = { viewModel.selectEntry(entry) },
                 )
             }
 
@@ -169,7 +176,7 @@ private fun GrammarCard(
                 )
                 val meta = listOfNotNull(
                     entry.level.takeIf { it.isNotBlank() },
-                    entry.category.takeIf { it.isNotBlank() },
+                    BulgarianMorphology.grammarCategoryBg(entry.category).takeIf { it.isNotBlank() },
                 ).joinToString(" · ")
                 if (meta.isNotBlank()) {
                     Text(
@@ -204,6 +211,9 @@ private fun GrammarCard(
 @Composable
 private fun GrammarDetailView(
     entry: GrammarEntry,
+    examples: List<GrammarPointExample>,
+    onLookup: (String, Int) -> HanziLookupResult?,
+    onPlayAudio: (String?) -> Unit,
     onBack: () -> Unit,
 ) {
     val semantic = HanziTheme.semanticColors
@@ -251,7 +261,7 @@ private fun GrammarDetailView(
             )
             val meta = listOfNotNull(
                 entry.level.takeIf { it.isNotBlank() },
-                entry.category.takeIf { it.isNotBlank() },
+                BulgarianMorphology.grammarCategoryBg(entry.category).takeIf { it.isNotBlank() },
             ).joinToString(" · ")
             if (meta.isNotBlank()) {
                 Surface(
@@ -297,6 +307,62 @@ private fun GrammarDetailView(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+            }
+
+            if (examples.isNotEmpty()) {
+                Surface(
+                    shape = RoundedCornerShape(HanziDimens.CardCorner),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, semantic.cardBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.grammar_examples_label),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        examples.forEachIndexed { idx, ex ->
+                            if (idx > 0) {
+                                HorizontalDivider(color = semantic.cardBorder)
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                InteractiveHanziText(
+                                    text = ex.zh,
+                                    style = LangType.scaled(
+                                        MaterialTheme.typography.titleLarge,
+                                        LangType.Kind.TARGET,
+                                    ),
+                                    horizontalArrangement = Arrangement.Start,
+                                    onLookup = onLookup,
+                                    onPlayAudio = onPlayAudio,
+                                )
+                                if (ex.pinyin.isNotBlank()) {
+                                    Text(
+                                        text = ex.pinyin,
+                                        style = LangType.scaled(
+                                            MaterialTheme.typography.bodyMedium,
+                                            LangType.Kind.TRANSLITERATION,
+                                        ),
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                val translation = ex.bg.ifBlank { ex.en }
+                                if (translation.isNotBlank()) {
+                                    Text(
+                                        text = translation,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                }
+                                if (ex.parse != null) {
+                                    BgSentenceBreakdown(parse = ex.parse)
+                                }
+                            }
+                        }
                     }
                 }
             }

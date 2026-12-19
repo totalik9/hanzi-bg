@@ -218,7 +218,7 @@
     <string name="review_progress">%1$d от %2$d</string>
 
     <!-- Dictionary -->
-    <string name="dict_search_hint">Търси китайски или латински</string>
+    <string name="dict_search_hint">Търси китайски, пиньин или български</string>
     <string name="dict_clear_search">Изчисти търсенето</string>
     <string name="dict_empty">Няма резултати.</string>
     <!-- Shows only the words whose Bulgarian gloss was written by a person. -->
@@ -229,15 +229,27 @@
     <string name="dict_load_more">Покажи още</string>
     <string name="dict_full_gloss_label">Всички значения</string>
     <string name="dict_stroke_order_label">Ред на щрихите</string>
+    <string name="dict_examples_label">Примери в изречения</string>
+    <string name="dict_lemma_search_hint">Търсене по основна форма: %1$s</string>
+    <string name="dict_word_lemma_label">Основна форма: %1$s</string>
     <string name="stroke_replay">Повтори анимацията</string>
+
+    <!-- Bulgarian sentence parsing (BulTreeBank / bg-nlp-app) -->
+    <string name="bg_parse_toggle">Граматичен разбор</string>
+    <string name="bg_parse_hint_toggle">Синтактичен разбор (подсказка)</string>
+    <string name="bg_parse_hide">Скрий разбора</string>
+    <string name="bg_parse_tap_word_hint">Докосни българска дума за основна форма и граматика:</string>
+    <string name="bg_parse_lemma_label">Основна форма: %1$s</string>
+    <string name="bg_parse_role_label">Синтактична роля: %1$s</string>
 
     <!-- Grammar -->
     <string name="grammar_all_levels">Всички</string>
     <string name="grammar_back_to_list">Обратно към граматиката</string>
     <string name="grammar_empty">Все още няма граматични теми.</string>
+    <string name="grammar_examples_label">Примери</string>
     <!-- The attribution the Chinese Grammar Wiki's licence requires:
          a link to the wiki on every view where its content appears. -->
-    <string name="grammar_attribution">Грамтиката е от AllSet Learning Chinese Grammar Wiki (resources.allsetlearning.com/chinese/grammar/), лиценз CC BY-NC-SA 3.0.</string>
+    <string name="grammar_attribution">Граматиката е от AllSet Learning Chinese Grammar Wiki (resources.allsetlearning.com/chinese/grammar/, CC BY-NC-SA 3.0). Българският граматичен разбор е с CLASSLA-Stanza + BulTreeBank (ИИКТ-БАН).</string>
 
     <!-- Content -->
     <string name="content_loading">Зареждане на речника…</string>

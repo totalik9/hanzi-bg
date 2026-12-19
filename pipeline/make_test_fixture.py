@@ -50,13 +50,48 @@ SCHEMA = import_module("08_build_content_db").SCHEMA
 # a single-character word (writing), a two-character word (production),
 # a word with an audio clip (listening), and a verb.
 WORDS = [
-    # hanzi, pinyin, tones, plain, pos, en, bg, level, is_verb, freq, audio
-    ("好", "hǎo", "hao3", "hao", "adj.", "good", "добър", "1", 0, 10, ""),
-    ("你好", "nǐ hǎo", "ni3 hao3", "ni hao", "int.", "hello", "здравей", "1", 0, 5, ""),
-    ("水", "shuǐ", "shui3", "shui", "n.", "water", "вода", "1", 0, 20, ""),
-    ("人", "rén", "ren2", "ren", "n.", "person", "човек", "1", 0, 15, ""),
-    ("吃", "chī", "chi1", "chi", "v.", "to eat", "да яде", "1", 1, 30, ""),
-    ("书", "shū", "shu1", "shu", "n.", "book", "книга", "2", 0, 25, ""),
+    # hanzi, pinyin, tones, plain, pos, en, bg, level, is_verb, freq, audio, bg_lemma, bg_upos, bg_pos_bg, bg_morph
+    ("好", "hǎo", "hao3", "hao", "adj.", "good", "добър", "1", 0, 10, "", "добър", "ADJ", "прилагателно име", ""),
+    ("你好", "nǐ hǎo", "ni3 hao3", "ni hao", "int.", "hello", "здравей", "1", 0, 5, "", "здравей", "INTJ", "междуметие", ""),
+    ("水", "shuǐ", "shui3", "shui", "n.", "water", "вода", "1", 0, 20, "", "вода", "NOUN", "съществително име", "женски род"),
+    ("人", "rén", "ren2", "ren", "n.", "person", "човек", "1", 0, 15, "", "човек", "NOUN", "съществително име", "мъжки род"),
+    ("吃", "chī", "chi1", "chi", "v.", "to eat", "да яде", "1", 1, 30, "", "ям", "VERB", "глагол", "несвършен вид"),
+    ("书", "shū", "shu1", "shu", "n.", "book", "книга", "2", 0, 25, "", "книга", "NOUN", "съществително име", "женски род"),
+]
+
+BG_FORM_LEMMAS = [
+    ("книги", "книга", "NOUN"),
+    ("книгите", "книга", "NOUN"),
+    ("хора", "човек", "NOUN"),
+    ("хората", "човек", "NOUN"),
+    ("яде", "ям", "VERB"),
+    ("ядох", "ям", "VERB"),
+    ("добра", "добър", "ADJ"),
+    ("добри", "добър", "ADJ"),
+    ("водата", "вода", "NOUN"),
+]
+
+BG_SENTENCE_PARSES = [
+    (
+        "Не пия вода.",
+        100,
+        json.dumps([
+            ["Не", "не", "PART", 2, "advmod", "Pol=Neg"],
+            ["пия", "пия", "VERB", 0, "root", "T=Pres|P=1|N=Sing|A=Imp"],
+            ["вода", "вода", "NOUN", 2, "obj", "G=Fem|N=Sing|D=Ind"],
+            [".", ".", "PUNCT", 2, "punct", ""],
+        ], ensure_ascii=False, separators=(",", ":")),
+    ),
+    (
+        "Той чете книги.",
+        100,
+        json.dumps([
+            ["Той", "той", "PRON", 2, "nsubj", "P=3|N=Sing|G=Masc"],
+            ["чете", "чета", "VERB", 0, "root", "T=Pres|P=3|N=Sing|A=Imp"],
+            ["книги", "книга", "NOUN", 2, "obj", "G=Fem|N=Plur|D=Ind"],
+            [".", ".", "PUNCT", 2, "punct", ""],
+        ], ensure_ascii=False, separators=(",", ":")),
+    ),
 ]
 
 GRAMMAR = [
@@ -159,15 +194,28 @@ def main() -> int:
     conn.executemany(
         "INSERT INTO words (hanzi, pinyin, pinyin_tones, pinyin_plain, pos, "
         "gloss_en, gloss_bg, gloss_bg_lc, hsk_level, is_verb, freq, audio, "
-        "gloss_source) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "gloss_source, bg_lemma, bg_upos, bg_pos_bg, bg_morph) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         # Every fixture gloss was written by a person, so every row is
         # "human" -- and the search filter for human glosses only has to
         # find them. `gloss_bg_lc` is the lowercased copy the dictionary
         # search matches against; SQLite's own lower() folds ASCII only,
         # so it is folded here, in Python, like in the real database.
         [(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[6].lower(), w[7], w[8],
-          w[9], w[10], "human") for w in WORDS],
+          w[9], w[10], "human", w[11], w[12], w[13], w[14]) for w in WORDS],
+    )
+
+    conn.executemany(
+        "INSERT OR REPLACE INTO bg_lemma_word (lemma, hanzi, is_primary) VALUES (?,?,1)",
+        [(w[11], w[0]) for w in WORDS if w[11]],
+    )
+    conn.executemany(
+        "INSERT OR REPLACE INTO bg_form_lemma (form, lemma, upos) VALUES (?,?,?)",
+        BG_FORM_LEMMAS,
+    )
+    conn.executemany(
+        "INSERT OR REPLACE INTO bg_sentence_parse (text_bg, quality, tokens_json) VALUES (?,?,?)",
+        BG_SENTENCE_PARSES,
     )
 
     conn.executemany(

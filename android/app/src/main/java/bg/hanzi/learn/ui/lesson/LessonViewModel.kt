@@ -250,6 +250,9 @@ class LessonViewModel @Inject constructor(
                 val examples = content.firstExamplesFor(
                     (words + testWords).map { it.hanzi },
                 )
+                val exampleParses = content.sentenceParsesFor(
+                    examples.values.map { it.translationBg },
+                )
 
                 val builtCards = LessonPlan.cards(
                     words = words,
@@ -257,6 +260,7 @@ class LessonViewModel @Inject constructor(
                     writingEnabled = writeOn,
                     characters = characterData,
                     examples = examples,
+                    exampleParses = exampleParses,
                     knownWords = knownWords,
                 )
                 LoadedLesson.Vocabulary(

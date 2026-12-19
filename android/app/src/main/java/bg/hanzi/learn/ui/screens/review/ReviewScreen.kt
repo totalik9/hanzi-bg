@@ -39,9 +39,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bg.hanzi.learn.R
+import bg.hanzi.learn.data.content.BgSentenceParse
 import bg.hanzi.learn.data.content.ExampleEntry
 import bg.hanzi.learn.data.content.HanziLookupResult
 import bg.hanzi.learn.data.srs.Rating
+import bg.hanzi.learn.ui.components.BgSentenceBreakdown
 import bg.hanzi.learn.ui.components.InteractiveHanziText
 import bg.hanzi.learn.ui.theme.HanziDimens
 import bg.hanzi.learn.ui.theme.HanziTheme
@@ -179,6 +181,7 @@ fun ReviewScreen(
                 if (example != null) {
                     ExampleBlock(
                         example = example,
+                        parse = if (state.revealed) state.exampleParse else null,
                         onLookup = viewModel::lookupCharacter,
                         onPlayAudio = viewModel::playAudio,
                     )
@@ -222,9 +225,10 @@ fun ReviewScreen(
                                 textAlign = TextAlign.Center,
                             )
                         }
-                        if (word.pos.isNotBlank()) {
+                        val posBg = word.displayPosBg
+                        if (posBg.isNotBlank()) {
                             Text(
-                                text = word.pos,
+                                text = posBg,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(top = 2.dp),
@@ -391,6 +395,7 @@ private fun RatingButton(
 @Composable
 private fun ExampleBlock(
     example: ExampleEntry,
+    parse: BgSentenceParse? = null,
     onLookup: (String, Int) -> HanziLookupResult?,
     onPlayAudio: (String) -> Unit,
 ) {
@@ -430,6 +435,9 @@ private fun ExampleBlock(
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (parse != null) {
+                    BgSentenceBreakdown(parse = parse)
+                }
             }
         }
     }

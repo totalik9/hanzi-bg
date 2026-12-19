@@ -159,6 +159,10 @@ MAX_FOLD_WORD = 8
 W_LENGTH = 4.0
 W_CHARACTER = 2.0
 W_TRANSLATION = 1.0
+# Penalty per missing point of Bulgarian grammatical quality (0..100 from
+# bg-nlp-app / BulTreeBank). A broken translation (quality 30) takes +56 cost,
+# pushing it behind clean grammatical sentences.
+W_BG_QUALITY = 0.8
 
 
 # ---------------------------------------------------------------- folding
@@ -470,7 +474,10 @@ def _document_frequency(conn: sqlite3.Connection) -> dict[str, int]:
 # --------------------------------------------------------------- building
 
 
-def build_word_examples(conn: sqlite3.Connection) -> dict:
+def build_word_examples(
+    conn: sqlite3.Connection,
+    sentence_quality: dict[str, int] | None = None,
+) -> dict:
     """Fill the word_example table and return the measured numbers."""
     words = [row[0] for row in conn.execute("SELECT hanzi FROM words ORDER BY hanzi")]
     word_set = set(words)
@@ -556,9 +563,11 @@ def build_word_examples(conn: sqlite3.Connection) -> dict:
             # The word's own characters are not counted: the learner is
             # looking the word up, its complexity is not the example's.
             own = sum(difficulty.get(c, 0) for c in word)
+            bg_q = sentence_quality.get(translation_bg, 100) if sentence_quality else 100
             cost = (W_LENGTH * len(han)
                     + W_CHARACTER * (sum(difficulty.get(c, 0) for c in han) - own)
-                    + W_TRANSLATION * translation_length)
+                    + W_TRANSLATION * translation_length
+                    + W_BG_QUALITY * max(0, 100 - bg_q))
 
             # A max-heap on (cost, id): the worst candidate is at the
             # root, and a new candidate replaces it only when it is

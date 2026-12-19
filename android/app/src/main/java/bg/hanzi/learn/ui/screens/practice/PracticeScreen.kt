@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bg.hanzi.learn.R
+import bg.hanzi.learn.ui.components.BgSentenceBreakdown
 import bg.hanzi.learn.ui.components.InteractiveHanziText
 import bg.hanzi.learn.ui.theme.HanziDimens
 import bg.hanzi.learn.ui.theme.HanziTheme
@@ -235,12 +236,18 @@ private fun ProductionPanel(state: PracticeUiState, viewModel: PracticeViewModel
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }
-                Text(
-                    text = "${exercise.word.hskLevel} · ${exercise.word.pos}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
+                val meta = listOfNotNull(
+                    exercise.word.hskLevel.takeIf { it.isNotBlank() }?.let { "HSK $it" },
+                    exercise.word.displayPosBg.takeIf { it.isNotBlank() },
+                ).joinToString(" · ")
+                if (meta.isNotBlank()) {
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
             }
         }
 
@@ -736,6 +743,14 @@ private fun WordOrderPanel(state: PracticeUiState, viewModel: PracticeViewModel)
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(top = 6.dp),
                 )
+                val bgParse = exercise.bgParse
+                if (bgParse != null) {
+                    BgSentenceBreakdown(
+                        parse = bgParse,
+                        toggleLabel = stringResource(R.string.bg_parse_hint_toggle),
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
             }
         }
 

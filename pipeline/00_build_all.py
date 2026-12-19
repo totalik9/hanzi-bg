@@ -80,12 +80,13 @@ STEPS: list[tuple[str, str, list[str], bool, bool]] = [
     ("12", "12_translate_sentences.py", [], False, True),
     ("06", "06_build_audio.py", [], True, True),
     ("13", "13_build_reading_audio.py", [], True, False),
+    ("14", "14_enrich_bulgarian_nlp.py", ["--resume"], True, True),
     ("08", "08_build_content_db.py", [], False, False),
 ]
 
 # The steps --fast leaves out: they need a translation model (07, 11,
-# 12) or run for a long time over the network (06, 13).
-FAST_SKIP = {"07", "11", "12", "06", "13"}
+# 12), the local Bulgarian NLP service (14), or run over the network (06, 13).
+FAST_SKIP = {"07", "11", "12", "06", "13", "14"}
 
 
 def main() -> int:

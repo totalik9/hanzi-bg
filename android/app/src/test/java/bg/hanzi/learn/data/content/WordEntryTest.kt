@@ -75,4 +75,12 @@ class WordEntryTest {
         assertTrue(word("machine").hasMachineGloss)
         assertFalse(word("machine").isHumanGloss)
     }
+
+    @Test
+    fun `displayPosBg uses BulTreeBank Bulgarian POS label and falls back cleanly`() {
+        val enriched = word("human").copy(bgUpos = "CONJ", bgPosBg = "съюз")
+        assertEquals("съюз", enriched.displayPosBg)
+        val legacyOnly = word("human").copy(pos = "v.", bgUpos = "", bgPosBg = "")
+        assertEquals("глагол", legacyOnly.displayPosBg)
+    }
 }

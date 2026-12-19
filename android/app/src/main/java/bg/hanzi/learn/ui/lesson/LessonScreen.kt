@@ -57,8 +57,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bg.hanzi.learn.R
+import bg.hanzi.learn.data.content.BgSentenceParse
 import bg.hanzi.learn.data.content.ExampleEntry
 import bg.hanzi.learn.data.content.HanziLookupResult
+import bg.hanzi.learn.ui.components.BgSentenceBreakdown
 import bg.hanzi.learn.ui.components.InteractiveHanziText
 import bg.hanzi.learn.ui.theme.HanziDimens
 import bg.hanzi.learn.ui.theme.HanziTheme
@@ -144,6 +146,7 @@ fun LessonScreen(
                 hanzi = card.word.hanzi,
                 pinyin = card.word.pinyin,
                 gloss = gloss,
+                posBg = card.word.displayPosBg,
                 hasAudio = !card.word.audio.isNullOrBlank(),
                 hasMachineGloss = card.word.displayHasMachineGloss,
                 onPlay = { viewModel.playAudio(card.word) },
@@ -162,6 +165,7 @@ fun LessonScreen(
                 correct = state.correct,
                 chosenIndex = state.chosenIndex,
                 example = card.example,
+                exampleParse = card.exampleParse,
                 onLookup = viewModel::lookupCharacter,
                 onPlayAudioFile = viewModel::playAudioFile,
                 onAnswer = viewModel::answer,
@@ -172,6 +176,7 @@ fun LessonScreen(
                 hanzi = card.word.hanzi,
                 pinyin = card.word.pinyin,
                 gloss = gloss,
+                posBg = card.word.displayPosBg,
                 hasAudio = !card.word.audio.isNullOrBlank(),
                 hasMachineGloss = card.word.displayHasMachineGloss,
                 onPlay = { viewModel.playAudio(card.word) },
@@ -295,6 +300,7 @@ private fun ListenStep(
     hanzi: String,
     pinyin: String,
     gloss: String,
+    posBg: String = "",
     hasAudio: Boolean,
     hasMachineGloss: Boolean = false,
     onPlay: () -> Unit,
@@ -362,6 +368,15 @@ private fun ListenStep(
                                 style = MaterialTheme.typography.titleLarge,
                                 textAlign = TextAlign.Center,
                             )
+                            if (posBg.isNotBlank()) {
+                                Text(
+                                    text = posBg,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
+                            }
                             if (hasMachineGloss) {
                                 Text(
                                     text = stringResource(R.string.gloss_machine_note),
@@ -425,6 +440,7 @@ private fun RecogniseStep(
     correct: Boolean,
     chosenIndex: Int,
     example: ExampleEntry? = null,
+    exampleParse: BgSentenceParse? = null,
     onLookup: (String, Int) -> HanziLookupResult?,
     onPlayAudioFile: (String) -> Unit,
     onAnswer: (Int) -> Unit,
@@ -512,6 +528,7 @@ private fun RecogniseStep(
                 Spacer(modifier = Modifier.height(6.dp))
                 ExampleSentence(
                     example = example,
+                    exampleParse = exampleParse,
                     showTranslation = answered,
                     onLookup = onLookup,
                     onPlayAudio = onPlayAudioFile,
@@ -607,6 +624,7 @@ private fun RecogniseStep(
 @Composable
 private fun ExampleSentence(
     example: ExampleEntry,
+    exampleParse: BgSentenceParse? = null,
     showTranslation: Boolean,
     onLookup: (String, Int) -> HanziLookupResult?,
     onPlayAudio: (String) -> Unit,
@@ -675,6 +693,9 @@ private fun ExampleSentence(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(top = 6.dp),
                 )
+                if (exampleParse != null) {
+                    BgSentenceBreakdown(parse = exampleParse)
+                }
             }
         }
     }
@@ -749,6 +770,7 @@ private fun SayStep(
     hanzi: String,
     pinyin: String,
     gloss: String,
+    posBg: String = "",
     hasAudio: Boolean,
     hasMachineGloss: Boolean = false,
     onPlay: () -> Unit,
@@ -813,6 +835,15 @@ private fun SayStep(
                                 style = MaterialTheme.typography.titleLarge,
                                 textAlign = TextAlign.Center,
                             )
+                            if (posBg.isNotBlank()) {
+                                Text(
+                                    text = posBg,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
+                            }
                             if (hasMachineGloss) {
                                 Text(
                                     text = stringResource(R.string.gloss_machine_note),

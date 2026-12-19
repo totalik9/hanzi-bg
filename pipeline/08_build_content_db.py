@@ -54,8 +54,14 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from importlib import import_module  # noqa: E402
 from pinyin_utils import DATA, RAW, is_hanzi, sanitize_speech, strip_tones  # noqa: E402
 from word_examples import build_word_examples, print_summary, write_stats  # noqa: E402
+
+_bg_nlp_mod = import_module("14_enrich_bulgarian_nlp")
+clean_bg_text = _bg_nlp_mod.clean_bg_text
+strip_leaked_english_zh = _bg_nlp_mod.strip_leaked_english_zh
+strip_leaked_english_pinyin = _bg_nlp_mod.strip_leaked_english_pinyin
 
 VOCAB_JSON = os.path.join(DATA, "vocab_hsk.json")
 GRAMMAR_JSON = os.path.join(DATA, "grammar.json")
@@ -70,6 +76,17 @@ HANZI_DB = os.path.join(DATA, "hanzi.db")
 # The NLLB-200 output (07_translate_bulgarian.py): human glosses first,
 # machine glosses for the rest.
 BG_TRANSLATIONS = os.path.join(DATA, "bg_translations.json")
+# Bulgarian NLP enrichment from bg-nlp-app (14_enrich_bulgarian_nlp.py):
+# BulTreeBank lemmas, UPOS, morphology, inflected forms, and full-sentence parses.
+BG_NLP_ENRICHMENT = os.path.join(DATA, "bg_nlp_enrichment.json")
+# Hand-written Bulgarian fills for the 171 HSK 5-9 words & 52 grammar examples
+# that previously lacked a Bulgarian translation.
+MISSING_GLOSSES_REF = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "reference", "bg_missing_glosses.json"
+)
+MISSING_GRAMMAR_EX_REF = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "reference", "bg_missing_grammar_examples.json"
+)
 RAW_MANIFEST = os.path.join(RAW, "manifest.json")
 # The machine-readable list of sources and licences. It is tracked in
 # the repository root (data/ is not versioned), so the app can show
@@ -109,7 +126,12 @@ CREATE TABLE words (
     is_verb     INTEGER NOT NULL DEFAULT 0,
     freq        INTEGER,
     audio       TEXT,
-    gloss_source TEXT NOT NULL DEFAULT ''
+    gloss_source TEXT NOT NULL DEFAULT '',
+    -- Bulgarian linguistic enrichment from bg-nlp-app (CLASSLA-Stanza + BulTreeBank).
+    bg_lemma    TEXT NOT NULL DEFAULT '',
+    bg_upos     TEXT NOT NULL DEFAULT '',
+    bg_pos_bg   TEXT NOT NULL DEFAULT '',
+    bg_morph    TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE grammar (
@@ -219,11 +241,42 @@ CREATE TABLE curriculum_cards (
     PRIMARY KEY (lesson_key, ord)
 );
 
+-- Bulgarian lemma -> Chinese word lookup index (built from bg-nlp-app / BulTreeBank).
+-- Enables offline lemmatized dictionary search and lemma-aware quiz distractors.
+CREATE TABLE bg_lemma_word (
+    lemma      TEXT NOT NULL,
+    hanzi      TEXT NOT NULL,
+    is_primary INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (lemma, hanzi)
+);
+
+-- BulTreeBank-verified Bulgarian inflected surface form -> canonical lemma lookup.
+-- Lets offline search resolve e.g. "книгите" -> "книга", "четох" -> "чета", "децата" -> "дете".
+CREATE TABLE bg_form_lemma (
+    form  TEXT NOT NULL,
+    lemma TEXT NOT NULL,
+    upos  TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (form, lemma)
+);
+
+-- Full Bulgarian dependency parses from bg-nlp-app (CLASSLA-Stanza + BulTreeBank),
+-- deduplicated by cleaned Bulgarian sentence text and shared across sentences,
+-- word_example, and grammar examples. WITHOUT ROWID eliminates the duplicate
+-- primary-key B-tree copy of text_bg.
+CREATE TABLE bg_sentence_parse (
+    text_bg     TEXT PRIMARY KEY,
+    quality     INTEGER NOT NULL DEFAULT 100,
+    tokens_json TEXT NOT NULL
+) WITHOUT ROWID;
+
 CREATE INDEX idx_words_level ON words(hsk_level);
+CREATE INDEX idx_words_bg_upos ON words(bg_upos);
 CREATE INDEX idx_grammar_level ON grammar(level);
 CREATE INDEX idx_lessons_level ON lessons(level);
 CREATE INDEX idx_ime_syllable ON ime(syllable);
 CREATE INDEX idx_curriculum_words_hanzi ON curriculum_words(hanzi);
+CREATE INDEX idx_bg_lemma_word_lemma ON bg_lemma_word(lemma);
+CREATE INDEX idx_bg_form_lemma_form ON bg_form_lemma(form);
 """
 
 
@@ -343,6 +396,7 @@ def build_words(
     conn: sqlite3.Connection,
     audio: dict[str, str],
     hand_glosses: dict[str, str],
+    bg_nlp: dict | None = None,
 ) -> tuple[int, int, int]:
     data = load_json(VOCAB_JSON)
     if not data:
@@ -350,6 +404,8 @@ def build_words(
         return 0, 0, 0
 
     words = data["words"] if isinstance(data, dict) else data
+    missing_glosses = load_json(MISSING_GLOSSES_REF) or {}
+    nlp_words = (bg_nlp or {}).get("words") or {}
 
     # The traditional -> simplified table.
     #
@@ -421,8 +477,11 @@ def build_words(
           f"folded from traditional: {converted:,}")
 
     rows = []
+    lemma_rows: list[tuple[str, str, int]] = []
     with_bg = 0
     with_machine = 0
+    pos_filled_count = 0
+    machine_cleaned_count = 0
     for w in words:
         hanzi = w.get("hanzi")
         if not hanzi:
@@ -454,12 +513,41 @@ def build_words(
                 elif hanzi in machine_bg:
                     gloss_bg = machine_bg[hanzi]
                     source = "machine"
+                elif hanzi in missing_glosses:
+                    gloss_bg = missing_glosses[hanzi]
+                    source = "human"
                 else:
                     source = ""
+
+        nlp_info = nlp_words.get(hanzi) or {}
+        if source == "machine" and nlp_info.get("gloss_bg_clean"):
+            gloss_bg = nlp_info["gloss_bg_clean"]
+            machine_cleaned_count += 1
+
         if gloss_bg:
             with_bg += 1
         if source == "machine":
             with_machine += 1
+
+        raw_pos = (w.get("pos") or "").strip()
+        pos = raw_pos or (nlp_info.get("pos_filled") or "")
+        if not raw_pos and pos:
+            pos_filled_count += 1
+
+        bg_lemma = nlp_info.get("bg_lemma") or ""
+        bg_upos = nlp_info.get("bg_upos") or ""
+        bg_pos_bg = nlp_info.get("bg_pos_bg") or ""
+        bg_morph = nlp_info.get("bg_morph") or ""
+        is_verb = 1 if (w.get("is_verb") or bg_upos == "VERB") else 0
+
+        # Populate bg_lemma_word index for offline lemmatized dictionary search.
+        all_lemmas = nlp_info.get("bg_all_lemmas") or []
+        if all_lemmas:
+            for lem in all_lemmas:
+                if lem:
+                    lemma_rows.append((lem, hanzi, 1 if lem == bg_lemma else 0))
+        elif bg_lemma:
+            lemma_rows.append((bg_lemma, hanzi, 1))
 
         # The audio manifest is keyed by the sanitised spoken text.
         audio_file = audio.get(sanitize_speech(hanzi))
@@ -469,27 +557,41 @@ def build_words(
             w.get("pinyin") or "",
             w.get("pinyin_number") or "",
             strip_tones(w.get("pinyin") or ""),
-            w.get("pos") or "",
+            pos,
             # The realigned English gloss, when there is one: it leads
             # with the sense the Bulgarian gloss is about.
             aligned_en.get(hanzi) or w.get("gloss_en") or "",
             gloss_bg,
             gloss_bg.lower(),
             str(w.get("hsk_level") or ""),
-            1 if w.get("is_verb") else 0,
+            is_verb,
             w.get("freq"),
             audio_file,
             source,
+            bg_lemma,
+            bg_upos,
+            bg_pos_bg,
+            bg_morph,
         ))
 
     conn.executemany(
         "INSERT OR REPLACE INTO words "
         "(hanzi, pinyin, pinyin_tones, pinyin_plain, pos, "
         " gloss_en, gloss_bg, gloss_bg_lc, hsk_level, is_verb, freq, audio, "
-        " gloss_source) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " gloss_source, bg_lemma, bg_upos, bg_pos_bg, bg_morph) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         rows,
     )
+    if lemma_rows:
+        conn.executemany(
+            "INSERT OR REPLACE INTO bg_lemma_word (lemma, hanzi, is_primary) "
+            "VALUES (?,?,?)",
+            lemma_rows,
+        )
+    if nlp_words:
+        print(f"  bg-nlp: filled {pos_filled_count:,} missing POS, "
+              f"cleaned {machine_cleaned_count:,} machine glosses, "
+              f"{len(lemma_rows):,} lemma->word links")
     return len(rows), with_bg, with_machine
 
 
@@ -585,15 +687,17 @@ def build_grammar(conn: sqlite3.Connection) -> int:
         print("  WARNING: grammar.json has no entry list")
         return 0
 
+    missing_grammar_ex = load_json(MISSING_GRAMMAR_EX_REF) or {}
     rows = []
     skipped = 0
+    filled_ex = 0
     for e in entries:
         slug = e.get("slug") or ""
         title = e.get("title") or slug
         # The wiki text is the reference; the summary is the one-line version.
         body = e.get("wiki_text") or ""
         summary = e.get("summary") or ""
-        examples = e.get("examples") or []
+        raw_examples = e.get("examples") or []
 
         # The index pages are the WIKI's navigation, not grammar points.
         #
@@ -614,6 +718,23 @@ def build_grammar(conn: sqlite3.Connection) -> int:
             skipped += 1
             continue
 
+        examples = []
+        for ex in raw_examples:
+            ex_copy = dict(ex)
+            zh_clean = strip_leaked_english_zh(ex_copy.get("zh") or "")
+            if zh_clean:
+                ex_copy["zh"] = zh_clean
+            pinyin_clean = strip_leaked_english_pinyin(ex_copy.get("pinyin") or "")
+            if pinyin_clean:
+                ex_copy["pinyin"] = pinyin_clean
+            bg = clean_bg_text(ex_copy.get("bg") or "")
+            if not bg and zh_clean in missing_grammar_ex:
+                bg = clean_bg_text(missing_grammar_ex[zh_clean])
+                if bg:
+                    filled_ex += 1
+            ex_copy["bg"] = bg
+            examples.append(ex_copy)
+
         rows.append((
             title,
             e.get("title_bg") or "",
@@ -632,6 +753,8 @@ def build_grammar(conn: sqlite3.Connection) -> int:
     )
     if skipped:
         print(f"  skipped {skipped} wiki index pages (navigation, not grammar points)")
+    if filled_ex:
+        print(f"  filled {filled_ex} missing grammar example Bulgarian translations")
     return len(rows)
 
 
@@ -677,6 +800,7 @@ def build_sentences(conn: sqlite3.Connection, audio: dict[str, str]) -> int:
             continue
         en = e.get("translations_en") or []
         bg = e.get("translations_bg") or []
+        bg_clean = clean_bg_text(bg[0]) if bg and bg[0] else ""
         # The audio manifest is keyed by the SANITISED text, so the
         # sentence has to be sanitised the same way before the lookup.
         # "關燈。" is spoken as "關燈", and only the second form is in the
@@ -686,7 +810,7 @@ def build_sentences(conn: sqlite3.Connection, audio: dict[str, str]) -> int:
             hanzi,
             e.get("pinyin") or "",
             en[0] if en else "",
-            bg[0] if bg else "",
+            bg_clean,
             audio.get(sanitize_speech(hanzi)),
         ))
 
@@ -801,6 +925,102 @@ def build_ime(conn: sqlite3.Connection) -> int:
     return len(rows)
 
 
+def build_bg_nlp_tables(
+    conn: sqlite3.Connection,
+    bg_nlp: dict | None,
+) -> tuple[int, int]:
+    """Populate bg_form_lemma and bg_sentence_parse from 14_enrich_bulgarian_nlp.py.
+
+    Must run AFTER build_grammar, build_sentences, and build_word_examples so we
+    store BulTreeBank parses for 100% of word_example rows, 100% of grammar
+    examples, and up to 5,000 additional high-quality Word Order sentences while
+    keeping content.db compact for mobile distribution.
+    """
+    if not bg_nlp:
+        print("  note: no data/bg_nlp_enrichment.json - skipping bg_form_lemma and bg_sentence_parse")
+        return 0, 0
+
+    clean_lemma = _bg_nlp_mod.clean_bg_lemma
+
+    form_rows: list[tuple[str, str, str]] = []
+    for form, pairs in (bg_nlp.get("form_lemmas") or {}).items():
+        if not form:
+            continue
+        for pair in pairs or []:
+            if isinstance(pair, (list, tuple)) and len(pair) >= 2 and pair[0]:
+                lem = clean_lemma(pair[0]).lower()
+                if lem and lem != form:
+                    form_rows.append((form, lem, pair[1] or ""))
+
+    if form_rows:
+        conn.executemany(
+            "INSERT OR REPLACE INTO bg_form_lemma (form, lemma, upos) VALUES (?,?,?)",
+            form_rows,
+        )
+
+    # Collect every Bulgarian sentence actually surfaced in word_example & grammar.
+    needed_texts: set[str] = set()
+    for (bg,) in conn.execute("SELECT DISTINCT translation_bg FROM word_example WHERE translation_bg != ''"):
+        needed_texts.add(bg)
+    for (ex_json,) in conn.execute("SELECT examples FROM grammar"):
+        try:
+            for ex in json.loads(ex_json):
+                bg = (ex.get("bg") or "").strip()
+                if bg:
+                    needed_texts.add(bg)
+        except ValueError:
+            pass
+
+    # Add up to 5,000 additional high-quality short-to-medium Tatoeba sentences
+    # for the Word Order exercise pool (well above PracticeViewModel's 2,000 pool).
+    all_parses = bg_nlp.get("sentences") or {}
+    extra_budget = 5000
+    for (bg,) in conn.execute(
+        "SELECT DISTINCT translation_bg FROM sentences "
+        "WHERE translation_bg != '' AND LENGTH(hanzi) BETWEEN 3 AND 16 "
+        "ORDER BY id"
+    ):
+        if extra_budget <= 0:
+            break
+        if bg in needed_texts:
+            continue
+        entry = all_parses.get(bg)
+        if isinstance(entry, dict) and int(entry.get("q", 0)) >= 90 and entry.get("t"):
+            needed_texts.add(bg)
+            extra_budget -= 1
+
+    parse_rows: list[tuple[str, int, str]] = []
+    for text_bg in sorted(needed_texts):
+        entry = all_parses.get(text_bg)
+        if not isinstance(entry, dict):
+            continue
+        raw_toks = entry.get("t") or []
+        if not raw_toks:
+            continue
+        toks = [
+            [t[0], clean_lemma(t[1]), t[2], t[3], t[4], t[5] if len(t) > 5 else ""]
+            for t in raw_toks
+            if isinstance(t, list) and len(t) >= 5
+        ]
+        if not toks:
+            continue
+        quality = int(entry.get("q", 100))
+        parse_rows.append((
+            text_bg,
+            quality,
+            json.dumps(toks, ensure_ascii=False, separators=(",", ":")),
+        ))
+
+    if parse_rows:
+        conn.executemany(
+            "INSERT OR REPLACE INTO bg_sentence_parse (text_bg, quality, tokens_json) "
+            "VALUES (?,?,?)",
+            parse_rows,
+        )
+
+    return len(form_rows), len(parse_rows)
+
+
 def build_manifest(conn: sqlite3.Connection) -> dict[str, str]:
     """Provenance and counts, so the app can show what it is carrying."""
     raw_manifest = load_json(RAW_MANIFEST) or {}
@@ -818,8 +1038,15 @@ def build_manifest(conn: sqlite3.Connection) -> dict[str, str]:
         "word_count": str(count("SELECT COUNT(*) FROM words")),
         "words_with_bg_gloss": str(count(
             "SELECT COUNT(*) FROM words WHERE gloss_bg != ''")),
+        "words_with_pos": str(count(
+            "SELECT COUNT(*) FROM words WHERE pos != ''")),
+        "words_with_bg_lemma": str(count(
+            "SELECT COUNT(*) FROM words WHERE bg_lemma != ''")),
         "words_with_machine_gloss": str(count(
             "SELECT COUNT(*) FROM words WHERE gloss_source = 'machine'")),
+        "bg_lemma_word_count": str(count("SELECT COUNT(*) FROM bg_lemma_word")),
+        "bg_form_lemma_count": str(count("SELECT COUNT(*) FROM bg_form_lemma")),
+        "bg_sentence_parse_count": str(count("SELECT COUNT(*) FROM bg_sentence_parse")),
         "grammar_count": str(count("SELECT COUNT(*) FROM grammar")),
         "sentence_count": str(count("SELECT COUNT(*) FROM sentences")),
         "sentences_with_bg": str(count(
@@ -1104,8 +1331,15 @@ def main() -> int:
     print(f"curriculum: {len(curriculum_units)} units, "
           f"{len(hand_glosses)} hand-written glosses")
 
+    bg_nlp = load_json(BG_NLP_ENRICHMENT)
+    if bg_nlp:
+        print(f"bg-nlp enrichment loaded: "
+              f"{len(bg_nlp.get('words') or {}):,} words, "
+              f"{len(bg_nlp.get('sentences') or {}):,} sentences, "
+              f"{len(bg_nlp.get('form_lemmas') or {}):,} inflected forms")
+
     print("building words ...")
-    n_words, n_bg, n_machine = build_words(conn, audio, hand_glosses)
+    n_words, n_bg, n_machine = build_words(conn, audio, hand_glosses, bg_nlp=bg_nlp)
     print(f"  words: {n_words:,}  with a Bulgarian gloss: {n_bg:,} "
           f"(machine: {n_machine:,})")
 
@@ -1127,10 +1361,20 @@ def main() -> int:
     n_sentences = build_sentences(conn, audio)
     print(f"  sentences: {n_sentences:,}")
 
+    sentence_quality = {
+        text: int(entry.get("q", 100))
+        for text, entry in ((bg_nlp or {}).get("sentences") or {}).items()
+        if isinstance(entry, dict)
+    }
+
     print("building the word examples ...")
-    example_stats = build_word_examples(conn)
+    example_stats = build_word_examples(conn, sentence_quality=sentence_quality)
     print(f"  words with an example: "
           f"{example_stats['words_with_candidate']:,} of {example_stats['words_total']:,}")
+
+    print("building Bulgarian NLP tables (form->lemma & sentence parses) ...")
+    n_forms, n_parses = build_bg_nlp_tables(conn, bg_nlp)
+    print(f"  form->lemma pairs: {n_forms:,}  sentence parses: {n_parses:,}")
 
     print("building characters (stroke order) ...")
     n_chars = build_characters(conn)

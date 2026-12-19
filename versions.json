@@ -133,6 +133,26 @@
         "crossroads": 6,
         "releaseApkMiB": 57.97
       }
+    },
+    {
+      "version": "0.7.0",
+      "versionCode": 70,
+      "date": "2026-12-19",
+      "tag": "v0.7.0",
+      "changes": "Пълно българско NLP обогатяване чрез CLASSLA-Stanza + BulTreeBank (ИИКТ-БАН): 100% български преводи, леми и части на речта за всички 10 896 думи, търсене по словоформи (22 462 форми -> леми), интерактивен синтактичен разбор на 23 255 изречения, по-интелигентни тестови дистрактори и пълни 4 014 преведени и визуализирани граматични примера.",
+      "corpus": {
+        "pathUnits": 70,
+        "pathLessons": 176,
+        "pathWords": 1978,
+        "handWrittenGlosses": 1978,
+        "words": 10896,
+        "wordsWithBgGloss": 10896,
+        "wordsWithPos": 10896,
+        "bgFormLemmas": 22462,
+        "bgSentenceParses": 23255,
+        "crossroads": 6,
+        "releaseApkMiB": 75.99
+      }
     }
   ]
 }

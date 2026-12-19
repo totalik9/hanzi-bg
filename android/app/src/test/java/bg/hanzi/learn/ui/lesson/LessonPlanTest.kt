@@ -536,4 +536,69 @@ class LessonPlanTest {
 
         assertTrue(cards.all { it.example == null })
     }
+
+    // -- BulTreeBank lemma-aware & POS-matched distractors ------------
+
+    private fun richWord(
+        hanzi: String,
+        gloss: String,
+        bgLemma: String,
+        bgUpos: String,
+    ) = WordEntry(
+        hanzi = hanzi,
+        pinyin = "p",
+        pinyinTones = "p",
+        pos = "",
+        glossEn = gloss,
+        glossBg = gloss,
+        hskLevel = "1",
+        isVerb = bgUpos == "VERB",
+        freq = 1,
+        audio = "",
+        glossSource = "human",
+        bgLemma = bgLemma,
+        bgUpos = bgUpos,
+    )
+
+    @Test
+    fun lemmaTwinsWithDifferentStemsAreNeverOfferedTogether() {
+        // "човек" and "хора" share zero prefix letters, yet share the Bulgarian
+        // BulTreeBank lemma "човек". They must never appear as answer + distractor.
+        val target = richWord("人", "човек", "човек", "NOUN")
+        val pool = listOf(
+            target,
+            richWord("人们", "хора", "човек", "NOUN"),
+            richWord("书", "книга", "книга", "NOUN"),
+            richWord("水", "вода", "вода", "NOUN"),
+            richWord("茶", "чай", "чай", "NOUN"),
+        )
+        val options = LessonPlan.chooseOptionsForWord(target, pool, Random(42))
+        assertTrue(options.contains("човек"))
+        assertFalse("lemma twin 'хора' must not be offered with 'човек'", options.contains("хора"))
+        assertEquals(4, options.size)
+    }
+
+    @Test
+    fun distractorsPreferMatchingBulgarianPartOfSpeech() {
+        val target = richWord("吃", "ям", "ям", "VERB")
+        val verbs = listOf(
+            target,
+            richWord("喝", "пия", "пия", "VERB"),
+            richWord("看", "гледам", "гледам", "VERB"),
+            richWord("写", "пиша", "пиша", "VERB"),
+        )
+        val nouns = listOf(
+            richWord("书", "книга", "книга", "NOUN"),
+            richWord("水", "вода", "вода", "NOUN"),
+            richWord("茶", "чай", "чай", "NOUN"),
+            richWord("猫", "котка", "котка", "NOUN"),
+        )
+        val options = LessonPlan.chooseOptionsForWord(target, verbs + nouns, Random(7))
+        val verbMeanings = verbs.map { it.displayMeaning }.toSet()
+        assertEquals(4, options.size)
+        assertTrue(
+            "all options for a VERB should come from VERBs when 3+ are available: $options",
+            options.all { it in verbMeanings },
+        )
+    }
 }

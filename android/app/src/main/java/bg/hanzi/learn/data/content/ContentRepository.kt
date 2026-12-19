@@ -28,7 +28,18 @@ data class WordEntry(
      * does not know that will trust it.
      */
     val glossSource: String = "",
+    /** Primary Bulgarian dictionary lemma from bg-nlp-app (BulTreeBank). */
+    val bgLemma: String = "",
+    /** Universal POS tag of the primary Bulgarian sense (NOUN, VERB, ADJ, ...). */
+    val bgUpos: String = "",
+    /** Readable Bulgarian part-of-speech label (съществително име, глагол, ...). */
+    val bgPosBg: String = "",
+    /** Concise Bulgarian morphological note (e.g. женски род, несвършен вид). */
+    val bgMorph: String = "",
 ) {
+    /** Bulgarian part-of-speech label, falling back cleanly from legacy POS codes. */
+    val displayPosBg: String
+        get() = bgPosBg.ifBlank { BulgarianMorphology.posLabelBg(bgUpos, pos) }
     /** True when a person wrote part of the Bulgarian gloss. */
     val isHumanGloss: Boolean get() = glossSource.startsWith("human")
 
@@ -257,7 +268,7 @@ class ContentRepository @Inject constructor(
             // argument as a string, which SQLite rejects for LIMIT.
             db.rawQuery(
                 """
-                SELECT hanzi, pinyin, pinyin_tones, pos, gloss_en, gloss_bg, hsk_level, is_verb, freq, audio, gloss_source
+                SELECT $WORD_COLUMNS
                 FROM words
                 WHERE hsk_level = ?
                 ORDER BY (freq IS NULL), freq, hanzi
@@ -267,21 +278,7 @@ class ContentRepository @Inject constructor(
             ).use { c ->
                 buildList {
                     while (c.moveToNext()) {
-                        add(
-                            WordEntry(
-                                hanzi = c.str("hanzi"),
-                                pinyin = c.str("pinyin"),
-                                pinyinTones = c.str("pinyin_tones"),
-                                pos = c.str("pos"),
-                                glossEn = c.str("gloss_en"),
-                                glossBg = c.str("gloss_bg"),
-                                hskLevel = c.str("hsk_level"),
-                                isVerb = c.int("is_verb") == 1,
-                                freq = if (c.isNull("freq")) null else c.getInt("freq"),
-                                audio = c.strOrNull("audio"),
-                                glossSource = c.str("gloss_source"),
-                            ),
-                        )
+                        add(c.toWordEntry())
                     }
                 }
             }
@@ -303,7 +300,7 @@ class ContentRepository @Inject constructor(
         val placeholders = levels.joinToString(",") { "?" }
         db.rawQuery(
             """
-            SELECT hanzi, pinyin, pinyin_tones, pos, gloss_en, gloss_bg, hsk_level, is_verb, freq, audio, gloss_source
+            SELECT $WORD_COLUMNS
             FROM words
             WHERE hsk_level IN ($placeholders)
             ORDER BY hsk_level, (freq IS NULL), freq, hanzi
@@ -322,7 +319,7 @@ class ContentRepository @Inject constructor(
     fun verbsForLevel(level: String, limit: Int = 100): List<WordEntry> = read { db ->
         db.rawQuery(
             """
-            SELECT hanzi, pinyin, pinyin_tones, pos, gloss_en, gloss_bg, hsk_level, is_verb, freq, audio, gloss_source
+            SELECT $WORD_COLUMNS
             FROM words
             WHERE hsk_level = ? AND is_verb = 1
             ORDER BY (freq IS NULL), freq, hanzi
@@ -332,21 +329,7 @@ class ContentRepository @Inject constructor(
         ).use { c ->
             buildList {
                 while (c.moveToNext()) {
-                    add(
-                        WordEntry(
-                            hanzi = c.str("hanzi"),
-                            pinyin = c.str("pinyin"),
-                            pinyinTones = c.str("pinyin_tones"),
-                            pos = c.str("pos"),
-                            glossEn = c.str("gloss_en"),
-                            glossBg = c.str("gloss_bg"),
-                            hskLevel = c.str("hsk_level"),
-                            isVerb = true,
-                            freq = if (c.isNull("freq")) null else c.getInt("freq"),
-                            audio = c.strOrNull("audio"),
-                            glossSource = c.str("gloss_source"),
-                        ),
-                    )
+                    add(c.toWordEntry())
                 }
             }
         }
@@ -355,28 +338,12 @@ class ContentRepository @Inject constructor(
     fun wordByHanzi(hanzi: String): WordEntry? = read { db ->
         db.rawQuery(
             """
-            SELECT hanzi, pinyin, pinyin_tones, pos, gloss_en, gloss_bg, hsk_level, is_verb, freq, audio, gloss_source
+            SELECT $WORD_COLUMNS
             FROM words WHERE hanzi = ? LIMIT 1
             """.trimIndent(),
             arrayOf(hanzi),
         ).use { c ->
-            if (!c.moveToFirst()) {
-                null
-            } else {
-                WordEntry(
-                    hanzi = c.str("hanzi"),
-                    pinyin = c.str("pinyin"),
-                    pinyinTones = c.str("pinyin_tones"),
-                    pos = c.str("pos"),
-                    glossEn = c.str("gloss_en"),
-                    glossBg = c.str("gloss_bg"),
-                    hskLevel = c.str("hsk_level"),
-                    isVerb = c.int("is_verb") == 1,
-                    freq = if (c.isNull("freq")) null else c.getInt("freq"),
-                    audio = c.strOrNull("audio"),
-                    glossSource = c.str("gloss_source"),
-                )
-            }
+            if (!c.moveToFirst()) null else c.toWordEntry()
         }
     }
 
@@ -417,35 +384,202 @@ class ContentRepository @Inject constructor(
         limit: Int = 50,
         offset: Int = 0,
         humanGlossesOnly: Boolean = false,
-    ): List<WordEntry> {
-        if (query.isBlank()) return emptyList()
-        val like = likePattern(query)
+        posFilter: DictionaryPosFilter = DictionaryPosFilter.ALL,
+    ): List<WordEntry> = searchWithLemmaInfo(
+        query = query,
+        limit = limit,
+        offset = offset,
+        humanGlossesOnly = humanGlossesOnly,
+        posFilter = posFilter,
+    ).words
+
+    /**
+     * Lemma-aware offline dictionary search.
+     *
+     * For Cyrillic queries, resolves inflected Bulgarian words (e.g. "книгите",
+     * "четох", "децата", "хората") via the BulTreeBank `bg_form_lemma` table
+     * (plus a lightweight morphological fallback) and ranks exact primary-lemma
+     * matches ahead of substring matches.
+     */
+    fun searchWithLemmaInfo(
+        query: String,
+        limit: Int = 50,
+        offset: Int = 0,
+        humanGlossesOnly: Boolean = false,
+        posFilter: DictionaryPosFilter = DictionaryPosFilter.ALL,
+    ): DictionarySearchResult {
+        val trimmed = query.trim()
+        if (trimmed.isBlank()) return DictionarySearchResult(emptyList())
+        val lower = trimmed.lowercase()
+        val like = likePattern(trimmed)
+        val cyrillicTokens = BulgarianMorphology.extractCyrillicWords(lower)
+
         return read { db ->
-            db.rawQuery(
-                """
-                SELECT hanzi, pinyin, pinyin_tones, pos, gloss_en, gloss_bg, hsk_level, is_verb, freq, audio, gloss_source
-                FROM words
-                WHERE (hanzi LIKE ? ESCAPE '\'
-                    OR pinyin LIKE ? ESCAPE '\'
-                    OR pinyin_plain LIKE ? ESCAPE '\'
-                    OR gloss_en LIKE ? ESCAPE '\'
-                    OR gloss_bg_lc LIKE ? ESCAPE '\')
-                  AND (? = 0 OR gloss_source = 'human')
-                ORDER BY (freq IS NULL), freq, hanzi
-                LIMIT $limit OFFSET $offset
-                """.trimIndent(),
-                arrayOf(
-                    like, like, like, like, like,
-                    if (humanGlossesOnly) "1" else "0",
-                ),
-            ).use { c ->
-                buildList {
-                    while (c.moveToNext()) {
-                        add(c.toWordEntry())
+            val resolvedLemmas = LinkedHashSet<String>()
+            val queryMatchedViaInflection = LinkedHashSet<String>()
+
+            if (cyrillicTokens.isNotEmpty()) {
+                // 1. Exact BulTreeBank lookup in bg_form_lemma.
+                val placeholders = cyrillicTokens.joinToString(",") { "?" }
+                val dbResolved = runCatching {
+                    db.rawQuery(
+                        "SELECT form, lemma FROM bg_form_lemma WHERE form IN ($placeholders)",
+                        cyrillicTokens.toTypedArray(),
+                    ).use { c ->
+                        buildList {
+                            while (c.moveToNext()) {
+                                add(c.str("form") to c.str("lemma"))
+                            }
+                        }
+                    }
+                }.getOrDefault(emptyList())
+
+                val formsHit = HashSet<String>()
+                for ((form, lemma) in dbResolved) {
+                    if (lemma.isNotBlank()) {
+                        formsHit += form
+                        resolvedLemmas += lemma
+                        if (lemma != form) queryMatchedViaInflection += lemma
+                    }
+                }
+
+                // 2. Include raw query words themselves as potential lemmas.
+                for (tok in cyrillicTokens) {
+                    resolvedLemmas += tok
+                    // If BulTreeBank table did not have an entry for this inflected form,
+                    // add lightweight morphological fallback candidates.
+                    if (tok !in formsHit) {
+                        for (cand in BulgarianMorphology.fallbackLemmaCandidates(tok)) {
+                            resolvedLemmas += cand
+                        }
                     }
                 }
             }
-        } ?: emptyList()
+
+            val posClause = if (posFilter == DictionaryPosFilter.ALL) {
+                ""
+            } else {
+                val pMarks = posFilter.uposTags.joinToString(",") { "?" }
+                "AND w.bg_upos IN ($pMarks)"
+            }
+            val posArgs = if (posFilter == DictionaryPosFilter.ALL) {
+                emptyList()
+            } else {
+                posFilter.uposTags.toList()
+            }
+
+            val words = if (resolvedLemmas.isNotEmpty()) {
+                val lemmaList = resolvedLemmas.toList().take(40)
+                val lemmaMarks = lemmaList.joinToString(",") { "?" }
+                runCatching {
+                    val args = buildList {
+                        add(trimmed)        // exact hanzi rank
+                        addAll(lemmaList)   // primary lemma rank
+                        add(lower)          // exact pinyin rank
+                        addAll(lemmaList)   // secondary lemma rank
+                        add(like)
+                        add(like)
+                        add(like)
+                        add(like)
+                        add(like)
+                        addAll(lemmaList)   // WHERE bg_lemma_word
+                        add(if (humanGlossesOnly) "1" else "0")
+                        addAll(posArgs)
+                    }
+                    db.rawQuery(
+                        """
+                        SELECT $WORD_COLUMNS_W,
+                               CASE
+                                   WHEN w.hanzi = ? THEN 0
+                                   WHEN w.bg_lemma IN ($lemmaMarks) THEN 0
+                                   WHEN w.pinyin_plain = ? THEN 1
+                                   WHEN EXISTS (
+                                       SELECT 1 FROM bg_lemma_word blw
+                                       WHERE blw.hanzi = w.hanzi
+                                         AND blw.lemma IN ($lemmaMarks)
+                                         AND blw.is_primary = 1
+                                   ) THEN 1
+                                   ELSE 2
+                               END AS match_rank
+                        FROM words w
+                        WHERE (w.hanzi LIKE ? ESCAPE '\'
+                            OR w.pinyin LIKE ? ESCAPE '\'
+                            OR w.pinyin_plain LIKE ? ESCAPE '\'
+                            OR w.gloss_en LIKE ? ESCAPE '\'
+                            OR w.gloss_bg_lc LIKE ? ESCAPE '\'
+                            OR EXISTS (
+                                SELECT 1 FROM bg_lemma_word blw
+                                WHERE blw.hanzi = w.hanzi AND blw.lemma IN ($lemmaMarks)
+                            ))
+                          AND (? = 0 OR w.gloss_source = 'human')
+                          $posClause
+                        ORDER BY match_rank, (w.freq IS NULL), w.freq, w.hanzi
+                        LIMIT $limit OFFSET $offset
+                        """.trimIndent(),
+                        args.toTypedArray(),
+                    ).use { c ->
+                        buildList {
+                            while (c.moveToNext()) add(c.toWordEntry())
+                        }
+                    }
+                }.getOrElse {
+                    legacyLikeSearch(db, like, humanGlossesOnly, posFilter, limit, offset)
+                }
+            } else {
+                legacyLikeSearch(db, like, humanGlossesOnly, posFilter, limit, offset)
+            }
+
+            // Only show resolved-lemma hint when lemmas actually matched results and differ from input.
+            val shownHints = queryMatchedViaInflection
+                .filter { lem -> words.any { it.bgLemma == lem || it.glossBg.lowercase().contains(lem) } }
+                .take(3)
+            DictionarySearchResult(words = words, resolvedLemmas = shownHints)
+        } ?: DictionarySearchResult(emptyList())
+    }
+
+    private fun legacyLikeSearch(
+        db: SQLiteDatabase,
+        like: String,
+        humanGlossesOnly: Boolean,
+        posFilter: DictionaryPosFilter,
+        limit: Int,
+        offset: Int,
+    ): List<WordEntry> {
+        val posClause = if (posFilter == DictionaryPosFilter.ALL) {
+            ""
+        } else {
+            val pMarks = posFilter.uposTags.joinToString(",") { "?" }
+            "AND bg_upos IN ($pMarks)"
+        }
+        val args = buildList {
+            add(like)
+            add(like)
+            add(like)
+            add(like)
+            add(like)
+            add(if (humanGlossesOnly) "1" else "0")
+            if (posFilter != DictionaryPosFilter.ALL) addAll(posFilter.uposTags)
+        }
+        return db.rawQuery(
+            """
+            SELECT $WORD_COLUMNS
+            FROM words
+            WHERE (hanzi LIKE ? ESCAPE '\'
+                OR pinyin LIKE ? ESCAPE '\'
+                OR pinyin_plain LIKE ? ESCAPE '\'
+                OR gloss_en LIKE ? ESCAPE '\'
+                OR gloss_bg_lc LIKE ? ESCAPE '\')
+              AND (? = 0 OR gloss_source = 'human')
+              $posClause
+            ORDER BY (freq IS NULL), freq, hanzi
+            LIMIT $limit OFFSET $offset
+            """.trimIndent(),
+            args.toTypedArray(),
+        ).use { c ->
+            buildList {
+                while (c.moveToNext()) add(c.toWordEntry())
+            }
+        }
     }
 
     /**
@@ -460,17 +594,29 @@ class ContentRepository @Inject constructor(
         limit: Int = 50,
         offset: Int = 0,
         humanGlossesOnly: Boolean = false,
+        posFilter: DictionaryPosFilter = DictionaryPosFilter.ALL,
     ): List<WordEntry> = read { db ->
+        val posClause = if (posFilter == DictionaryPosFilter.ALL) {
+            ""
+        } else {
+            val pMarks = posFilter.uposTags.joinToString(",") { "?" }
+            "AND bg_upos IN ($pMarks)"
+        }
+        val args = buildList {
+            add(if (humanGlossesOnly) "1" else "0")
+            if (posFilter != DictionaryPosFilter.ALL) addAll(posFilter.uposTags)
+        }
         db.rawQuery(
             """
-            SELECT hanzi, pinyin, pinyin_tones, pos, gloss_en, gloss_bg, hsk_level, is_verb, freq, audio, gloss_source
+            SELECT $WORD_COLUMNS
             FROM words
             WHERE gloss_bg != ''
               AND (? = 0 OR gloss_source = 'human')
+              $posClause
             ORDER BY (freq IS NULL), freq, hanzi
             LIMIT $limit OFFSET $offset
             """.trimIndent(),
-            arrayOf(if (humanGlossesOnly) "1" else "0"),
+            args.toTypedArray(),
         ).use { c ->
             buildList {
                 while (c.moveToNext()) {
@@ -634,6 +780,27 @@ class ContentRepository @Inject constructor(
      * sentence every time.
      */
     fun sentencesWithBulgarian(limit: Int = 50): List<SentenceEntry> = read { db ->
+        val parsedHighQuality = runCatching {
+            db.rawQuery(
+                """
+                SELECT s.id, s.hanzi, s.pinyin, s.translation_en, s.translation_bg, s.audio_path
+                FROM sentences s
+                INNER JOIN bg_sentence_parse p ON p.text_bg = s.translation_bg
+                WHERE s.translation_bg != ''
+                  AND p.quality >= 80
+                ORDER BY RANDOM()
+                LIMIT $limit
+                """.trimIndent(),
+                null,
+            ).use { c ->
+                buildList {
+                    while (c.moveToNext()) {
+                        add(c.toSentenceEntry())
+                    }
+                }
+            }
+        }.getOrDefault(emptyList())
+        if (parsedHighQuality.isNotEmpty()) return@read parsedHighQuality
         db.rawQuery(
             """
             SELECT s.id, s.hanzi, s.pinyin, s.translation_en, s.translation_bg, s.audio_path
@@ -651,6 +818,52 @@ class ContentRepository @Inject constructor(
             }
         }
     } ?: emptyList()
+
+    /**
+     * Full BulTreeBank dependency parse for a Bulgarian sentence, if cached in
+     * `bg_sentence_parse`. Returns null gracefully on legacy databases.
+     */
+    fun sentenceParse(textBg: String): BgSentenceParse? {
+        val key = textBg.trim()
+        if (key.isEmpty()) return null
+        return sentenceParsesFor(listOf(key))[key]
+    }
+
+    /**
+     * Batched lookup of BulTreeBank dependency parses by Bulgarian text.
+     */
+    fun sentenceParsesFor(textsBg: Collection<String>): Map<String, BgSentenceParse> {
+        val unique = textsBg.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        if (unique.isEmpty()) return emptyMap()
+        val result = mutableMapOf<String, BgSentenceParse>()
+        return try {
+            unique.chunked(CHARACTER_BATCH).forEach { batch ->
+                val placeholders = batch.joinToString(",") { "?" }
+                read { db ->
+                    db.rawQuery(
+                        """
+                        SELECT text_bg, quality, tokens_json
+                        FROM bg_sentence_parse
+                        WHERE text_bg IN ($placeholders)
+                        """.trimIndent(),
+                        batch.toTypedArray(),
+                    ).use { c ->
+                        while (c.moveToNext()) {
+                            val txt = c.str("text_bg")
+                            val q = c.int("quality")
+                            val json = c.str("tokens_json")
+                            BulgarianMorphology.parseSentenceJson(txt, q, json)?.let { parsed ->
+                                result[txt] = parsed
+                            }
+                        }
+                    }
+                }
+            }
+            result
+        } catch (_: android.database.sqlite.SQLiteException) {
+            emptyMap()
+        }
+    }
 
     /**
      * The example sentences of a word, best first, at most four.
@@ -718,7 +931,7 @@ class ContentRepository @Inject constructor(
             read { db ->
                 db.rawQuery(
                     """
-                    SELECT hanzi, pinyin, pinyin_tones, pos, gloss_en, gloss_bg, hsk_level, is_verb, freq, audio, gloss_source
+                    SELECT $WORD_COLUMNS
                     FROM words WHERE hanzi IN ($placeholders)
                     """.trimIndent(),
                     batch.toTypedArray(),
@@ -925,6 +1138,12 @@ class ContentRepository @Inject constructor(
          * is faster with a few hundred rows than with a few thousand.
          */
         const val CHARACTER_BATCH = 400
+        const val WORD_COLUMNS =
+            "hanzi, pinyin, pinyin_tones, pos, gloss_en, gloss_bg, hsk_level, " +
+                "is_verb, freq, audio, gloss_source, bg_lemma, bg_upos, bg_pos_bg, bg_morph"
+        const val WORD_COLUMNS_W =
+            "w.hanzi, w.pinyin, w.pinyin_tones, w.pos, w.gloss_en, w.gloss_bg, w.hsk_level, " +
+                "w.is_verb, w.freq, w.audio, w.gloss_source, w.bg_lemma, w.bg_upos, w.bg_pos_bg, w.bg_morph"
     }
 }
 
@@ -940,6 +1159,10 @@ private fun Cursor.toWordEntry() = WordEntry(
     freq = if (isNull("freq")) null else getInt("freq"),
     audio = strOrNull("audio"),
     glossSource = str("gloss_source"),
+    bgLemma = strOrNull("bg_lemma").orEmpty(),
+    bgUpos = strOrNull("bg_upos").orEmpty(),
+    bgPosBg = strOrNull("bg_pos_bg").orEmpty(),
+    bgMorph = strOrNull("bg_morph").orEmpty(),
 )
 
 private fun Cursor.toSentenceEntry() = SentenceEntry(

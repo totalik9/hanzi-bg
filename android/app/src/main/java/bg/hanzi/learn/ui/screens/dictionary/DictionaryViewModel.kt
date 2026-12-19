@@ -3,8 +3,12 @@ package bg.hanzi.learn.ui.screens.dictionary
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bg.hanzi.learn.audio.AudioPlayer
+import bg.hanzi.learn.data.content.BgSentenceParse
 import bg.hanzi.learn.data.content.CharacterEntry
 import bg.hanzi.learn.data.content.ContentRepository
+import bg.hanzi.learn.data.content.DictionaryPosFilter
+import bg.hanzi.learn.data.content.ExampleEntry
+import bg.hanzi.learn.data.content.HanziLookupResult
 import bg.hanzi.learn.data.content.WordEntry
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +32,10 @@ data class DictionaryUiState(
      * person are shown.
      */
     val humanGlossesOnly: Boolean = false,
+    /** Active Bulgarian part-of-speech filter. */
+    val posFilter: DictionaryPosFilter = DictionaryPosFilter.ALL,
+    /** BulTreeBank lemma(s) resolved from an inflected Bulgarian search query. */
+    val resolvedLemmas: List<String> = emptyList(),
     /**
      * True when the learner has typed nothing and the list is the
      * browse list rather than the result of a search.
@@ -41,6 +49,10 @@ data class DictionaryUiState(
     val selectedWord: WordEntry? = null,
     /** Stroke-order character data for [selectedWord]. */
     val selectedCharacters: List<CharacterEntry> = emptyList(),
+    /** Example sentences for [selectedWord]. */
+    val selectedExamples: List<ExampleEntry> = emptyList(),
+    /** BulTreeBank full-sentence parses keyed by example Bulgarian text. */
+    val selectedExampleParses: Map<String, BgSentenceParse> = emptyMap(),
 )
 
 @OptIn(FlowPreview::class)
@@ -55,6 +67,7 @@ class DictionaryViewModel @Inject constructor(
 
     private val queries = MutableStateFlow("")
     private var humanGlossesOnly = false
+    private var posFilter = DictionaryPosFilter.ALL
     private var pageSize = PAGE_SIZE
 
     init {
@@ -77,6 +90,14 @@ class DictionaryViewModel @Inject constructor(
         viewModelScope.launch { runSearch(q) }
     }
 
+    fun setPosFilter(filter: DictionaryPosFilter) {
+        if (posFilter == filter) return
+        posFilter = filter
+        pageSize = PAGE_SIZE
+        val q = queries.value
+        viewModelScope.launch { runSearch(q) }
+    }
+
     fun loadMore() {
         pageSize += PAGE_SIZE
         val q = queries.value
@@ -88,22 +109,34 @@ class DictionaryViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(
                 selectedWord = null,
                 selectedCharacters = emptyList(),
+                selectedExamples = emptyList(),
+                selectedExampleParses = emptyMap(),
             )
             return
         }
         _uiState.value = _uiState.value.copy(
             selectedWord = word,
             selectedCharacters = emptyList(),
+            selectedExamples = emptyList(),
+            selectedExampleParses = emptyMap(),
         )
         viewModelScope.launch {
-            val chars = withContext(Dispatchers.IO) {
-                word.hanzi
+            val detail = withContext(Dispatchers.IO) {
+                content.preloadLookupCache()
+                val chars = word.hanzi
                     .map { it.toString() }
                     .distinct()
                     .mapNotNull { ch -> content.character(ch) }
+                val examples = content.examplesFor(word.hanzi)
+                val parses = content.sentenceParsesFor(examples.map { it.translationBg })
+                Triple(chars, examples, parses)
             }
             if (_uiState.value.selectedWord?.hanzi == word.hanzi) {
-                _uiState.value = _uiState.value.copy(selectedCharacters = chars)
+                _uiState.value = _uiState.value.copy(
+                    selectedCharacters = detail.first,
+                    selectedExamples = detail.second,
+                    selectedExampleParses = detail.third,
+                )
             }
         }
     }
@@ -113,12 +146,21 @@ class DictionaryViewModel @Inject constructor(
         audioPlayer.play("audio/$audio")
     }
 
+    fun playAudioFile(file: String?) {
+        if (file.isNullOrBlank()) return
+        audioPlayer.play(file)
+    }
+
+    fun lookupCharacter(text: String, index: Int): HanziLookupResult? =
+        content.lookupCharacterInText(text, index)
+
     private suspend fun runSearch(query: String) {
         if (query.isBlank()) {
             val words = withContext(Dispatchers.IO) {
                 content.browseWords(
                     limit = pageSize + 1,
                     humanGlossesOnly = humanGlossesOnly,
+                    posFilter = posFilter,
                 )
             }
             val more = words.size > pageSize
@@ -126,24 +168,30 @@ class DictionaryViewModel @Inject constructor(
                 loading = false,
                 results = words.take(pageSize),
                 humanGlossesOnly = humanGlossesOnly,
+                posFilter = posFilter,
+                resolvedLemmas = emptyList(),
                 browsing = true,
                 hasMore = more,
             )
             return
         }
         _uiState.value = _uiState.value.copy(loading = true)
-        val results = withContext(Dispatchers.IO) {
-            content.search(
+        val searchResult = withContext(Dispatchers.IO) {
+            content.searchWithLemmaInfo(
                 query = query,
                 limit = pageSize + 1,
                 humanGlossesOnly = humanGlossesOnly,
+                posFilter = posFilter,
             )
         }
+        val results = searchResult.words
         val more = results.size > pageSize
         _uiState.value = _uiState.value.copy(
             loading = false,
             results = results.take(pageSize),
             humanGlossesOnly = humanGlossesOnly,
+            posFilter = posFilter,
+            resolvedLemmas = searchResult.resolvedLemmas,
             browsing = false,
             hasMore = more,
         )

@@ -79,6 +79,15 @@
    "url": "https://github.com/rany2/edge-tts",
    "license": "no licence on the audio itself; the voice is a Microsoft Azure Neural Voice",
    "used_for": "the pronunciation clips"
+  },
+  {
+   "name": "CLASSLA-Stanza + BulTreeBank (ИИКТ-БАН / bg-nlp-app)",
+   "url": "https://github.com/clarinsi/classla",
+   "license": "BulTreeBank non-commercial (library BSD-3)",
+   "non_commercial": true,
+   "used_for": "Bulgarian lemmas, parts of speech, morphological features, inflected-form index, and full-sentence dependency parses",
+   "attribution": "BulTreeBank, © Institute of Information and Communication Technologies, Bulgarian Academy of Sciences (ИИКТ-БАН)",
+   "note": "Build-time Bulgarian linguistic analysis via local bg-nlp-app (CLASSLA-Stanza trained on BulTreeBank). BulTreeBank models are distributed under a non-commercial license; commercial redistribution requires a separate license from BACS / ИИКТ-БАН."
   }
  ]
 }
